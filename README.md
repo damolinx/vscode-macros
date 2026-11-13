@@ -461,7 +461,7 @@ The following references are available from the global context of your macro:
   * `__cancellationToken`: a [CancellationToken](https://code.visualstudio.com/api/references/vscode-api#CancellationToken) used by the extension to notify about a stop request. See [Stopping a Macro](#stopping-a-macro).
   * `__disposables`: an array for adding [Disposable](https://code.visualstudio.com/api/references/vscode-api#Disposable) instances, which will be automatically disposed of when the macro completes.
   * `__runId`: Id of the current macro execution session.
-  * `__startup`: Whether current macro execution session was triggered during startup.
+  * `__startup`: Whether macro execution session was triggered during startup.
 
 [↑ Back to top](#table-of-contents)
 
