@@ -35,6 +35,11 @@
   "activationEvents": [
     "onStartupFinished"
   ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    }
+  },
   "main": "./out/extension.js",
   "contributes": {
     "colors": [

@@ -13,6 +13,8 @@ The extension also includes tools designed for interactive development:
 - [Macro REPL](#macro-repl) for experimenting with code in the same environment used by running macros.
 - [AI integrations](#ai-assistance) for generating and refining macros with tools such as VS Code Chat, Claude Code, and Cursor.
 
+> ⚠️ **Workspace Trust** - Macros are unavailable in [untrusted workspaces](https://code.visualstudio.com/docs/editing/workspaces/workspace-trust) because they can execute arbitrary JavaScript or TypeScript code.
+
 <p align=center>
   <img width="800" alt="VS Code with Macro Explorer and Startup Macros views, as well as a macro editor open" src="https://github.com/user-attachments/assets/f075d80b-a21f-4201-b7c7-1ce3b2bf7707" />
 </p>
@@ -173,8 +175,6 @@ If a macro does not respond to a cancellation request, it will just continue run
 
 ## Running a Macro on Startup
 
-> Startup macros are **disabled** in [untrusted workspaces](https://code.visualstudio.com/docs/editing/workspaces/workspace-trust).
-
 Startup macros let you customize your environment immediately when it is launched. Considering that all extensions are restarted whenever you switch workspaces, these macros can be scoped per workspace, giving you tailored setups across different projects. In practice, startup macros behave like lightweight extensions, because they are initialized during the **Macros** extension initialization.
 
 Startup macros are configured through the `macros.startupMacros` setting at the Global, Workspace, or Workspace Folder level. The setting is additive across scopes, but it deduplicates entries, so each startup macro is run only once.
@@ -214,8 +214,6 @@ To bind a macro to a keyboard shortcut, you create bindings for the `macros.run`
     ```
 
 [↑ Back to top](#table-of-contents)
-
-
 
 # Macro Libraries
 
