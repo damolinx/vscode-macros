@@ -89,32 +89,28 @@
       {
         "command": "macros.explorer.close",
         "title": "Close",
-        "category": "Macros",
-        "enablement": "focusedView == macros.explorer"
+        "category": "Macros"
       },
       {
         "command": "macros.explorer.copy",
         "title": "Copy",
-        "category": "Macros",
-        "enablement": "focusedView == macros.explorer"
+        "category": "Macros"
       },
       {
         "command": "macros.explorer.copyPath",
         "title": "Copy Path",
-        "category": "Macros",
-        "enablement": "focusedView == macros.explorer"
+        "category": "Macros"
       },
       {
         "command": "macros.explorer.delete",
         "title": "Delete",
-        "category": "Macros",
-        "enablement": "focusedView == macros.explorer"
+        "category": "Macros"
       },
       {
         "command": "macros.explorer.paste",
         "title": "Paste",
         "category": "Macros",
-        "enablement": "macros:canPaste && focusedView == macros.explorer"
+        "enablement": "macros:canPaste"
       },
       {
         "command": "macros.explorer.refresh",
@@ -125,41 +121,37 @@
       {
         "command": "macros.explorer.rename",
         "title": "Rename…",
-        "category": "Macros",
-        "enablement": "focusedView == macros.explorer"
+        "category": "Macros"
       },
       {
         "command": "macros.explorer.revealInExplorer",
         "title": "Reveal in File Explorer",
-        "enablement": "isWindows && !isWeb && focusedView == macros.explorer"
+        "enablement": "isWindows && !isWeb"
       },
       {
         "command": "macros.explorer.revealInFinder",
         "title": "Reveal in Finder",
-        "enablement": "isMac && !isWeb && !remoteName && focusedView == macros.explorer"
+        "enablement": "isMac && !isWeb && !remoteName"
       },
       {
         "command": "macros.explorer.revealInFiles",
         "title": "Reveal in Files",
-        "enablement": "isLinux && !isWeb && !remoteName && focusedView == macros.explorer"
+        "enablement": "isLinux && !isWeb && !remoteName"
       },
       {
         "command": "macros.explorer.save",
         "title": "Save",
-        "category": "Macros",
-        "enablement": "focusedView == macros.explorer"
+        "category": "Macros"
       },
       {
         "command": "macros.explorer.setAsStartupMacro",
         "title": "Set as Startup Macro",
-        "category": "Macros",
-        "enablement": "focusedView == macros.explorer"
+        "category": "Macros"
       },
       {
         "command": "macros.explorer.unsetAsStartupMacro",
         "title": "Unset as Startup Macro",
-        "category": "Macros",
-        "enablement": "focusedView == macros.explorer"
+        "category": "Macros"
       },
       {
         "command": "macros.new.macro",
@@ -228,8 +220,7 @@
       {
         "command": "macros.showSnapshot",
         "title": "View Running Version",
-        "category": "Macros",
-        "enablement": "focusedView == macros.explorer"
+        "category": "Macros"
       },
       {
         "command": "macros.sourceDirectories.settings",
@@ -258,13 +249,11 @@
         "command": "macros.startup.removeMacro",
         "title": "Remove",
         "category": "Macros",
-        "icon": "$(settings-remove)",
-        "enablement": "focusedView == macros.startup"
+        "icon": "$(settings-remove)"
       },
       {
         "command": "macros.startup.revealInMacrosView",
-        "title": "Reveal in Macros View",
-        "enablement": "focusedView == macros.startup"
+        "title": "Reveal in Macros View"
       },
       {
         "command": "macros.startup.settings",
@@ -338,6 +327,70 @@
     ],
     "menus": {
       "commandPalette": [
+        {
+          "command": "macros.explorer.close",
+          "when": "false"
+        },
+        {
+          "command": "macros.explorer.copy",
+          "when": "false"
+        },
+        {
+          "command": "macros.explorer.copyPath",
+          "when": "false"
+        },
+        {
+          "command": "macros.explorer.delete",
+          "when": "false"
+        },
+        {
+          "command": "macros.explorer.paste",
+          "when": "false"
+        },
+        {
+          "command": "macros.explorer.rename",
+          "when": "false"
+        },
+        {
+          "command": "macros.explorer.revealInExplorer",
+          "when": "false"
+        },
+        {
+          "command": "macros.explorer.revealInFinder",
+          "when": "false"
+        },
+        {
+          "command": "macros.explorer.revealInFiles",
+          "when": "false"
+        },
+        {
+          "command": "macros.explorer.save",
+          "when": "false"
+        },
+        {
+          "command": "macros.explorer.setAsStartupMacro",
+          "when": "false"
+        },
+        {
+          "command": "macros.explorer.unsetAsStartupMacro",
+          "when": "false"
+        },
+        {
+          "command": "macros.restart",
+          "when": "false"
+        },
+        {
+          "command": "macros.showSnapshot",
+          "when": "false"
+        },
+        {
+          "command": "macros.startup.removeMacro",
+          "when": "false"
+        },
+        {
+          "command": "macros.startup.revealInMacrosView",
+          "when": "false"
+        },
         {
           "command": "macros.stop",
           "when": "false"
