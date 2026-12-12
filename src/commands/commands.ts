@@ -41,6 +41,12 @@ export function registerCommands(context: Context): void {
     // General
     cr('macros.new.macro', (locator?: UriLocator) => createMacro(context, locator)),
     cr('macros.new.macro.activeEditor', (locator?: UriLocator) => updateEditor(context, locator)),
+    cr('macros.new.macro.javascript', (locator?: UriLocator) =>
+      createMacro(context, locator, { languageId: 'javascript' }),
+    ),
+    cr('macros.new.macro.typescript', (locator?: UriLocator) =>
+      createMacro(context, locator, { languageId: 'typescript' }),
+    ),
     cr('macros.new.source', () => addSource(context)),
     cr('macros.open', (locator?: UriLocator) => openMacro(context, locator)),
     cr('macros.revealInMacrosView', (locator?: UriLocator) => revealInExplorer(context, locator)),

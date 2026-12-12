@@ -4,7 +4,9 @@ import { Context } from '../../context';
 import { ConfiguredValue } from '../configuration/configuredValue';
 import { CodeMacro } from '../macros/code/codeMacro';
 import { CodeMacroId, getCodeMacroId } from '../macros/code/codeMacroId';
+import { MacroLanguageId } from '../macros/macroLanguage';
 import {
+  AllMacroLanguages,
   getMacroExtensions,
   isMacroLanguage,
   resolveMacroLanguageFor,
@@ -14,6 +16,7 @@ import { Source } from './source';
 export class UriSource extends Source<CodeMacroId, CodeMacro> {
   private initialized: boolean;
   public readonly name: string;
+  public readonly supportedLanguages: readonly MacroLanguageId[];
   private readonly watcher?: vscode.FileSystemWatcher;
 
   constructor(
@@ -23,6 +26,7 @@ export class UriSource extends Source<CodeMacroId, CodeMacro> {
     super(context, configuredValue.value);
     this.initialized = false;
     this.name = uriBasename(this.uri);
+    this.supportedLanguages = AllMacroLanguages.map(({ id }) => id);
 
     if (this.uri.scheme === 'file') {
       const watcher = vscode.workspace.createFileSystemWatcher(

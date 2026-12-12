@@ -3,12 +3,16 @@ import { Context } from '../../context';
 import { CodeMacro } from '../macros/code/codeMacro';
 import { CodeMacroId, getCodeMacroId } from '../macros/code/codeMacroId';
 import { MacroLanguageId } from '../macros/macroLanguage';
-import { isMacroLanguage } from '../macros/macroLanguages';
+import { AllMacroLanguages, isMacroLanguage } from '../macros/macroLanguages';
 import { Source } from './source';
 
 export class UntitledSource extends Source<CodeMacroId, CodeMacro> {
+  public readonly supportedLanguages: readonly MacroLanguageId[];
+
   constructor(context: Context) {
     super(context, vscode.Uri.from({ scheme: 'untitled' }));
+    this.supportedLanguages = AllMacroLanguages.map(({ id }) => id);
+
     this.disposables.push(
       vscode.workspace.onDidOpenTextDocument((document) => {
         if (this.ownsDocument(document)) {

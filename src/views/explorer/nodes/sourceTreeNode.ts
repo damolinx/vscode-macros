@@ -36,6 +36,10 @@ export class SourceTreeNode implements TreeNode {
       item.iconPath = SourceIcon;
     }
 
+    if (this.source.supportedLanguages.length) {
+      item.contextValue += ` ${this.source.supportedLanguages.join(' ')}`;
+    }
+
     return item;
   }
 

@@ -166,6 +166,18 @@
         "enablement": "macros:supportedEditorLangId"
       },
       {
+        "command": "macros.new.macro.javascript",
+        "title": "New JavaScript Macro",
+        "category": "Macros",
+        "icon": "$(new-file)"
+      },
+      {
+        "command": "macros.new.macro.typescript",
+        "title": "New TypeScript Macro",
+        "category": "Macros",
+        "icon": "$(new-file)"
+      },
+      {
         "command": "macros.new.source",
         "title": "Add Folder…",
         "category": "Macros",
@@ -445,9 +457,14 @@
           "group": "inline"
         },
         {
-          "command": "macros.new.macro",
-          "when": "view == macros.explorer && viewItem =~ /\\bsource\\b/",
+          "command": "macros.new.macro.javascript",
+          "when": "view == macros.explorer && viewItem =~ /\\bsource\\b/ && viewItem =~ /\\bjavascript\\b/",
           "group": "2_creation@1"
+        },
+        {
+          "command": "macros.new.macro.typescript",
+          "when": "view == macros.explorer && viewItem =~ /\\bsource\\b/ && viewItem =~ /\\btypescript\\b/",
+          "group": "2_creation@2"
         },
         {
           "command": "macros.explorer.close",

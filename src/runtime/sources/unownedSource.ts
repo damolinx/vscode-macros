@@ -4,12 +4,16 @@ import { Context } from '../../context';
 import { createUriFromId } from '../id';
 import { CodeMacro } from '../macros/code/codeMacro';
 import { CodeMacroId, getCodeMacroId } from '../macros/code/codeMacroId';
+import { MacroLanguageId } from '../macros/macroLanguage';
 import { isMacroFile, isMacroLanguage, resolveMacroLanguageFor } from '../macros/macroLanguages';
 import { Source } from './source';
 
 export class UnownedSource extends Source<CodeMacroId, CodeMacro> {
+  public readonly supportedLanguages: readonly MacroLanguageId[];
+
   constructor(context: Context) {
     super(context, vscode.Uri.from({ scheme: 'unowned' }));
+    this.supportedLanguages = [];
   }
 
   public override get canonical(): boolean {

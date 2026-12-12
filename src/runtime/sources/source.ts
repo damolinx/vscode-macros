@@ -3,6 +3,7 @@ import { ProviderValue } from '../../common/providerValue';
 import { Context } from '../../context';
 import { Macro } from '../macros/macro';
 import { MacroId } from '../macros/macroId';
+import { MacroLanguageId } from '../macros/macroLanguage';
 import { getSourceId, SourceId } from './sourceId';
 
 export abstract class Source<
@@ -37,6 +38,8 @@ export abstract class Source<
   }
 
   public abstract createMacroId(uri: vscode.Uri): TMacroId | undefined;
+
+  public abstract get supportedLanguages(): readonly MacroLanguageId[];
 
   public get canonical(): boolean {
     return true;
