@@ -64,11 +64,11 @@ export abstract class Executor<
 
   protected abstract createExecution(
     executionIndex: number,
-    request: ExecutionRequest<TExecutionOptions>,
+    request?: ExecutionRequest<TExecutionOptions>,
   ): Promise<TExecution> | TExecution;
 
   public async execute(
-    request: ExecutionRequest<TExecutionOptions>,
+    request?: ExecutionRequest<TExecutionOptions>,
     errorHandler?: ExecuteErrorHandler<TExecution>,
   ): Promise<void> {
     const execution = await this.createExecution(++this.executionIndex, request);
@@ -131,9 +131,9 @@ export abstract class Executor<
 
   protected registerExecution(
     execution: TExecution,
-    request: ExecutionRequest<TExecutionOptions>,
+    request?: ExecutionRequest<TExecutionOptions>,
   ): void {
-    if (this.executionCount > 0 && (request.singleton || execution.snapshot.options.singleton)) {
+    if (this.executionCount > 0 && (request?.singleton || execution.snapshot.options.singleton)) {
       throw new SingletonMacroAlreadyRunningError(this.macro.id, this.macro.name);
     }
 

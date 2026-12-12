@@ -13,17 +13,12 @@ export class JavaScriptExecutor extends Executor<CodeMacro, CodeMacroOptions, Co
 
   protected override async createExecution(
     executionIndex: number,
-    request: ExecutionRequest,
+    request?: ExecutionRequest,
   ): Promise<CodeExecution> {
+    const startup = request?.startup === true;
     const snapshot = await this.macro.getSnapshot();
-    const executionId = getExecutionIdFromUri(this.macro.uri, executionIndex, request.startup);
-    const execution = new CodeExecution(
-      this.context,
-      executionId,
-      this.macro,
-      snapshot,
-      request.startup,
-    );
+    const executionId = getExecutionIdFromUri(this.macro.uri, executionIndex, startup);
+    const execution = new CodeExecution(this.context, executionId, this.macro, snapshot, startup);
     return execution;
   }
 

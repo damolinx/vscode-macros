@@ -19,7 +19,7 @@ export class Execution<
     public readonly id: ExecutionId,
     public readonly macro: TMacro,
     public readonly snapshot: TSnapshot,
-    public readonly startup = false,
+    public readonly startup: boolean,
   ) {
     this.cts = new vscode.CancellationTokenSource();
     this.macroDisposables = [];
