@@ -22,7 +22,7 @@ function createTreeProvider() {
         case 'root':
           return ['foo', 'bar', 'baz'];
         default:
-          return undefined;
+          return;
       }
     },
   };

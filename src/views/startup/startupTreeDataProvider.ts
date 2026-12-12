@@ -1,66 +1,107 @@
 import * as vscode from 'vscode';
+import { NaturalComparer } from '../../common/comparer';
+import { formatStartTimestampLabel } from '../../common/format';
+import { ProviderValue } from '../../common/providerValue';
 import { Context } from '../../context';
-import { Execution } from '../../core/execution/execution';
-import { StartupMacro } from '../../core/startupMacro';
-import { NaturalComparer } from '../../utils/ui';
-import { TreeDataProvider } from '../treeDataProvider';
-import { SourceTarget } from './sourceTarget';
-import { createSourceTargetItem } from './sourceTargetItem';
-import { createStartupItem } from './startupMacroItem';
+import { Execution } from '../../runtime/execution/execution';
+import { StartupRegistration } from '../../runtime/macros/startupManager';
+import { TreeDataProvider } from '../tree/treeDataProvider';
+import { TreeNode } from '../tree/treeNode';
+import { StartupConfigurationTreeNode } from './nodes/startupConfigurationTreeNode';
+import { StartupMacroTreeNode } from './nodes/startupMacroTreeNode';
+import { StartupTreeNode } from './nodes/startupTreeNode';
 
-export type StartupTreeElement = StartupMacro | SourceTarget;
-
-export class StartupTreeDataProvider extends TreeDataProvider<StartupTreeElement> {
+export class StartupTreeDataProvider extends TreeDataProvider<StartupTreeNode> {
   constructor(context: Context) {
     super(context);
 
-    const executionHandler = ({ startup }: Execution) =>
-      startup && this.onDidChangeTreeDataEmitter.fire();
+    const executionHandler = ({ startup }: Execution) => startup && this.refresh();
     this.disposables.push(
-      this.context.executorManager.onExecutionStart(executionHandler),
-      this.context.executorManager.onExecutionEnd(executionHandler),
-      this.context.startupManager.onDidChangeSources(() => this.onDidChangeTreeDataEmitter.fire()),
+      this.context.executions.onExecutionStart(executionHandler),
+      this.context.executions.onExecutionEnd(executionHandler),
+      this.context.startupMacros.onDidChangeStartupRegistrations(() => this.refresh()),
     );
   }
 
-  public override getChildren(element?: StartupTreeElement): StartupTreeElement[] | undefined {
-    if (!element) {
-      const roots: StartupTreeElement[] = [SourceTarget.Global];
+  public override async getChildren(
+    node?: StartupTreeNode,
+  ): Promise<StartupTreeNode[] | undefined> {
+    if (!node) {
+      const visibleTargets = this.context.startupMacros.supportedConfigurationTargets.filter(
+        (target) =>
+          target !== vscode.ConfigurationTarget.Workspace ||
+          vscode.workspace.workspaceFolders?.length,
+      );
 
-      const { workspaceFolders } = vscode.workspace;
-      if (workspaceFolders) {
-        if (workspaceFolders.length === 1) {
-          roots.push(SourceTarget.Workspace);
-        } else {
-          roots.push(...workspaceFolders.map(SourceTarget.WorkspaceFolder));
+      const registrationsByTarget = new Map<vscode.ConfigurationTarget, StartupRegistration[]>(
+        visibleTargets.map((target) => [target, []]),
+      );
+
+      for (const registration of this.context.startupMacros.startupRegistrations) {
+        for (const site of registration.configuredValue.sites) {
+          registrationsByTarget.get(site.target)?.push(registration);
         }
       }
 
-      return roots;
+      return visibleTargets.map(
+        (target) => new StartupConfigurationTreeNode(target, registrationsByTarget.get(target)!),
+      );
     }
 
-    if (element instanceof SourceTarget) {
-      return this.context.startupManager.sources
-        .filter((src) => src.configSources.some(({ target }) => target === element.target))
-        .map(({ uri }) => new StartupMacro(uri, element.target))
-        .sort((a, b) => NaturalComparer.compare(a.name, b.name));
+    if (node instanceof StartupConfigurationTreeNode) {
+      const macros = await Promise.all(
+        node.macros.map((macroId) => this.context.sources.getMacroById(macroId)),
+      );
+
+      return macros
+        .filter((macro): macro is NonNullable<typeof macro> => macro !== undefined)
+        .sort((a, b) => NaturalComparer.compare(a.name, b.name))
+        .map((macro) => new StartupMacroTreeNode(macro, node));
     }
 
-    return undefined;
+    return;
   }
 
-  public override getParent(_element?: StartupTreeElement): undefined {
-    return undefined;
+  public override getParent(_node: StartupTreeNode): ProviderValue<StartupTreeNode> {
+    return;
   }
 
-  public override getTreeItem(element: StartupTreeElement): vscode.TreeItem {
-    if (element instanceof SourceTarget) {
-      return createSourceTargetItem(element);
+  public override getTreeItem(node: TreeNode): vscode.TreeItem {
+    return node.createTreeItem(this.context);
+  }
+
+  public override resolveTreeItem(
+    item: vscode.TreeItem,
+    node: StartupTreeNode,
+    token: vscode.CancellationToken,
+  ): ProviderValue<vscode.TreeItem> {
+    const resolvedItem = super.resolveTreeItem(item, node, token);
+    if (node instanceof StartupMacroTreeNode) {
+      this.decorateStartupMacroTreeItem(item, node);
+    }
+    return resolvedItem;
+  }
+
+  public decorateStartupMacroTreeItem(item: vscode.TreeItem, node: StartupMacroTreeNode) {
+    const tooltip: string[] = [];
+    const executions = this.context.executions
+      .getExecutions(node.macro.id)
+      ?.filter(({ startup }) => startup);
+    if (executions?.length) {
+      tooltip.push('Running');
+      for (const execution of executions) {
+        if (execution.startedOn !== undefined) {
+          tooltip.push(`Started: ${formatStartTimestampLabel(execution.startedOn)}`);
+        }
+      }
     }
 
-    return createStartupItem(
-      element,
-      this.context.executorManager.getExecutor(element.macroUri)?.executions.find((i) => i.startup),
-    );
+    if (tooltip.length) {
+      if (item.tooltip instanceof vscode.MarkdownString) {
+        item.tooltip.appendText(`  \n${tooltip.join('  \n')}`);
+      } else {
+        item.tooltip += `\n${tooltip.join('\n')}`;
+      }
+    }
   }
 }

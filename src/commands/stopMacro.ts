@@ -1,35 +1,45 @@
-import * as vscode from 'vscode';
+import { formatDisplayUri } from '../common/format';
+import { resolveUri, UriLocator } from '../common/uri';
 import { Context } from '../context';
-import { Execution } from '../core/execution/execution';
-import { ExecutionId } from '../core/execution/executionId';
-import { CodeMacro } from '../core/macros/code/codeMacro';
-import { StartupMacro } from '../core/startupMacro';
-import { getMacroUriFromStartupMacroUri } from '../core/startupMacroId';
-import { formatDisplayUri } from '../utils/ui';
-import { resolveUri } from '../utils/uri';
+import { Execution } from '../runtime/execution/execution';
+import { ExecutionId } from '../runtime/execution/executionId';
+import { ExecutionTreeNode } from '../views/explorer/nodes/executionTreeNode';
 
 export async function stopMacro(
-  { log, executorManager }: Context,
-  target: CodeMacro | Execution | StartupMacro | vscode.Uri,
+  { log, sources, executions }: Context,
+  executionOrLocator: Execution | ExecutionTreeNode | UriLocator,
 ): Promise<void> {
-  let canceledExecutionIds: ExecutionId[];
+  let canceledExecutionIds: ExecutionId[] | undefined;
   let logLocator: string;
 
-  if (target instanceof Execution) {
-    target.cancel();
-    canceledExecutionIds = [target.id];
-    logLocator = target.id;
+  const execution =
+    executionOrLocator instanceof ExecutionTreeNode
+      ? executionOrLocator.execution
+      : executionOrLocator instanceof Execution
+        ? executionOrLocator
+        : undefined;
+
+  if (execution) {
+    execution.cancel();
+    canceledExecutionIds = [execution.id];
+    logLocator = execution.id;
   } else {
-    const resolvedUri = resolveUri(target);
+    const resolvedUri = resolveUri(executionOrLocator as UriLocator);
     logLocator = formatDisplayUri(resolvedUri);
 
-    const uri = getMacroUriFromStartupMacroUri(resolvedUri);
-    canceledExecutionIds = executorManager.cancel(uri).map(({ id }) => id);
+    const uri = resolvedUri;
+    const macro = await sources.getMacroFor(uri);
+    if (macro) {
+      const executor = executions.getExecutor(macro.id);
+      if (executor) {
+        canceledExecutionIds = executor.cancelAll().map(({ id }) => id);
+      }
+    }
   }
 
-  if (canceledExecutionIds.length === 0) {
-    log.info('No executions to cancel', logLocator);
+  if (!canceledExecutionIds?.length) {
+    log.info('Stop: No executions to cancel', logLocator);
   } else {
-    log.info('Cancellation requested —', ...canceledExecutionIds);
+    log.info('Stop: Cancellation requested —', ...canceledExecutionIds);
   }
 }

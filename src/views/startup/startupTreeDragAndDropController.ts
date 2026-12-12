@@ -1,38 +1,52 @@
 import * as vscode from 'vscode';
-import { setStartupMacros } from '../../commands/setStartupMacro';
 import { Context } from '../../context';
-import { StartupMacro } from '../../core/startupMacro';
-import { isUntitled } from '../../utils/uri';
-import {
-  FILELIST_MIMETYPE,
-  MACROLIST_MIMETYPE,
-  TreeDragAndDropController,
-} from '../treeDragAndDropController';
-import { SourceTarget } from './sourceTarget';
+import { getCodeMacroId } from '../../runtime/macros/code/codeMacroId';
+import { TreeDragAndDropController } from '../tree/treeDragAndDropController';
+import { StartupConfigurationTreeNode } from './nodes/startupConfigurationTreeNode';
+import { StartupMacroTreeNode } from './nodes/startupMacroTreeNode';
+import { StartupTreeNode } from './nodes/startupTreeNode';
 
-export class StartupTreeDragAndDropController extends TreeDragAndDropController<StartupMacro> {
+export class StartupTreeDragAndDropController extends TreeDragAndDropController<StartupTreeNode> {
   constructor(context: Context) {
-    super(context, [FILELIST_MIMETYPE], [FILELIST_MIMETYPE, MACROLIST_MIMETYPE]);
+    super(context, 'application/vnd.code.tree.macros.startup');
   }
 
-  protected override get treeMimeType(): string {
-    return 'application/vnd.code.tree.macros.startupmacros';
-  }
-
-  public override async handleDrop(
-    target: SourceTarget | undefined,
+  public override handleDrag(
+    source: StartupTreeNode[],
     dataTransfer: vscode.DataTransfer,
-    _token: vscode.CancellationToken,
-  ): Promise<void> {
-    const configurationTarget = target instanceof SourceTarget ? target.target : undefined;
-    if (!configurationTarget) {
+    token: vscode.CancellationToken,
+  ): void {
+    const macroNodes = source.filter((item) => item instanceof StartupMacroTreeNode);
+    if (macroNodes.length === 0) {
+      this.context.log.trace('StartupTreeDragAndDrop: No macros to drag');
       return;
     }
 
-    const uris = await this.getSourceUris(dataTransfer);
-    const filteredUris = uris?.filter((uri) => !isUntitled(uri));
-    if (filteredUris) {
-      setStartupMacros(this.context, filteredUris, configurationTarget);
+    super.handleDrag(macroNodes, dataTransfer, token);
+  }
+
+  public override async handleDrop(
+    target: StartupTreeNode | undefined,
+    dataTransfer: vscode.DataTransfer,
+    token: vscode.CancellationToken,
+  ): Promise<void> {
+    if (!target) {
+      this.context.log.trace('StartupTreeDragAndDrop: No drop target');
+      return;
     }
+
+    const uris = await this.getUrisFromTransfer(dataTransfer, token);
+    if (!uris?.length) {
+      this.context.log.trace('StartupTreeDragAndDrop: No URI data');
+      return;
+    }
+
+    const configurationTreeNode =
+      target instanceof StartupConfigurationTreeNode ? target : target.parent;
+
+    await this.context.startupMacros.register(
+      configurationTreeNode.configurationTarget,
+      ...uris.map((uri) => getCodeMacroId(uri)),
+    );
   }
 }

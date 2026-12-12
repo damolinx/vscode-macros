@@ -1,55 +1,109 @@
 import * as vscode from 'vscode';
-import { PreferredLanguage, resolveMacroLanguage } from '../../core/macroLanguages';
-import { CodeMacro } from '../../core/macros/code/codeMacro';
-import { exists } from '../../utils/fsEx';
-import { areUriEqual, isUntitled, uriBasename } from '../../utils/uri';
-import { saveTextEditor } from '../../utils/vscodeEx';
-import { TreeElement } from '../../views/explorer/explorerTreeDataProvider';
-import { TreeDragAndDropController } from '../treeDragAndDropController';
+import { PreferredLanguage, resolveMacroLanguage } from '../../../src_old/core/macroLanguages';
+import { exists } from '../../common/fsEx';
+import { areUriEqual, isUntitled, uriBasename } from '../../common/uri';
+import { saveTextEditor } from '../../common/vscodeEx';
+import { Context } from '../../context';
+import { Source } from '../../runtime/sources/source';
+import { TreeDragAndDropController } from '../tree/treeDragAndDropController';
+import { ExplorerTreeNode } from './nodes/explorerTreeNode';
+import { MacroTreeNode } from './nodes/macroTreeNode';
+import { SourceTreeNode } from './nodes/sourceTreeNode';
 
-export class ExplorerTreeDragAndDropController extends TreeDragAndDropController<CodeMacro> {
-  protected override get treeMimeType(): string {
-    return 'application/vnd.code.tree.macros.macroexplorer';
+interface MoveOperation {
+  source: vscode.Uri;
+  target: vscode.Uri;
+}
+
+export class ExplorerTreeDragAndDropController extends TreeDragAndDropController<ExplorerTreeNode> {
+  constructor(context: Context) {
+    super(context, 'application/vnd.code.tree.macros.macros');
   }
 
   public override handleDrag(
-    source: TreeElement[],
+    source: ExplorerTreeNode[],
     dataTransfer: vscode.DataTransfer,
     token: vscode.CancellationToken,
   ): void {
-    const filteredSource = source.filter((item) => item instanceof CodeMacro);
-    super.handleDrag(filteredSource, dataTransfer, token);
+    const macroNodes = source.filter((item) => item instanceof MacroTreeNode);
+    if (macroNodes.length === 0) {
+      this.context.log.trace('ExplorerTreeDragAndDrop: No macros to drag');
+      return;
+    }
+
+    super.handleDrag(macroNodes, dataTransfer, token);
   }
 
   public override async handleDrop(
-    target: TreeElement | undefined,
+    target: ExplorerTreeNode | undefined,
     dataTransfer: vscode.DataTransfer,
-    _token: vscode.CancellationToken,
+    token: vscode.CancellationToken,
   ): Promise<void> {
-    if (!target || !('uri' in target) || isUntitled(target)) {
-      return;
-    }
-    if (target instanceof CodeMacro) {
-      target = this.context.libraryManager.libraryFor(target.uri);
-      if (!target) {
-        return;
-      }
-    }
-
-    const sources = await this.getSourceUris(dataTransfer);
-    if (!sources) {
+    if (!target) {
+      this.context.log.trace('ExplorerTreeDragAndDrop: No drop target');
       return;
     }
 
-    const moveOps = await getMoveOps(sources, target.uri);
+    let source: Source | undefined;
+    if (target instanceof SourceTreeNode) {
+      source = target.source;
+    } else if (target instanceof MacroTreeNode) {
+      source = this.context.sources.getSourceFor(target.uri);
+    }
+    if (!source) {
+      this.context.log.trace('ExplorerTreeDragAndDrop: No source for drop target');
+      return;
+    }
+
+    const uris = await this.getUrisFromTransfer(dataTransfer, token);
+    if (!uris?.length) {
+      this.context.log.trace('ExplorerTreeDragAndDrop: No URI data');
+      return;
+    }
+
+    const moveOps = await this.createMoveOperations(uris, source.uri);
     if (
       !moveOps.length ||
-      !(await this.promptForConsent(moveOps, target.name)) ||
-      !(await this.promptForCollisions(moveOps, target.name))
+      !(await this.promptForConsent(moveOps, source.name)) ||
+      !(await this.promptForCollisions(moveOps, source.name))
     ) {
       return;
     }
 
+    const failed = await this.executeMoveOperations(moveOps);
+    if (failed.length) {
+      vscode.window.showErrorMessage(
+        `Failed to move ${failed.length} file(s). Check 'Macros' logs for details.`,
+      );
+    }
+  }
+
+  private async createMoveOperations(
+    sourceUris: vscode.Uri[],
+    targetParent: vscode.Uri,
+  ): Promise<MoveOperation[]> {
+    const moveOps = await Promise.all(
+      sourceUris.map(async (source) => {
+        let sourceName = uriBasename(source);
+        if (isUntitled(source) && sourceName === uriBasename(source, true)) {
+          const document = await vscode.workspace.openTextDocument(source);
+          sourceName += resolveMacroLanguage(
+            document.languageId,
+            PreferredLanguage,
+          ).defaultExtension;
+        }
+
+        const targetUri = vscode.Uri.joinPath(targetParent, sourceName);
+        return areUriEqual(source, targetUri) ? undefined : { source, target: targetUri };
+      }),
+    );
+
+    return moveOps.filter(Boolean) as MoveOperation[];
+  }
+
+  private async executeMoveOperations(
+    moveOps: MoveOperation[],
+  ): Promise<{ message: string; source: vscode.Uri }[]> {
     const failed: { message: string; source: vscode.Uri }[] = [];
     for (const { source, target } of moveOps) {
       try {
@@ -62,59 +116,49 @@ export class ExplorerTreeDragAndDropController extends TreeDragAndDropController
       } catch (error: any) {
         const message = (error && (error.message ?? error)) ?? 'Unknown error';
         this.context.log.error('Failed to move file', source, message);
-        failed.push({ message, source: source });
+        failed.push({ message, source });
       }
     }
 
-    if (failed.length) {
-      vscode.window.showErrorMessage(
-        `Failed to move ${failed.length} file(s). Check 'Macros' logs for details.`,
-      );
-    }
-
-    async function getMoveOps(sources: vscode.Uri[], target: vscode.Uri) {
-      const moveOps = await Promise.all(
-        sources.map(async (source) => {
-          let sourceName = uriBasename(source);
-
-          if (isUntitled(source) && sourceName === uriBasename(source, true)) {
-            const document = await vscode.workspace.openTextDocument(source);
-            sourceName += resolveMacroLanguage(
-              document.languageId,
-              PreferredLanguage,
-            ).defaultExtension;
-          }
-
-          const targetUri = vscode.Uri.joinPath(target, sourceName);
-          return areUriEqual(source, targetUri) ? null : { source, target: targetUri };
-        }),
-      );
-
-      return moveOps.filter(Boolean) as { source: vscode.Uri; target: vscode.Uri }[];
-    }
+    return failed;
   }
 
-  private async promptForConsent(
-    moveOps: { source: vscode.Uri; target: vscode.Uri }[],
-    targetName: string,
-  ): Promise<boolean> {
-    if (moveOps.some(({ source }) => isUntitled(source))) {
+  private async promptForConsent(moveOps: MoveOperation[], targetName: string): Promise<boolean> {
+    if (!this.context.configuration.value('confirmMoves', true)) {
+      return true;
+    }
+
+    const nonUntitledOps = moveOps.filter(({ source }) => !isUntitled(source));
+    if (nonUntitledOps.length === 0) {
       return true;
     }
 
     const movePrompt =
-      moveOps.length === 1
-        ? `Are you sure you want to move '${uriBasename(moveOps[0].source)}' into '${targetName}'?`
-        : `Are you sure you want to move ${moveOps.length} files into '${targetName}'?`;
-    if (!(await vscode.window.showInformationMessage(movePrompt, { modal: true }, 'Move'))) {
-      return false;
-    }
+      nonUntitledOps.length === 1
+        ? `Are you sure you want to move '${uriBasename(nonUntitledOps[0].source)}' into '${targetName}'?`
+        : `Are you sure you want to move these files into '${targetName}'?`;
+    const moveOpt = 'Move';
+    const moveDontAskAgainOpt = "Move and don't ask again";
 
-    return true;
+    const selection = await vscode.window.showWarningMessage(
+      movePrompt,
+      { modal: true },
+      moveOpt,
+      moveDontAskAgainOpt,
+    );
+    if (selection === moveDontAskAgainOpt) {
+      await this.context.configuration.updateValue(
+        'confirmMoves',
+        false,
+        undefined,
+        vscode.ConfigurationTarget.Global,
+      );
+    }
+    return selection === moveOpt || selection === moveDontAskAgainOpt;
   }
 
   private async promptForCollisions(
-    moveOps: { source: vscode.Uri; target: vscode.Uri }[],
+    moveOps: MoveOperation[],
     targetName: string,
   ): Promise<boolean> {
     const collisions: string[] = [];
@@ -130,7 +174,7 @@ export class ExplorerTreeDragAndDropController extends TreeDragAndDropController
     let collisionPrompt: string;
     let detail = 'This action is irreversible!';
     if (collisions.length === 1) {
-      collisionPrompt = `A file or folder with the name '${uriBasename(moveOps[0].target)}' already exists in '${targetName}'. Do you want to replace it?`;
+      collisionPrompt = `A file with the name '${collisions[0]}' already exists in '${targetName}'. Do you want to replace it?`;
     } else {
       collisionPrompt = `The following ${collisions.length} names exist in '${targetName}'. Do you want to replace them?`;
       detail = collisions.join('\n') + '\n\n' + detail;

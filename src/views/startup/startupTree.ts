@@ -1,23 +1,24 @@
+import * as vscode from 'vscode';
 import { Context } from '../../context';
-import { Tree } from '../tree';
-import { StartupTreeDataProvider, StartupTreeElement } from './startupTreeDataProvider';
+import { Tree } from '../tree/tree';
+import { StartupTreeNode } from './nodes/startupTreeNode';
+import { StartupTreeDataProvider } from './startupTreeDataProvider';
 import { StartupTreeDragAndDropController } from './startupTreeDragAndDropController';
 
-const STARTUP_MACROS_VIEW_ID = 'macros.startupMacros';
+export class StartupTree extends Tree<StartupTreeNode> {
+  public readonly treeDataProvider: StartupTreeDataProvider;
 
-export class StartupTree extends Tree<StartupTreeElement | undefined> {
   constructor(context: Context) {
-    const provider = new StartupTreeDataProvider(context);
-    super(context, {
-      dragAndDropController: new StartupTreeDragAndDropController(context),
-      showCollapseAll: true,
-      treeDataProvider: provider,
-      viewId: STARTUP_MACROS_VIEW_ID,
-    });
-  }
+    const treeDataProvider = new StartupTreeDataProvider(context);
+    super(
+      context,
+      vscode.window.createTreeView('macros.startup', {
+        dragAndDropController: new StartupTreeDragAndDropController(context),
+        showCollapseAll: true,
+        treeDataProvider,
+      }),
+    );
 
-  public override async focus(): Promise<void> {
-    this.provider.refresh();
-    return super.focus();
+    this.treeDataProvider = treeDataProvider;
   }
 }

@@ -1,5 +1,5 @@
+import { readFile } from '../../common/resources';
 import { Context } from '../../context';
-import { readFile } from '../../utils/resources';
 import { isElement } from './elements/elementNode';
 import { RenderableNode } from './node';
 import { normalizeCode } from './scripts/code';

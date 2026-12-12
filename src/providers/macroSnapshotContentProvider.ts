@@ -1,30 +1,39 @@
 import * as vscode from 'vscode';
 import { Context } from '../context';
-import { Execution } from '../core/execution/execution';
+import { Execution } from '../runtime/execution/execution';
+import { ExecutionId } from '../runtime/execution/executionId';
+
+export const MACRO_SNAPSHOT_SCHEME = 'macro-snapshot';
+
+export function createSnapshotUri({ id }: Execution): vscode.Uri {
+  return vscode.Uri.from({
+    scheme: MACRO_SNAPSHOT_SCHEME,
+    authority: 'execution',
+    query: id,
+  });
+}
+
+export function getSnapshotExecutionId(uri: vscode.Uri): ExecutionId {
+  return uri.query as ExecutionId;
+}
 
 export function registerMacroSnapshotContentProvider(context: Context): void {
   context.disposables.push(
-    vscode.workspace.registerTextDocumentContentProvider('macro-snapshot', {
-      provideTextDocumentContent(snapshotUri: vscode.Uri) {
-        const uri = vscode.Uri.parse(snapshotUri.path, true);
-        const executor = context.executorManager.getExecutor(uri);
-        if (executor?.executionCount) {
-          for (const instance of executor.executions) {
-            if (instance.id === snapshotUri.fragment) {
-              return instance.snapshot.rawCode;
-            }
-          }
-        }
-        return;
-      },
-    }),
+    vscode.workspace.registerTextDocumentContentProvider(
+      'macro-snapshot',
+      new MacroSnapshotContentProvider(context),
+    ),
   );
 }
 
-export function createSnapshotUri({ id, macro: { uri } }: Execution): vscode.Uri {
-  return vscode.Uri.from({
-    scheme: 'macro-snapshot',
-    path: uri.toString(),
-    fragment: id,
-  });
+export class MacroSnapshotContentProvider implements vscode.TextDocumentContentProvider {
+  constructor(private readonly context: Context) {}
+
+  public async provideTextDocumentContent(
+    uri: vscode.Uri,
+    _token: vscode.CancellationToken,
+  ): Promise<string | undefined> {
+    const execution = this.context.executions.getExecution(getSnapshotExecutionId(uri));
+    return execution?.snapshot.content;
+  }
 }

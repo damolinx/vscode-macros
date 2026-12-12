@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.0
+- Major internal architecture cleanup and modernization aimed at improving maintainability and behavior consistency.
+- Rename **Macro Explorer** view to **Macros**.
+- Add the `macros.confirmMoves` setting to disable move confirmations.
+- Removed: 
+  - **@macros** chat agent as VS Code deprecated the chat-participant API
+    - Removed **Create Macro Prompt File**, **Create Cursor Rules** commands.
+
 ## 0.7.17
 - Improve handling of history in **Macro REPL**.
 - Fix: Stop forcing the **Macros Explorer** into view as a side effect of tree expansion.

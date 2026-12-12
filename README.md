@@ -6,17 +6,10 @@ A **macro** is a script that runs within the extension host, with access to the 
 
 Macros are intentionally lightweight. Instead of creating an extension project, configuring a build pipeline, and maintaining a published package, you can write and run a single script directly from VS Code.
 
-The extension also includes tools designed for interactive development:
-
-- [Macro Explorer](#macro-explorer-view) for organizing, running, and debugging macros.
-- [Startup Macros](#startup-macros-view) for workspace-specific automation.
-- [Macro REPL](#macro-repl) for experimenting with code in the same environment used by running macros.
-- [AI integrations](#ai-assistance) for generating and refining macros with tools such as VS Code Chat, Claude Code, and Cursor.
-
 > ⚠️ **Workspace Trust** - Macros are unavailable in [untrusted workspaces](https://code.visualstudio.com/docs/editing/workspaces/workspace-trust) because they can execute arbitrary JavaScript or TypeScript code.
 
 <p align=center>
-  <img width="800" alt="VS Code with Macro Explorer and Startup Macros views, as well as a macro editor open" src="https://github.com/user-attachments/assets/f075d80b-a21f-4201-b7c7-1ce3b2bf7707" />
+  <img width="800" alt="VS Code with Macros and Startup Macros views, as well as a macro editor open" src="https://github.com/user-attachments/assets/f075d80b-a21f-4201-b7c7-1ce3b2bf7707" />
 </p>
 
 ## Table of Contents
@@ -31,7 +24,7 @@ The extension also includes tools designed for interactive development:
   * [Adding a Library](#adding-a-library)
   * [Removing a Library](#removing-a-library)
 * [User Interface](#user-interface)
-  * [Macro Explorer View](#macro-explorer-view)
+  * [Macros View](#macros-view)
   * [Startup Macros View](#startup-macros-view)
   * [Macro REPL](#macro-repl)
   * [Commands](#commands)
@@ -40,10 +33,6 @@ The extension also includes tools designed for interactive development:
     * [Manage Macros](#manage-macros)
     * [Run Macros](#run-macros)
   * [IntelliSense](#intellisense)
-* [AI Assistance](#ai-assistance)
-  * [Chat Participant (VS Code)](#chat-participant-vs-code)
-  * [Claude Code](#claude-code)
-  * [Cursor Rules (Cursor)](#cursor-rules-cursor)
 * [Development](#development-1)
   * [Execution Model](#execution-model)
   * [Available Code References](#available-code-references)
@@ -63,13 +52,11 @@ The extension also includes tools designed for interactive development:
   * Choose a template from the dropdown, or start from scratch.
   * By default, templates target JavaScript, but you can change this via the **Macros: Template Default Language** setting.
 
-* **Option 2**: From the [Macro Explorer](#macro-explorer-view) view, use the **New Macro** action available on every library.
+* **Option 2**: From the [Macros view](#macros-view), use the **New Macro** action available on every library.
 
 * **Option 3**: Create a new *untitled* document using your preferred method, for example, using the **Create: New File...** or **Create: New Untitled Text File** commands, or by double-clicking an empty area in the editor bar.
   * Set the editor language to JavaScript or TypeScript.
   * Use the **Macros: Fill File with Template** command, or the **Fill with Snippet** CodeLens to insert template content.
-
-* **Option 4**: Ask the AI‑powered [`@macros` assistant](#chat-participant-vs-code) to create a macro for you.
 
 [↑ Back to top](#table-of-contents)
 
@@ -154,9 +141,7 @@ To support this particular flow, the extension provides command-ID autocomplete 
       <img width="600" alt=""Macro editor showing the Debug Macro button" src="https://github.com/user-attachments/assets/78acb656-8c1c-4939-823f-72fbd84c13ea" />
    </p>
 
-* **Option 3**: From the [Macro Explorer](#macro-explorer-view) view, use the **Run Macro** button on macros.
-
-* **Option 4**: When using the [`@macros` assistant](#chat-participant-vs-code) to generate macros, you can ask it to run the code as well.
+* **Option 3**: From the [Macros view](#macros-view), use the **Run Macro** button on macros.
 
 [↑ Back to top](#table-of-contents)
 
@@ -164,7 +149,7 @@ To support this particular flow, the extension provides command-ID autocomplete 
 
 > A macro **cannot** be forcefully terminated. Instead, it should integrate [`__cancellationToken`](https://code.visualstudio.com/api/references/vscode-api#CancellationToken) into its logic, particularly in loops or asynchronous operations, so it can exit when cancellation is requested.
 
-* **Option 1**: From the [Macro Explorer](#macro-explorer-view) view, use the **Request to Stop** button on macros or the given run instance.
+* **Option 1**: From the [Macros view](#macros-view), use the **Request to Stop** button on macros or the given run instance.
 
 * **Option 2**: From the [Command Palette](https://code.visualstudio.com/docs/getstarted/userinterface#_command-palette), use the **Macros: Show Running Macros** command.
   * This is also available from the status bar item shown when there are active macros instances.
@@ -184,9 +169,9 @@ You can configure startup macros in several ways, depending on whether you prefe
 * **Option 1**: Configure the **Macros: Startup Macros** setting in the [Settings Editor](https://code.visualstudio.com/docs/configure/settings) or `macros.startupMacros` in the `settings.json`.
   * Use the **Macros: Configure Startup Macros** command to jump to this setting quickly.
 
-* **Option 2**: From the [Macro Explorer](#macro-explorer-view) view, select **Set as Startup Macro** or **Remove as Startup Macro** from a macro's context menu.
+* **Option 2**: From the [Macros view](#macros-view), select **Set as Startup Macro** or **Remove as Startup Macro** from a macro's context menu.
 
-* **Option 3**: From [Startup Macros](#startup-macros-view) view, you can drag macros from the [Macro Explorer](#macro-explorer-view) into the right settings scope folder or use the **×** button to remove them.
+* **Option 3**: From [Startup Macros view](#startup-macros-view), you can drag macros from the [Macros view](#macros-view) into the right settings scope folder or use the **×** button to remove them.
 
 Startup macro paths may include tokens like `${workspaceFolder}` or `${userHome}` for dynamic path resolution. Any paths that do not resolve to existing files are ignored. For more details, check the **Macros** logs.
 
@@ -217,7 +202,7 @@ To bind a macro to a keyboard shortcut, you create bindings for the `macros.run`
 
 # Macro Libraries
 
-A *library* is a folder path registered in the `macros.sourceDirectories` setting. Any JavaScript or TypeScript file **directly** under these folders is considered a macro. Subdirectories are not scanned. Macro libraries are the core of managing your macros, and the [Macro Explorer](#macro-explorer-view) view itself.
+A *library* is a folder path registered in the `macros.sourceDirectories` setting. Any JavaScript or TypeScript file **directly** under these folders is considered a macro. Subdirectories are not scanned. Macro libraries are the core of managing your macros, and the [Macros view](#macros-view) itself.
 
 The extension adds specific files (e.g. `jsconfig.json`, `global.d.ts`) to library folders to support development. These files are automatically updated when new versions are available. If you want to customize or control when updates happen, disable the `macros.sourceDirectoriesVerification` setting, and use the **Setup Folder for Development** command to run the update on demand.
 
@@ -227,7 +212,7 @@ The virtual **Temporary** library is used to manage all *untitled* documents. Ma
 
 ## Adding a Library
 
-* **Option 1**: From [Macro Explorer](#macro-explorer-view) view title bar, use the **Add Folder…** action.
+* **Option 1**: From [Macros view](#macros-view) title bar, use the **Add Folder…** action.
 
 * **Option 2**: From the [Command Palette](https://code.visualstudio.com/docs/getstarted/userinterface#_command-palette), use the **Macros: Add Folder…** command.
 
@@ -239,7 +224,7 @@ The `macros.sourceDirectories` setting supports tokens like `${workspaceFolder}`
 
 ## Removing a Library
 
-* **Option 1**: From [Macro Explorer](#macro-explorer-view) view, use the **Delete** action in the context menu of a library.
+* **Option 1**: From [Macros view](#macros-view), use the **Delete** action in the context menu of a library.
  * This deletes the registration entry from the `macros.sourceDirectories` setting, it does not delete the folder.
 
 * **Option 2**: Edit the `macros.sourceDirectories` setting. You can use the **Macros: Source Directories** entry in the [Settings Editor](https://code.visualstudio.com/docs/configure/settings).
@@ -248,9 +233,9 @@ The `macros.sourceDirectories` setting supports tokens like `${workspaceFolder}`
 
 # User Interface
 
-## Macro Explorer View
+## Macros View
 
-The **Macro Explorer** [view](https://code.visualstudio.com/docs/getstarted/userinterface#_views) is your central management hub for [macros](#macros) and [libraries](#macro-libraries).
+The **Macros** [view](https://code.visualstudio.com/docs/getstarted/userinterface#_views) is your central management hub for [macros](#macros) and [libraries](#macro-libraries).
 
 * **Macro Library Folders**: configure folders, browse their contents, and add, delete, or move macro files around using drag-and-drop.
 
@@ -260,10 +245,10 @@ The **Macro Explorer** [view](https://code.visualstudio.com/docs/getstarted/user
 
   * **View Running Version**: When a macro is run, the extension captures a snapshot of its source code. This action uses that snapshot to diff against the code's current version. This is particularly useful during active macro development, when multiple revisions may be running. The version number comes from the corresponding [TextDocument.version](https://code.visualstudio.com/api/references/vscode-api#TextDocument) value.
 
-The **Macros: Show Macro Explorer** command opens the view and brings it into focus.
+The **Macros: Focus on Macros View** command opens the view and brings it into focus.
 
 <p align=center>
-   <img width="600" alt="Macro Explorer View with diff" src="https://github.com/user-attachments/assets/bc684a9a-6641-455a-aba9-e2df2680e076" />
+   <img width="600" alt="Macros View with diff" src="https://github.com/user-attachments/assets/bc684a9a-6641-455a-aba9-e2df2680e076" />
 </p>
 
 [↑ Back to top](#table-of-contents)
@@ -272,7 +257,7 @@ The **Macros: Show Macro Explorer** command opens the view and brings it into fo
 
 The **Startup Macros** [view](https://code.visualstudio.com/docs/getstarted/userinterface#_views) gives you a dedicated place to manage [startup macros](#running-a-macro-on-startup). It exposes all configuration locations where startup macros may be defined, making it easy to understand why a macro is being executed. You can add or remove items directly from each location using context actions or by simply dragging and dropping a macro file into the desired section.
 
-The **Macros: Show Startup Macros** command can be used to bring it into view.
+The **Macros: Focus on Startup Macros** command opens the view and brings it into focus.
 
 [↑ Back to top](#table-of-contents)
 
@@ -290,7 +275,7 @@ You can start a new macros REPL using either of the following:
 
 * **Option 1**: Run the **Macros: Create REPL** command from the [Command Palette](https://code.visualstudio.com/docs/getstarted/userinterface#_command-palette).
 
-* **Option 2**: Click the **Create REPL** button in the [Macro Explorer](#macro-explorer-view) view title bar.
+* **Option 2**: Click the **Create REPL** button in the [Macros view](#macros-view) title bar.
 
 You can have as many REPL instances as you need, with each one being run in full isolation.
 
@@ -308,13 +293,6 @@ Some useful commands:
 
 ## Commands
 
-### AI
-
-| Command | Description |
-|--------|-------------|
-| **Create Cursor Rules** | Generates a Cursor‑compatible rules file containing the macro specification and behavioral guidelines. Save it under `.cursor/rules/`. |
-| **Create Macro Prompt File** | Exports a compact, self‑contained AI prompt describing the macro system. This file can be provided to Claude or other models to teach them how to generate valid macros. |
-
 ### Debugging
 
 | Command | Description |
@@ -327,7 +305,7 @@ Some useful commands:
 | Command | Description |
 |--------|-------------|
 | **Create REPL** | Create a REPL terminal to evaluate JavaScript or TypeScript code in the same context used by running macros. |
-| **Setup Folder for Development** | Add or update optional files that improve IntelliSense for macro files. This runs automatically when saving a `.macro.js` or `.macro.ts` file if `macros.sourceDirectories.verify` is enabled. |
+| **Setup Folder for Development** | Add or update optional files that improve IntelliSense for macro files. This runs automatically when saving a `.macro.js` or `.macro.ts` file if `macros.sourceDirectoriesVerification` is enabled. |
 
 ### Manage Macros
 
@@ -355,46 +333,6 @@ JavaScript and TypeScript macro files get [IntelliSense](https://code.visualstud
 > ⚠️ Untitled documents will not show proper IntelliSense until saved to disk, because a `global.d.ts` file is needed to describe the global context. This is visible in TypeScript editors, which will incorrectly report several missing references.
 
 There is custom autocomplete for command IDs provided to `vscode.commands.executeCommand`, as well as for `@macros` [options](#macro-options).
-
-[↑ Back to top](#table-of-contents)
-
-# AI Assistance
-
-Macro development can be assisted by AI in several ways, depending on the editor and AI environment you use. Each environment exposes a different AI surface, so the extension provides different integration points.
-
-## Chat Participant (VS Code)
-
-In VS Code, the extension provides the `@macros` [chat participant](https://code.visualstudio.com/api/extension-guides/ai/chat). This assistant is a domain expert in macro development and understands the constraints of the macro runtime, such as avoiding exports, not using top‑level `await`, selecting the correct language, and respecting macro directives.
-
-The chat participant can also save and execute macros directly from a prompt, enabling end‑to‑end workflows. Results vary by model size: larger models like *Claude Sonnet 4.6* and *GPT‑5* perform reliably, while lighter models may struggle with generation.
-
-**Example**: Ask `@macros` to dump all diagnostics for further analysis.
-<p align="center">
-<img width="700" height="327" alt="@macros created a macro to dump diagnostics and ran it" src="https://github.com/user-attachments/assets/3a5f202d-c37c-4b9b-b32e-d2d7183041e1" />
-</p>
-
-## Claude Code
-
-Claude Code can learn how to use your macros in multiple ways:
-
-- Ask Claude to learn about the "Macros for VS Code" extension on its own (optionally give it the extension ID if it gets lost: `damolinx.damolinx-macros`). Claude will search the VS Code Marketplace, find the extension, follow the link to the GitHub repository, and read key files such as `package.json`, the `README.md`, and other relevant sources.
-
-- Provide Claude with the macro prompt file generated by the extension.
-  - Use the **Macros: Create Macro Prompt File** command to produce a compact, self‑contained specification of the macro system. Supplying this file directly to Claude gives it everything it needs to generate valid macros.
-  - Alternatively, ask Claude to process the canonical prompt file directly:  
-    https://github.com/damolinx/vscode-macros/blob/main/resources/ai/macros-prompt.txt
-
-Using the command‑generated prompt file is the most deterministic approach because it gives Claude the exact macro specification matching your current version of the extension.
-
-## Cursor Rules (Cursor)
-
-Cursor does not support chat participants. Instead, Cursor's agent is configured through rule files stored under the `.cursor/` directory. The extension provides a **Macros: Create Cursor Rules** command which generates a Markdown rules file that you can save as:
-
-```
-.cursor/rules/macro-rules.md
-```
-
-The rules file encodes the macro specification, constraints, and behavioral guidelines that Cursor's agent should follow when generating or refining macro code.
 
 [↑ Back to top](#table-of-contents)
 
@@ -567,7 +505,7 @@ There are a few things to keep in mind:
 
 * The macro you start with **Debug Macro** is not run automatically in the new instance, unless it is a startup macro, because the execution / repro context is unknown.
 
-Currently, there is no clear path to streamline this process. Ideally, the second instance would debug macros running in the first one, allowing you to debug macros without disturbing the current setup.
+Debugging support currently relies on the standard VS Code extension debugging workflow. More streamlined macro debugging is being investigated for a future release.
 
 [↑ Back to top](#table-of-contents)
 

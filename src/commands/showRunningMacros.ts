@@ -1,15 +1,15 @@
 import * as vscode from 'vscode';
+import { formatStartTimestampLabel } from '../common/format';
+import { createGroupedQuickPickItems } from '../common/ui/ui';
+import { showTextDocument } from '../common/vscodeEx';
 import { Context } from '../context';
-import { Execution } from '../core/execution/execution';
-import { getExecutionIdName, getExecutionIdToken } from '../core/execution/executionId';
-import { createGroupedQuickPickItems } from '../ui/ui';
-import { formatStartTimestampLabel } from '../utils/ui';
-import { showTextDocument } from '../utils/vscodeEx';
+import { Execution } from '../runtime/execution/execution';
+import { getExecutionIdDisplayName, getExecutionIdName } from '../runtime/execution/executionId';
 import { stopMacro } from './stopMacro';
 
 export async function showRunningMacros(context: Context): Promise<void> {
   const {
-    executorManager: { executions },
+    executions: { executions },
   } = context;
   if (executions.length === 0) {
     vscode.window.showInformationMessage('No running macros');
@@ -45,14 +45,17 @@ export async function showRunningMacros(context: Context): Promise<void> {
       itemBuilder: (execution) =>
         ({
           buttons,
-          description: `version: ${execution.snapshot.version}`,
-          detail: `started: ${formatStartTimestampLabel(execution.startedOn)}`,
-          label: getExecutionIdToken(execution.id),
+          description:
+            'version' in execution.snapshot ? `version: ${execution.snapshot.version}` : undefined,
+          detail:
+            execution.startedOn && `started: ${formatStartTimestampLabel(execution.startedOn)}`,
+          label: getExecutionIdDisplayName(execution.id),
           execution,
         }) as vscode.QuickPickItem,
     });
     quickPick.matchOnDetail = true;
     quickPick.placeholder = 'Select macros to stop';
+    quickPick.title = 'Stop Running Macros';
     quickPick.onDidTriggerItemButton(async (e) => {
       switch (e.button) {
         case openButton:

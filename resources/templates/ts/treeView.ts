@@ -24,7 +24,7 @@ function createTreeProvider(): vscode.TreeDataProvider<string> {
         case 'root':
           return ['foo', 'bar', 'baz'];
         default:
-          return undefined;
+          return;
       }
     },
   };

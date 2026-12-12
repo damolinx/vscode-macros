@@ -1,5 +1,5 @@
-import { MacroContextParams } from '../core/execution/macroContext';
-import { ViewId } from '../core/execution/views/viewId';
+import { MacroContextParams } from '../runtime/execution/code/api/macroContextParams';
+import { ViewId } from '../runtime/execution/views/viewId';
 import { executeCommands } from './executeCommands';
 import { MacroContext } from './macroContext';
 import { MacroLogOutputChannel } from './macroLogOutputChannel';
@@ -28,7 +28,11 @@ export function initializeMacrosApi(
 }
 
 export function createMacroApi(params: MacroContextParams): MacrosApi {
-  const { extensionContext, log, viewManagers } = params.context;
+  const {
+    extensionContext,
+    log,
+    executions: { views: viewManagers },
+  } = params.context;
 
   return {
     __cancellationToken: params.token,

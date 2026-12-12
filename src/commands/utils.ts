@@ -1,8 +1,6 @@
 import * as vscode from 'vscode';
-import { MacroFilter } from '../utils/ui';
-import { saveTextEditor } from '../utils/vscodeEx';
-import { ExplorerTree } from '../views/explorer/explorerTree';
-import { TreeElement } from '../views/explorer/explorerTreeDataProvider';
+import { MacroFilter } from '../common/ui/dialogs';
+import { saveTextEditor } from '../common/vscodeEx';
 
 export async function activeMacroEditor(
   ensureSaved: boolean,
@@ -16,16 +14,4 @@ export async function activeMacroEditor(
     editor = await saveTextEditor(editor, { filters: MacroFilter });
   }
   return editor;
-}
-
-export function getTreeSelection(
-  explorerTree: ExplorerTree,
-  filter?: (item: TreeElement) => boolean,
-): vscode.Uri | undefined {
-  const treeSelection = explorerTree.selection[0];
-  if (treeSelection && 'uri' in treeSelection && (!filter || filter(treeSelection))) {
-    return treeSelection.uri;
-  }
-
-  return undefined;
 }

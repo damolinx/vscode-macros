@@ -1,19 +1,17 @@
 import * as vscode from 'vscode';
+import { exists } from '../common/fsEx';
+import { createGroupedQuickPickItems } from '../common/ui/ui';
+import { areUriEqual, isUntitled, resolveUri, UriLocator } from '../common/uri';
+import { showTextDocument } from '../common/vscodeEx';
 import { Context } from '../context';
-import { MacroLanguageId } from '../core/language/macroLanguage';
-import { isMacroLanguage, PreferredLanguage, resolveMacroLanguage } from '../core/macroLanguages';
+import { MacroLanguageId } from '../runtime/macros/macroLanguage';
+import {
+  isMacroLanguage,
+  PreferredMacroLanguage,
+  resolveMacroLanguage,
+} from '../runtime/macros/macroLanguages';
 import { loadTemplates } from '../templates/templates';
-import { createGroupedQuickPickItems } from '../ui/ui';
-import { exists } from '../utils/fsEx';
-import { isUntitled, areUriEqual, UriLocator, resolveUri } from '../utils/uri';
-import { showTextDocument } from '../utils/vscodeEx';
 import { activeMacroEditor } from './utils';
-
-let creatingMacro = false;
-
-export function isCreatingMacro(): boolean {
-  return creatingMacro;
-}
 
 export async function createMacro(
   context: Context,
@@ -25,11 +23,16 @@ export async function createMacro(
 ): Promise<vscode.TextDocument | undefined> {
   const languageId =
     options?.languageId ??
-    vscode.workspace.getConfiguration().get('macros.templateDefaultLanguage', PreferredLanguage.id);
+    vscode.workspace
+      .getConfiguration()
+      .get('macros.templateDefaultLanguage', PreferredMacroLanguage.id);
 
-  const content = options?.content ?? (await getTemplateContent(context, languageId));
+  let content = options?.content;
   if (content === undefined) {
-    return;
+    content = await getTemplateContent(context, languageId);
+    if (content == undefined) {
+      return;
+    }
   }
 
   let uri: vscode.Uri | undefined;
@@ -40,23 +43,18 @@ export async function createMacro(
     }
   }
 
-  creatingMacro = true;
-  try {
-    let document: vscode.TextDocument;
-    if (uri) {
-      document = await vscode.workspace.openTextDocument(uri);
-      const editor = await vscode.window.showTextDocument(document, options);
-      if (content) {
-        await editor.edit((editBuilder) => editBuilder.insert(new vscode.Position(0, 0), content));
-      }
-    } else {
-      document = await vscode.workspace.openTextDocument({ content, language: languageId });
-      await vscode.window.showTextDocument(document, options);
+  let document: vscode.TextDocument;
+  if (uri) {
+    document = await vscode.workspace.openTextDocument(uri);
+    const editor = await vscode.window.showTextDocument(document, options);
+    if (content) {
+      await editor.edit((editBuilder) => editBuilder.insert(new vscode.Position(0, 0), content));
     }
-    return document;
-  } finally {
-    creatingMacro = false;
+  } else {
+    document = await vscode.workspace.openTextDocument({ content, language: languageId });
+    await vscode.window.showTextDocument(document, options);
   }
+  return document;
 }
 
 export async function updateEditor(
@@ -107,7 +105,7 @@ async function createUntitledUri(
     }
   }
 
-  return undefined;
+  return;
 }
 
 async function getTemplateContent(

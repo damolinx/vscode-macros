@@ -1,8 +1,8 @@
 import * as vscode from 'vscode';
-import { MACROS_EXT_DEBUG_VAR } from './commands/debugMacro';
+// import { MACROS_EXT_DEBUG_VAR } from './commands/debugMacro';
+import { areUriEqual } from './common/uri';
 import { Context } from './context';
-import { isFeatureMacro, isMacroLanguage } from './core/macroLanguages';
-import { areUriEqual } from './utils/uri';
+import { isFeatureMacroFile, isMacroLanguage } from './runtime/macros/macroLanguages';
 
 export function registerContextValueHandlers(context: Context): void {
   registerInDebugMode(context);
@@ -10,22 +10,21 @@ export function registerContextValueHandlers(context: Context): void {
   registerSupported(context);
 }
 
-async function registerInDebugMode({ log }: Context): Promise<void> {
-  const contextKey = 'macros:inDebugMode';
-  const inDebugMode = process.env[MACROS_EXT_DEBUG_VAR]?.trim();
-
-  if (inDebugMode) {
-    log.warn('Running macros in Debug Mode');
-    await setContextValue(contextKey, inDebugMode);
-  }
+async function registerInDebugMode(_context: Context): Promise<void> {
+  // const contextKey = 'macros:inDebugMode';
+  // const inDebugMode = process.env[MACROS_EXT_DEBUG_VAR]?.trim();
+  // if (inDebugMode) {
+  //   log.warn('Running macros in Debug Mode');
+  //   await setContextValue(contextKey, inDebugMode);
+  // }
 }
 
 async function registerMruSet(context: Context): Promise<void> {
   const contextKey = 'macros:mruSet';
 
   context.disposables.push(
-    context.executorManager.onExecutionStart(async ({ macro: { uri } }) => {
-      context.mruMacro = uri;
+    context.executions.onExecutionStart(async ({ macro }) => {
+      context.mruMacro = macro;
       await setContextValue(contextKey, true);
     }),
   );
@@ -53,8 +52,8 @@ async function registerSupported(context: Context): Promise<void> {
     const supportedLangId = !!editor && isMacroLanguage(editor.document.languageId);
     const supportedFeatureExt =
       supportedLangId &&
-      (isFeatureMacro(editor.document.uri) ||
-        !!context.libraryManager.libraryFor(editor.document.uri));
+      (isFeatureMacroFile(editor.document.uri) ||
+        !!context.sources.getSourceFor(editor.document.uri));
 
     await setContextValue(supportedExtKey, supportedFeatureExt);
     await setContextValue(supportedLangKey, supportedLangId);

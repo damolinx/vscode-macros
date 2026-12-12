@@ -1,4 +1,4 @@
-import { NaturalComparer } from '../../utils/ui';
+import { NaturalComparer } from '../../common/comparer';
 import { BaseElementNode } from './elements/baseElementNode';
 import { createNodeFactory } from './elements/common';
 import { Container } from './elements/container';

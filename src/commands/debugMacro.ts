@@ -1,20 +1,20 @@
 import * as vscode from 'vscode';
+import { showMacroQuickPick } from '../common/ui/dialogs';
+import { parentUri, resolveUri, uriBasename, UriLocator } from '../common/uri';
+import { showTextDocument } from '../common/vscodeEx';
 import { Context } from '../context';
-import { showMacroQuickPick } from '../ui/dialogs';
-import { UriLocator, parentUri, uriBasename, resolveUri } from '../utils/uri';
-import { showTextDocument } from '../utils/vscodeEx';
 import { activeMacroEditor } from './utils';
 
 export const MACROS_EXT_DEBUG_VAR = 'MACROS_EXT_DEBUG';
 
 export async function debugMacro(
-  { libraryManager, mruMacro }: Context,
+  { sources, mruMacro }: Context,
   locator?: UriLocator,
 ): Promise<boolean | undefined> {
   const uri = locator
     ? resolveUri(locator)
-    : await showMacroQuickPick(libraryManager, {
-        activeUri: mruMacro,
+    : await showMacroQuickPick(sources, {
+        activeUri: mruMacro?.uri,
         placeHolder: 'Select a macro to debug',
       });
   if (!uri) {

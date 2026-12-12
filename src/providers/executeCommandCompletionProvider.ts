@@ -1,15 +1,17 @@
 import * as vscode from 'vscode';
+import { Lazy } from '../common/lazy';
 import { Context } from '../context';
-import { FeatureEnabledSelector } from '../core/macroLanguages';
-import { Lazy } from '../utils/lazy';
+import { FeatureMacroDocumentSelector } from '../runtime/macros/macroSelectors';
 
 export const EXECUTE_COMMAND_CHARACTERS: readonly string[] = ['(', '"', "'", '`'];
 
 export function registerExecuteCommandCompletionProvider(context: Context): void {
+  const provider = new ExecuteCommandCompletionProvider();
   context.disposables.push(
+    provider,
     vscode.languages.registerCompletionItemProvider(
-      FeatureEnabledSelector,
-      new ExecuteCommandCompletionProvider(),
+      FeatureMacroDocumentSelector,
+      provider,
       ...EXECUTE_COMMAND_CHARACTERS,
     ),
   );
@@ -25,8 +27,7 @@ interface CommandMetadata {
  * Provide autocompletion for `executeCommand`.
  */
 export class ExecuteCommandCompletionProvider
-  implements vscode.Disposable, vscode.CompletionItemProvider
-{
+  implements vscode.Disposable, vscode.CompletionItemProvider {
   private readonly commandMetadata: Lazy<Promise<readonly CommandMetadata[]>>;
   private readonly disposables: vscode.Disposable[];
 

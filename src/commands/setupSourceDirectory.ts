@@ -1,10 +1,10 @@
 import * as vscode from 'vscode';
+import { LazyDisposable } from '../common/lazy';
+import { readFile } from '../common/resources';
+import { selectSourceDirectory } from '../common/ui/selectMacroFile';
+import { parentUri, resolveUri, UriLocator } from '../common/uri';
 import { Context } from '../context';
-import { isFeatureMacro } from '../core/macroLanguages';
-import { selectSourceDirectory } from '../ui/selectMacroFile';
-import { LazyDisposable } from '../utils/lazy';
-import { readFile } from '../utils/resources';
-import { parentUri, resolveUri, UriLocator } from '../utils/uri';
+import { isFeatureMacroFile } from '../runtime/macros/macroLanguages';
 
 export const AUTO_VERIFY_SETTING = 'macros.sourceDirectoriesVerification';
 export const GLOBALS_RESOURCE = 'api/global.d.ts';
@@ -18,8 +18,8 @@ export function registerSourceDirectoryVerifier(context: Context): void {
       if (
         uri?.scheme !== 'file' ||
         verifiedPaths.has(uri.toString()) ||
-        !isFeatureMacro(uri) ||
-        !context.libraryManager.libraryFor(uri)
+        !isFeatureMacroFile(uri) ||
+        !context.sources.getSourceFor(uri)
       ) {
         return;
       }
@@ -63,7 +63,7 @@ export async function setupSourceDirectory(
   locator?: UriLocator,
   suppressNotifications?: true,
 ): Promise<void> {
-  const uri = locator ? resolveUri(locator) : await selectSourceDirectory(context.libraryManager);
+  const uri = locator ? resolveUri(locator) : await selectSourceDirectory(context.sources);
   if (!uri) {
     return;
   }

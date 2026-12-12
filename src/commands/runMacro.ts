@@ -1,9 +1,11 @@
 import * as vscode from 'vscode';
+import { showMacroQuickPick } from '../common/ui/dialogs';
+import { showMacroErrorMessage } from '../common/ui/errors';
+import { isUntitled, resolveUri, UriLocator } from '../common/uri';
 import { Context } from '../context';
-import { SingletonMacroAlreadyRunningError } from '../core/execution/executors/errors';
-import { showMacroQuickPick } from '../ui/dialogs';
-import { showMacroErrorMessage } from '../ui/errors';
-import { isUntitled, UriLocator, resolveUri } from '../utils/uri';
+import { JavaScriptExecutor } from '../runtime/execution/code/javascriptExecutor';
+import { SingletonMacroAlreadyRunningError } from '../runtime/execution/singletonMacroAlreadyRunningError';
+import { CodeSnapshot } from '../runtime/macros/code/codeSnapshot';
 import { activeMacroEditor } from './utils';
 
 export async function runMacro(
@@ -13,8 +15,8 @@ export async function runMacro(
 ): Promise<void> {
   const uri = locator
     ? resolveUri(locator)
-    : await showMacroQuickPick(context.libraryManager, {
-        activeUri: context.mruMacro,
+    : await showMacroQuickPick(context.sources, {
+        activeUri: context.mruMacro?.uri,
         placeHolder: 'Select a macro to run',
       });
   if (!uri) {
@@ -35,10 +37,20 @@ export async function runMacro(
     }
   }
 
-  const executor = await context.executorManager.ensureExecutor(uri);
+  const macro = await context.sources.getMacroFor(uri);
+  if (!macro) {
+    throw new Error('BUG: Inconsistent source<>URL selection');
+  }
+
+  const executor = context.executions.ensureExecutor(macro);
   try {
-    await executor.execute(options, (error, { snapshot }) =>
-      showMacroErrorMessage(executor, snapshot, error),
+    await executor.execute(
+      {
+        startup: options?.startup,
+      },
+      executor instanceof JavaScriptExecutor
+        ? (error, { snapshot }) => showMacroErrorMessage(executor, snapshot as CodeSnapshot, error)
+        : undefined,
     );
   } catch (error) {
     if (error instanceof SingletonMacroAlreadyRunningError) {

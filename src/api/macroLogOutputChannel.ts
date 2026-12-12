@@ -1,8 +1,8 @@
 import * as vscode from 'vscode';
 import { inspect } from 'util';
+import { cleanStack } from '../common/errors';
 import { Context } from '../context';
-import { ExecutionId } from '../core/execution/executionId';
-import { cleanStack } from '../utils/errors';
+import { ExecutionId } from '../runtime/execution/executionId';
 
 /**
  * Log channel for macros. Wraps the extension's main logger to prepend

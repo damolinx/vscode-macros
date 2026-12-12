@@ -1,16 +1,16 @@
 import * as vscode from 'vscode';
+import { showMacroQuickPick } from '../common/ui/dialogs';
+import { resolveUri, UriLocator } from '../common/uri';
+import { showTextDocument } from '../common/vscodeEx';
 import { Context } from '../context';
-import { showMacroQuickPick } from '../ui/dialogs';
-import { UriLocator, resolveUri } from '../utils/uri';
-import { showTextDocument } from '../utils/vscodeEx';
 
 export async function openMacro(
-  { libraryManager }: Context,
+  { sources }: Context,
   locator?: UriLocator,
 ): Promise<vscode.TextEditor | undefined> {
   const uri = locator
     ? resolveUri(locator)
-    : await showMacroQuickPick(libraryManager, {
+    : await showMacroQuickPick(sources, {
         hideOpenPerItem: true,
         placeHolder: 'Select a macro to open',
       });

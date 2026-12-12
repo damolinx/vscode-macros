@@ -1,10 +1,13 @@
 import * as vscode from 'vscode';
 import { Context } from '../context';
-import { FeatureEnabledSelector } from '../core/macroLanguages';
+import { FeatureMacroDocumentSelector } from '../runtime/macros/macroSelectors';
 
 export function registerFillCodeLensProvider(context: Context): void {
   context.disposables.push(
-    vscode.languages.registerCodeLensProvider(FeatureEnabledSelector, new FillCodeLensProvider()),
+    vscode.languages.registerCodeLensProvider(
+      FeatureMacroDocumentSelector,
+      new FillCodeLensProvider(),
+    ),
   );
 }
 

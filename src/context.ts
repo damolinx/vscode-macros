@@ -1,43 +1,30 @@
 import * as vscode from 'vscode';
-import { ExecutorManager } from './core/execution/executorManager';
-import { ViewManager } from './core/execution/views/viewManager';
-import { MacroLibraryManager } from './core/library/macroLibraryManager';
-import { StartupMacroLibrarySourceManager } from './core/library/startupMacroLibrarySourceManager';
-import { ExplorerTree } from './views/explorer/explorerTree';
-import { StartupTree } from './views/startup/startupTree';
+import { Configuration } from './configuration';
+import { ExecutionManager } from './runtime/execution/executionManager';
+import { Macro } from './runtime/macros/macro';
+import { StartupManager } from './runtime/macros/startupManager';
+import { MacroSourceManager } from './runtime/sources/macroSourceManager';
+import { MacroReplTerminalManager } from './views/repl/macroReplTerminalFactory';
 
 export class Context {
-  public readonly executorManager: ExecutorManager;
-  public readonly explorerTree: ExplorerTree;
-  public readonly libraryManager: MacroLibraryManager;
+  public readonly configuration: Configuration;
+  public readonly executions: ExecutionManager;
   public readonly log: vscode.LogOutputChannel;
-  public mruMacro?: vscode.Uri;
-  public readonly startupManager: StartupMacroLibrarySourceManager;
-  public readonly startupTree: StartupTree;
-  public readonly viewManagers: Readonly<{ tree: ViewManager; web: ViewManager }>;
+  public mruMacro?: Macro;
+  public readonly replTerminals: MacroReplTerminalManager;
+  public readonly sources: MacroSourceManager;
+  public readonly startupMacros: StartupManager;
 
   constructor(public readonly extensionContext: vscode.ExtensionContext) {
+    this.configuration = new Configuration();
+
     this.log = vscode.window.createOutputChannel('Macros', { log: true });
-    this.startupManager = new StartupMacroLibrarySourceManager();
-    this.viewManagers = {
-      tree: new ViewManager('macrosView.treeview', 5),
-      web: new ViewManager('macrosView.webview', 5),
-    };
+    this.executions = new ExecutionManager(this);
+    this.sources = new MacroSourceManager(this);
+    this.replTerminals = new MacroReplTerminalManager(this);
+    this.startupMacros = new StartupManager(this);
 
-    this.executorManager = new ExecutorManager(this);
-    this.libraryManager = new MacroLibraryManager(this);
-
-    this.explorerTree = new ExplorerTree(this);
-    this.startupTree = new StartupTree(this);
-
-    this.disposables.push(
-      this.explorerTree,
-      this.libraryManager,
-      this.log,
-      this.executorManager,
-      this.startupManager,
-      this.startupTree,
-    );
+    this.disposables.push(this.log, this.executions, this.sources, this.startupMacros);
   }
 
   public get disposables(): vscode.Disposable[] {

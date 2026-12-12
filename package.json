@@ -1,7 +1,7 @@
 {
   "name": "damolinx-macros",
   "displayName": "Macros for VS Code",
-  "description": "Build and run JS/TS macros to automate tasks and prototype extension features — user‑written or AI‑generated.",
+  "description": "Build and run JS/TS macros to automate tasks and prototype extension features — user-written.",
   "version": "0.7.17",
   "publisher": "damolinx",
   "icon": "resources/images/icon.png",
@@ -73,41 +73,6 @@
     ],
     "commands": [
       {
-        "command": "macros.add.startupMacro",
-        "title": "Add Startup Macro…",
-        "category": "Macros",
-        "icon": "$(new-file)"
-      },
-      {
-        "command": "macros.copy.file",
-        "title": "Copy",
-        "category": "Macros",
-        "enablement": "focusedView == macros.macroExplorer"
-      },
-      {
-        "command": "macros.copy.name",
-        "title": "Copy Name",
-        "category": "Macros",
-        "enablement": "focusedView == macros.macroExplorer"
-      },
-      {
-        "command": "macros.copy.path",
-        "title": "Copy Path",
-        "category": "Macros",
-        "enablement": "focusedView == macros.macroExplorer"
-      },
-      {
-        "command": "macros.createCursorRules",
-        "title": "Create Cursor Rules",
-        "category": "Macros",
-        "enablement": "env.appHost == cursor"
-      },
-      {
-        "command": "macros.createMacroPrompt",
-        "title": "Create Macro Prompt File",
-        "category": "Macros"
-      },
-      {
         "command": "macros.debug",
         "title": "Debug Macro",
         "category": "Macros",
@@ -122,22 +87,79 @@
         "icon": "$(debug-alt)"
       },
       {
-        "command": "macros.delete.macroOrMacroLibrary",
-        "title": "Delete",
+        "command": "macros.explorer.close",
+        "title": "Close",
         "category": "Macros",
-        "enablement": "focusedView == macros.macroExplorer"
+        "enablement": "focusedView == macros.explorer"
       },
       {
-        "command": "macros.delete.startupMacro",
-        "title": "Remove as Startup Macro",
+        "command": "macros.explorer.copy",
+        "title": "Copy",
         "category": "Macros",
-        "icon": "$(settings-remove)"
+        "enablement": "focusedView == macros.explorer"
+      },
+      {
+        "command": "macros.explorer.copyPath",
+        "title": "Copy Path",
+        "category": "Macros",
+        "enablement": "focusedView == macros.explorer"
+      },
+      {
+        "command": "macros.explorer.delete",
+        "title": "Delete",
+        "category": "Macros",
+        "enablement": "focusedView == macros.explorer"
+      },
+      {
+        "command": "macros.explorer.paste",
+        "title": "Paste",
+        "category": "Macros",
+        "enablement": "macros:canPaste && focusedView == macros.explorer"
       },
       {
         "command": "macros.explorer.refresh",
-        "title": "Refresh Macro Explorer",
+        "title": "Refresh Macros",
         "category": "Macros",
         "icon": "$(refresh)"
+      },
+      {
+        "command": "macros.explorer.rename",
+        "title": "Rename…",
+        "category": "Macros",
+        "enablement": "focusedView == macros.explorer"
+      },
+      {
+        "command": "macros.explorer.revealInExplorer",
+        "title": "Reveal in File Explorer",
+        "enablement": "isWindows && !isWeb && focusedView == macros.explorer"
+      },
+      {
+        "command": "macros.explorer.revealInFinder",
+        "title": "Reveal in Finder",
+        "enablement": "isMac && !isWeb && !remoteName && focusedView == macros.explorer"
+      },
+      {
+        "command": "macros.explorer.revealInFiles",
+        "title": "Reveal in Files",
+        "enablement": "isLinux && !isWeb && !remoteName && focusedView == macros.explorer"
+      },
+      {
+        "command": "macros.explorer.save",
+        "title": "Save",
+        "category": "Macros",
+        "enablement": "focusedView == macros.explorer"
+      },
+      {
+        "command": "macros.explorer.setAsStartupMacro",
+        "title": "Set as Startup Macro",
+        "category": "Macros",
+        "enablement": "focusedView == macros.explorer"
+      },
+      {
+        "command": "macros.explorer.unsetAsStartupMacro",
+        "title": "Unset as Startup Macro",
+        "category": "Macros",
+        "enablement": "focusedView == macros.explorer"
       },
       {
         "command": "macros.new.macro",
@@ -146,27 +168,16 @@
         "icon": "$(new-file)"
       },
       {
-        "command": "macros.new.macroLibrary",
-        "title": "Add Folder…",
-        "category": "Macros",
-        "icon": "$(new-folder)"
-      },
-      {
-        "command": "macros.new.startupMacro",
-        "title": "Set as Startup Macro",
-        "category": "Macros"
-      },
-      {
         "command": "macros.new.macro.activeEditor",
         "title": "Fill File with Template",
         "category": "Macros",
         "enablement": "macros:supportedEditorLangId"
       },
       {
-        "command": "macros.new.macro.repl",
-        "title": "Create REPL",
-        "icon": "$(repl)",
-        "category": "Macros"
+        "command": "macros.new.source",
+        "title": "Add Folder…",
+        "category": "Macros",
+        "icon": "$(new-folder)"
       },
       {
         "command": "macros.open",
@@ -174,36 +185,15 @@
         "category": "Macros"
       },
       {
-        "command": "macros.paste.file",
-        "title": "Paste",
-        "category": "Macros",
-        "enablement": "macros:canPaste && focusedView == macros.macroExplorer"
+        "command": "macros.repl.new",
+        "title": "Create REPL",
+        "icon": "$(repl)",
+        "category": "Macros"
       },
       {
-        "command": "macros.rename.macro",
-        "title": "Rename…",
-        "category": "Macros",
-        "enablement": "focusedView == macros.macroExplorer"
-      },
-      {
-        "command": "macros.revealInExplorer",
-        "title": "Reveal in File Explorer",
-        "enablement": "!isWeb && isWindows && (focusedView == macros.macroExplorer || focusedView == macros.startupMacros)"
-      },
-      {
-        "command": "macros.revealInFinder",
-        "title": "Reveal in Finder",
-        "enablement": "!remoteName && !isWeb && isMac && (focusedView == macros.macroExplorer || focusedView == macros.startupMacros)"
-      },
-      {
-        "command": "macros.revealInFiles",
-        "title": "Reveal in Files",
-        "enablement": "!remoteName && !isWeb && isLinux && (focusedView == macros.macroExplorer || focusedView == macros.startupMacros)"
-      },
-      {
-        "command": "macros.revealRelatedMacroInTree",
-        "title": "Reveal in Macro Explorer",
-        "enablement": "focusedView == macros.startupMacros && viewItem =~ /startupMacro/"
+        "command": "macros.revealInMacrosView",
+        "title": "Reveal Active Macro in Macros View",
+        "enablement": "macros:supportedEditorLangId && (resourceScheme == untitled || macros:supportedFeatureExt)"
       },
       {
         "command": "macros.restart",
@@ -236,20 +226,10 @@
         "category": "Macros"
       },
       {
-        "command": "macros.runView",
+        "command": "macros.showSnapshot",
         "title": "View Running Version",
         "category": "Macros",
-        "enablement": "focusedView == macros.macroExplorer"
-      },
-      {
-        "command": "macros.showMacroExplorer",
-        "title": "Show Macro Explorer",
-        "category": "Macros"
-      },
-      {
-        "command": "macros.showStartupMacros",
-        "title": "Show Startup Macros",
-        "category": "Macros"
+        "enablement": "focusedView == macros.explorer"
       },
       {
         "command": "macros.sourceDirectories.settings",
@@ -263,10 +243,28 @@
         "category": "Macros"
       },
       {
+        "command": "macros.startup.addMacro",
+        "title": "Add Startup Macro…",
+        "category": "Macros",
+        "icon": "$(new-file)"
+      },
+      {
         "command": "macros.startup.refresh",
         "title": "Refresh Startup Macros",
         "category": "Macros",
         "icon": "$(refresh)"
+      },
+      {
+        "command": "macros.startup.removeMacro",
+        "title": "Remove",
+        "category": "Macros",
+        "icon": "$(settings-remove)",
+        "enablement": "focusedView == macros.startup"
+      },
+      {
+        "command": "macros.startup.revealInMacrosView",
+        "title": "Reveal in Macros View",
+        "enablement": "focusedView == macros.startup"
       },
       {
         "command": "macros.startup.settings",
@@ -285,6 +283,11 @@
       {
         "title": "Macros",
         "properties": {
+          "macros.confirmMoves": {
+            "type": "boolean",
+            "default": true,
+            "description": "Prompt for confirmation before moving macros between sources."
+          },
           "macros.debug.breakOnStart": {
             "type": "boolean",
             "description": "Set a breakpoint on the macro file being debugged, if none is defined.",
@@ -336,74 +339,6 @@
     "menus": {
       "commandPalette": [
         {
-          "command": "macros.add.startupMacro",
-          "when": "false"
-        },
-        {
-          "command": "macros.copy.file",
-          "when": "false"
-        },
-        {
-          "command": "macros.copy.name",
-          "when": "false"
-        },
-        {
-          "command": "macros.copy.path",
-          "when": "false"
-        },
-        {
-          "command": "macros.delete.macroOrMacroLibrary",
-          "when": "false"
-        },
-        {
-          "command": "macros.delete.startupMacro",
-          "when": "false"
-        },
-        {
-          "command": "macros.explorer.refresh",
-          "when": "false"
-        },
-        {
-          "command": "macros.new.startupMacro",
-          "when": "false"
-        },
-        {
-          "command": "macros.paste.file",
-          "when": "false"
-        },
-        {
-          "command": "macros.rename.macro",
-          "when": "false"
-        },
-        {
-          "command": "macros.revealInExplorer",
-          "when": "false"
-        },
-        {
-          "command": "macros.revealInFinder",
-          "when": "false"
-        },
-        {
-          "command": "macros.revealInFiles",
-          "when": "false"
-        },
-        {
-          "command": "macros.revealRelatedMacroInTree",
-          "when": "false"
-        },
-        {
-          "command": "macros.restart",
-          "when": "false"
-        },
-        {
-          "command": "macros.runView",
-          "when": "false"
-        },
-        {
-          "command": "macros.startup.refresh",
-          "when": "false"
-        },
-        {
           "command": "macros.stop",
           "when": "false"
         }
@@ -422,160 +357,165 @@
       ],
       "view/item/context": [
         {
-          "command": "macros.add.startupMacro",
-          "when": "view == macros.startupMacros && viewItem =~ /startupLibrary/",
-          "group": "inline"
-        },
-        {
-          "command": "macros.add.startupMacro",
-          "when": "view == macros.startupMacros && viewItem =~ /startupLibrary/",
-          "group": "2_creation@1"
-        },
-        {
-          "command": "macros.copy.file",
-          "when": "view == macros.macroExplorer && viewItem =~ /macroFile/ && !(viewItem =~ /untitled/)",
-          "group": "5_copy@1"
-        },
-        {
-          "command": "macros.copy.name",
-          "when": "view == macros.macroExplorer && viewItem =~ /macro(File|Library)/ && !(viewItem =~ /untitled/)",
-          "group": "5_copy@3"
-        },
-        {
-          "command": "macros.copy.path",
-          "when": "view == macros.macroExplorer && viewItem =~ /macro(File|Library)/ && !(viewItem =~ /untitled/)",
-          "group": "5_copy@2"
-        },
-        {
           "command": "macros.debug",
-          "when": "view == macros.macroExplorer && viewItem =~ /macroFile/",
+          "when": "view == macros.explorer && viewItem =~ /\\bmacro\\b/ && viewItem =~ /\\bfilesystem\\b/",
           "group": "1_execution@5"
         },
         {
-          "command": "macros.delete.macroOrMacroLibrary",
-          "when": "view == macros.macroExplorer && viewItem =~ /macro(File|Library)/ && !(viewItem =~ /untitled/)",
+          "command": "macros.explorer.copy",
+          "when": "view == macros.explorer && viewItem =~ /\\bmacro\\b/ && viewItem =~ /\\bfilesystem\\b/",
+          "group": "5_copy@1"
+        },
+        {
+          "command": "macros.explorer.copyPath",
+          "when": "view == macros.explorer && viewItem =~ /\\b(macro|source)\\b/ && viewItem =~ /\\bfilesystem\\b/",
+          "group": "5_copy@2"
+        },
+        {
+          "command": "macros.explorer.delete",
+          "when": "view == macros.explorer && viewItem =~ /\\b(macro|source)\\b/ && viewItem =~ /\\bfilesystem\\b/",
           "group": "5_other@2"
         },
         {
-          "command": "macros.delete.startupMacro",
-          "when": "viewItem =~ /startupMacro/",
-          "group": "4_tools@2"
-        },
-        {
-          "command": "macros.delete.startupMacro",
-          "when": "view == macros.startupMacros && viewItem =~ /startupMacro/",
-          "group": "inline@1"
-        },
-        {
-          "command": "macros.new.macro",
-          "when": "view == macros.macroExplorer && viewItem =~ /macroLibrary/",
-          "group": "inline"
-        },
-        {
-          "command": "macros.new.macro",
-          "when": "view == macros.macroExplorer && viewItem =~ /macroLibrary/",
-          "group": "2_creation@1"
-        },
-        {
-          "command": "macros.new.startupMacro",
-          "when": "view == macros.macroExplorer && viewItem =~ /macroFile/ && !(viewItem =~ /startup|untitled/)",
+          "command": "macros.explorer.setAsStartupMacro",
+          "when": "view == macros.explorer && viewItem =~ /\\bmacro\\b/  && viewItem =~ /\\bfilesystem\\b/ && !(viewItem =~ /\\bstartup\\b/)",
           "group": "4_tools@1"
         },
         {
-          "command": "macros.paste.file",
-          "when": "view == macros.macroExplorer && macros:canPaste && viewItem =~ /macroLibrary/ && !(viewItem =~ /untitled/)",
-          "group": "5_copy@5"
+          "command": "macros.explorer.unsetAsStartupMacro",
+          "when": "view == macros.explorer && viewItem =~ /\\bmacro\\b/ && viewItem =~ /\\bstartup\\b/",
+          "group": "4_tools@1"
         },
         {
-          "command": "macros.rename.macro",
-          "when": "view == macros.macroExplorer && viewItem =~ /macroFile/ && !(viewItem =~ /untitled/)",
+          "command": "macros.new.macro",
+          "when": "view == macros.explorer && viewItem =~ /\\bsource\\b/",
+          "group": "inline"
+        },
+        {
+          "command": "macros.new.macro",
+          "when": "view == macros.explorer && viewItem =~ /\\bsource\\b/",
+          "group": "2_creation@1"
+        },
+        {
+          "command": "macros.explorer.close",
+          "when": "view == macros.explorer && viewItem =~ /\\bmacro\\b/ && viewItem =~ /\\buntitled\\b/",
           "group": "5_other@1"
         },
         {
-          "command": "macros.revealRelatedMacroInTree",
-          "when": "view == macros.startupMacros && viewItem =~ /startupMacro/",
-          "group": "3_navigation@3"
+          "command": "macros.explorer.paste",
+          "when": "view == macros.explorer && macros:canPaste && viewItem =~ /\\bsource\\b/ && viewItem =~ /\\bfilesystem\\b/",
+          "group": "5_copy@5"
         },
         {
-          "command": "macros.revealInExplorer",
-          "when": "!isWeb && isWindows && (view == macros.macroExplorer || view == macros.startupMacros) && !(viewItem =~ /macroRun|startupLibrary|untitled/)",
+          "command": "macros.explorer.rename",
+          "when": "view == macros.explorer && viewItem =~ /\\bmacro\\b/ && viewItem =~ /\\bfilesystem\\b/",
+          "group": "5_other@1"
+        },
+        {
+          "command": "macros.explorer.revealInExplorer",
+          "when": "isWindows && !isWeb && view == macros.explorer && viewItem =~ /\\bfilesystem\\b/",
           "group": "3_navigation@2"
         },
         {
-          "command": "macros.revealInFinder",
-          "when": "!remoteName && !isWeb && isMac && (view == macros.macroExplorer || view == macros.startupMacros) && !(viewItem =~ /macroRun|startupLibrary|untitled/)",
+          "command": "macros.explorer.revealInFinder",
+          "when": "isMac && !isWeb && !remoteName && view == macros.explorer && viewItem =~ /\\bfilesystem\\b/",
           "group": "3_navigation@2"
         },
         {
-          "command": "macros.revealInFiles",
-          "when": "!remoteName && !isWeb && isLinux && (view == macros.macroExplorer || view == macros.startupMacros) && !(viewItem =~ /macroRun|startupLibrary|untitled/)",
+          "command": "macros.explorer.revealInFiles",
+          "when": "isLinux && !isWeb && !remoteName && view == macros.explorer && viewItem =~ /\\bfilesystem\\b/",
           "group": "3_navigation@2"
+        },
+        {
+          "command": "macros.explorer.save",
+          "when": "view == macros.explorer && viewItem =~ /\\bmacro\\b/ && viewItem =~ /\\buntitled\\b/",
+          "group": "2_creation@1"
         },
         {
           "command": "macros.restart",
-          "when": "view == macros.macroExplorer && viewItem =~ /macroFile/ && viewItem =~ /restartOnly/",
+          "when": "view == macros.explorer && viewItem =~ /\\bmacro\\b/ && viewItem =~ /\\brestartOnly\\b/",
           "group": "inline"
         },
         {
           "command": "macros.restart",
-          "when": "view == macros.macroExplorer && viewItem =~ /macroFile/ && viewItem =~ /restartOnly/",
+          "when": "view == macros.explorer && viewItem =~ /\\bmacro\\b/ && viewItem =~ /\\brestartOnly\\b/",
           "group": "1_execution@2"
         },
         {
           "command": "macros.run",
-          "when": "view == macros.macroExplorer && viewItem =~ /macroFile/ && !(viewItem =~ /restartOnly/)",
+          "when": "view == macros.explorer && viewItem =~ /\\bmacro\\b/ && !(viewItem =~ /\\brestartOnly\\b/)",
           "group": "inline"
         },
         {
           "command": "macros.run",
-          "when": "view == macros.macroExplorer && viewItem =~ /macroFile/ && !(viewItem =~ /restartOnly/)",
+          "when": "view == macros.explorer && viewItem =~ /\\bmacro\\b/ && !(viewItem =~ /\\brestartOnly\\b/)",
           "group": "1_execution@1"
         },
         {
-          "command": "macros.runView",
-          "when": "view == macros.macroExplorer && (viewItem == macroRun)",
+          "command": "macros.showSnapshot",
+          "when": "view == macros.explorer && viewItem == execution",
           "group": "3_other@1"
         },
         {
           "command": "macros.sourceDirectories.setup",
-          "when": "view == macros.macroExplorer && viewItem =~ /macroLibrary/ && !(viewItem =~ /untitled/)",
+          "when": "view == macros.explorer && viewItem =~ /\\bsource\\b/ && viewItem =~ /\\bfilesystem\\b/",
           "group": "4_tools@1"
+        },
+        {
+          "command": "macros.startup.addMacro",
+          "when": "view == macros.startup && viewItem =~ /\\bstartupConfiguration\\b/",
+          "group": "inline"
+        },
+        {
+          "command": "macros.startup.addMacro",
+          "when": "view == macros.startup && viewItem =~ /\\bstartupConfiguration\\b/",
+          "group": "2_creation@1"
+        },
+        {
+          "command": "macros.startup.removeMacro",
+          "when": "view == macros.startup && viewItem =~ /\\bstartupMacro\\b/",
+          "group": "4_tools@2"
         },
         {
           "command": "macros.startup.settings",
-          "when": "view == macros.startupMacros && viewItem =~ /startupLibrary/",
+          "when": "view == macros.startup && viewItem =~ /\\bstartupConfiguration\\b/",
           "group": "4_tools@1"
         },
         {
+          "command": "macros.startup.revealInMacrosView",
+          "when": "view == macros.startup && viewItem =~ /\\bstartupMacro\\b/",
+          "group": "3_navigation@3"
+        },
+        {
           "command": "macros.stop",
-          "when": "(view == macros.macroExplorer || view == macros.startupMacros) && viewItem =~ /macroRun|running/",
+          "when": "(view == macros.explorer || view == macros.startup) && viewItem =~ /\\b(execution|running)\\b/",
           "group": "1_execution@10"
         },
         {
           "command": "macros.stop",
-          "when": "(view == macros.macroExplorer || view == macros.startupMacros) && viewItem =~ /macroRun|running/",
+          "when": "(view == macros.explorer || view == macros.startup) && viewItem =~ /\\b(execution|running)\\b/",
           "group": "inline"
         }
       ],
       "view/title": [
         {
           "command": "macros.explorer.refresh",
-          "when": "view == macros.macroExplorer",
+          "when": "view == macros.explorer",
           "group": "navigation@10"
         },
         {
-          "command": "macros.new.macroLibrary",
-          "when": "view == macros.macroExplorer",
+          "command": "macros.new.source",
+          "when": "view == macros.explorer",
           "group": "navigation@5"
         },
         {
-          "command": "macros.new.macro.repl",
-          "when": "view == macros.macroExplorer",
+          "command": "macros.repl.new",
+          "when": "view == macros.explorer",
           "group": "navigation@1"
         },
         {
           "command": "macros.startup.refresh",
-          "when": "view == macros.startupMacros",
+          "when": "view == macros.startup",
           "group": "navigation@1"
         }
       ]
@@ -583,13 +523,13 @@
     "views": {
       "macrosView": [
         {
-          "id": "macros.macroExplorer",
-          "name": "Macro Explorer",
+          "id": "macros.explorer",
+          "name": "Macros",
           "type": "tree",
           "icon": "resources/images/macros.svg"
         },
         {
-          "id": "macros.startupMacros",
+          "id": "macros.startup",
           "name": "Startup Macros",
           "type": "tree",
           "icon": "resources/images/macros.svg",
@@ -678,97 +618,62 @@
     },
     "keybindings": [
       {
-        "command": "macros.copy.file",
+        "command": "macros.explorer.close",
+        "key": "Ctrl+F4",
+        "mac": "Cmd+W",
+        "when": "focusedView == macros.explorer && !inputFocus"
+      },
+      {
+        "command": "macros.explorer.copy",
         "key": "Ctrl+C",
         "mac": "Cmd+C",
-        "when": "focusedView == macros.macroExplorer && !inputFocus"
+        "when": "focusedView == macros.explorer && !inputFocus"
       },
       {
-        "command": "macros.copy.path",
+        "command": "macros.explorer.copyPath",
         "key": "Shift+Alt+C",
         "mac": "Cmd+Opt+C",
-        "when": "focusedView == macros.macroExplorer && !inputFocus"
+        "when": "focusedView == macros.explorer && !inputFocus"
       },
       {
-        "command": "macros.delete.macroOrMacroLibrary",
+        "command": "macros.explorer.delete",
         "key": "Delete",
         "mac": "Cmd+Backspace",
-        "when": "focusedView == macros.macroExplorer && !inputFocus"
+        "when": "focusedView == macros.explorer && !inputFocus"
       },
       {
-        "command": "macros.paste.file",
+        "command": "macros.explorer.paste",
         "key": "Ctrl+V",
         "mac": "Cmd+V",
-        "when": "focusedView == macros.macroExplorer && !inputFocus && macros:canPaste"
+        "when": "focusedView == macros.explorer && !inputFocus && macros:canPaste"
       },
       {
-        "command": "macros.rename.macro",
+        "command": "macros.explorer.rename",
         "key": "F2",
         "mac": "Enter",
-        "when": "focusedView == macros.macroExplorer && !inputFocus"
+        "when": "focusedView == macros.explorer && !inputFocus"
       },
       {
-        "command": "macros.revealInExplorer",
+        "command": "macros.explorer.revealInExplorer",
         "key": "Shift+Alt+R",
-        "when": "(focusedView == macros.macroExplorer || focusedView == macros.startupMacros) && !inputFocus"
+        "when": "focusedView == macros.explorer && !inputFocus"
       },
       {
-        "command": "macros.revealInFinder",
+        "command": "macros.explorer.revealInFinder",
         "key": "Cmd+Opt+R",
-        "when": "(focusedView == macros.macroExplorer || focusedView == macros.startupMacros) && !inputFocus"
-      }
-    ],
-    "chatParticipants": [
+        "when": "focusedView == macros.explorer && !inputFocus"
+      },
       {
-        "id": "macros.chatParticipant",
-        "fullName": "Macros",
-        "name": "macros",
-        "description": "How can I assist you with macros?",
-        "isSticky": true,
-        "commands": [
-          {
-            "name": "create",
-            "description": "Generate a macro content using templates"
-          }
-        ]
-      }
-    ],
-    "languageModelTools": [
+        "command": "macros.startup.removeMacro",
+        "key": "Delete",
+        "mac": "Cmd+Backspace",
+        "when": "focusedView == macros.startup && !inputFocus"
+      },
       {
-        "name": "create_macro",
-        "tags": [
-          "macro",
-          "create",
-          "run"
-        ],
-        "displayName": "Create a macro",
-        "modelDescription": "Creates an untitled macro using the `content` and `language` arguments. By default, the macro is only created and not executed. Set `run` to true when the user intent is immediate execution (e.g., 'run this macro', 'execute now', 'do this now', 'test it'). If the user only asks to generate or write code, or if execution is deferred (e.g., 'run later', 'make it work automatically'), leave `run` as false.",
-        "inputSchema": {
-          "type": "object",
-          "required": [
-            "content",
-            "language"
-          ],
-          "properties": {
-            "content": {
-              "type": "string",
-              "description": "The source code of the macro to be created. If left empty, a template selection dropdown will be shown but list of available templates is limited."
-            },
-            "language": {
-              "type": "string",
-              "description": "Language of the macro content. Must be 'javascript' or 'typescript'.",
-              "enum": [
-                "javascript",
-                "typescript"
-              ]
-            },
-            "run": {
-              "type": "boolean",
-              "default": false,
-              "description": "Execute macro after creating it. Defaults to `false`."
-            }
-          }
-        }
+        "command": "macros.explorer.save",
+        "key": "Ctrl+S",
+        "mac": "Cmd+S",
+        "when": "focusedView == macros.explorer && !inputFocus"
       }
     ]
   },

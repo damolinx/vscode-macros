@@ -1,70 +1,41 @@
 import * as vscode from 'vscode';
 import { Context } from '../../context';
-import { Library } from '../../core/library/library';
-import { LibraryItemId } from '../../core/library/libraryItem';
-import { isMacro } from '../../core/macroLanguages';
-import { CodeMacro } from '../../core/macros/code/codeMacro';
-import { Lazy } from '../../utils/lazy';
-import { Tree } from '../tree';
-import { TreeViewState } from '../treeViewState';
-import { ExplorerTreeDataProvider, TreeElement } from './explorerTreeDataProvider';
+import { SourceId } from '../../runtime/sources/sourceId';
+import { Tree } from '../tree/tree';
+import { TreeViewState } from '../tree/treeViewState';
+import { ExplorerTreeDataProvider } from './explorerTreeDataProvider';
 import { ExplorerTreeDragAndDropController } from './explorerTreeDragAndDropController';
+import { ExplorerTreeNode } from './nodes/explorerTreeNode';
+import { SourceTreeNode } from './nodes/sourceTreeNode';
 
-const MACRO_EXPLORER_VIEW_ID = 'macros.macroExplorer';
-const MACRO_EXPLORER_EXPANDED_KEY = 'macros.macroExplorer.expanded';
-
-export class ExplorerTree extends Tree<TreeElement> {
-  public readonly expansionState: TreeViewState<LibraryItemId>;
-  private readonly revealOptions: Lazy<{ select: true } | undefined>;
+export class ExplorerTree extends Tree<ExplorerTreeNode> {
+  public readonly treeDataProvider: ExplorerTreeDataProvider;
 
   constructor(context: Context) {
-    super(context, {
-      dragAndDropController: new ExplorerTreeDragAndDropController(context),
-      showCollapseAll: true,
-      treeDataProvider: new ExplorerTreeDataProvider(context),
-      viewId: MACRO_EXPLORER_VIEW_ID,
-    });
-
-    this.expansionState = new TreeViewState(context, MACRO_EXPLORER_EXPANDED_KEY);
-    this.revealOptions = new Lazy(() => {
-      const mode = vscode.workspace
-        .getConfiguration('explorer')
-        .get<boolean | string>('autoReveal');
-      return mode === true ? { select: true } : undefined;
-    });
+    const expansionState = new TreeViewState<SourceId>(context, 'macros.explorer.expanded');
+    const treeDataProvider = new ExplorerTreeDataProvider(context, expansionState);
+    super(
+      context,
+      vscode.window.createTreeView('macros.explorer', {
+        dragAndDropController: new ExplorerTreeDragAndDropController(context),
+        showCollapseAll: true,
+        treeDataProvider,
+      }),
+    );
 
     this.disposables.push(
-      this.provider.onDidChangeTreeData(async (_elementOrElements) => {
-        this.expansionState.prune(context.libraryManager.libraries.map(({ id }) => id));
-      }),
+      (this.treeDataProvider = treeDataProvider),
+      this.treeDataProvider.onDidChangeTreeData(async (_elementOrElements) =>
+        expansionState.prune(context.sources.getSources().map(({ id }) => id)),
+      ),
       this.view.onDidCollapseElement(({ element }) => {
-        if (element instanceof Library) {
-          this.expansionState.onCollapse(element.id);
+        if (element instanceof SourceTreeNode) {
+          expansionState.onCollapse(element.source.id);
         }
       }),
       this.view.onDidExpandElement(({ element }) => {
-        if (element instanceof Library) {
-          this.expansionState.onExpand(element.id);
-        }
-      }),
-      vscode.workspace.onDidChangeConfiguration((e) => {
-        if (e.affectsConfiguration('explorer.autoReveal')) {
-          this.revealOptions.reset();
-        }
-      }),
-      vscode.window.onDidChangeActiveTextEditor((editor) => {
-        if (!editor || !this.view.visible) {
-          return;
-        }
-
-        const { uri } = editor.document;
-        const options = this.revealOptions.get();
-        if (!isMacro(uri) || !options) {
-          return;
-        }
-
-        if (this.context.libraryManager.libraryFor(uri)) {
-          this.view.reveal(new CodeMacro(uri), options);
+        if (element instanceof SourceTreeNode) {
+          expansionState.onExpand(element.source.id);
         }
       }),
     );

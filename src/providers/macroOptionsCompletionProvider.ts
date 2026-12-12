@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { Context } from '../context';
-import { FeatureEnabledSelector } from '../core/macroLanguages';
-import { MacroOptionType } from '../core/macros/code/codeMacroOptions';
+import { MacroOptionType, MacroOptionTypes } from '../runtime/macros/code/codeMacroOptions';
+import { FeatureMacroDocumentSelector } from '../runtime/macros/macroSelectors';
 
 export const MACRO_TRIGGER_CHARACTERS: readonly string[] = ['@'];
 export const MACRO_OPTIONS_TRIGGER_CHARACTERS: readonly string[] = [':', ','];
@@ -9,7 +9,7 @@ export const MACRO_OPTIONS_TRIGGER_CHARACTERS: readonly string[] = [':', ','];
 export function registerMacroOptionsCompletionProvider(context: Context): void {
   context.disposables.push(
     vscode.languages.registerCompletionItemProvider(
-      FeatureEnabledSelector,
+      FeatureMacroDocumentSelector,
       new MacroOptionsCompletionProvider(),
       ...MACRO_TRIGGER_CHARACTERS,
       ...MACRO_OPTIONS_TRIGGER_CHARACTERS,
@@ -72,7 +72,7 @@ export class MacroOptionsCompletionProvider implements vscode.CompletionItemProv
       return;
     }
 
-    const macro = match.groups?.trigger ? 'macro' : '@macro';
+    const directive = match.groups?.trigger ? 'macro' : '@macro';
     const macroItem = new vscode.CompletionItem('@macro', vscode.CompletionItemKind.Snippet);
     macroItem.command = {
       command: 'editor.action.triggerSuggest',
@@ -80,7 +80,7 @@ export class MacroOptionsCompletionProvider implements vscode.CompletionItemProv
     };
     macroItem.detail = 'Add comma-separated macro directives';
     macroItem.filterText = 'macro';
-    macroItem.insertText = new vscode.SnippetString(`${macro}:$0`);
+    macroItem.insertText = new vscode.SnippetString(`${directive}:$0`);
     return [macroItem];
   }
 
@@ -94,7 +94,7 @@ export class MacroOptionsCompletionProvider implements vscode.CompletionItemProv
     }
 
     const { current, options, separator } = match.groups!;
-    const availableMacroOptions = getAvailableOptions(options, current);
+    const availableMacroOptions = this.getAvailableMacroOptions(options, current);
     if (availableMacroOptions.length === 0) {
       return;
     }
@@ -111,39 +111,42 @@ export class MacroOptionsCompletionProvider implements vscode.CompletionItemProv
       item.insertText = separator ? opt : `:${opt}`;
       item.range = replaceRange;
 
-      switch (opt) {
-        case 'persistent':
-          item.detail = 'Share context across all instances';
-          item.documentation =
-            'All instances of this macro share the same execution context, ' +
-            'allowing you to cache state or accumulate data over multiple runs.';
-          break;
-        case 'retained':
-          item.detail = 'Prevent auto-termination';
-          item.documentation =
-            'Prevents the macro from auto-terminating at the end of the script. ' +
-            'Use for long-lived services/providers without wrapping in a Promise.';
-          break;
-        case 'singleton':
-          item.detail = 'Only one instance at a time';
-          item.documentation =
-            'Ensures only one instance of this macro runs concurrently. ' +
-            'Additional invocations are rejected until it completes.';
-          break;
-      }
+      this.documentOption(opt, item);
 
       return item;
     });
+  }
 
-    function getAvailableOptions(optionsText = '', current = '') {
-      const options: MacroOptionType[] = ['persistent', 'retained', 'singleton'];
-      const usedOptions = optionsText
+  private getAvailableMacroOptions(optionsText = '', current = ''): MacroOptionType[] {
+    const usedOptions = new Set(
+      optionsText
         .split(',')
         .map((s) => s.trim())
-        .filter(Boolean);
-      return usedOptions.length
-        ? options.filter((o) => !usedOptions.includes(o) && o.startsWith(current))
-        : options;
+        .filter(Boolean),
+    );
+    return MacroOptionTypes.filter((o) => !usedOptions.has(o) && o.startsWith(current));
+  }
+
+  private documentOption(opt: MacroOptionType, item: vscode.CompletionItem) {
+    switch (opt) {
+      case 'persistent':
+        item.detail = 'Share context across all instances';
+        item.documentation =
+          'All instances of this macro share the same execution context, ' +
+          'allowing you to cache state or accumulate data over multiple runs.';
+        break;
+      case 'retained':
+        item.detail = 'Prevent auto-termination';
+        item.documentation =
+          'Prevents the macro from auto-terminating at the end of the script. ' +
+          'Use for long-lived services/providers without wrapping in a Promise.';
+        break;
+      case 'singleton':
+        item.detail = 'Only one instance at a time';
+        item.documentation =
+          'Ensures only one instance of this macro runs concurrently. ' +
+          'Additional invocations are rejected until it completes.';
+        break;
     }
   }
 }

@@ -1,9 +1,9 @@
 import * as vscode from 'vscode';
+import { NaturalComparer } from '../common/comparer';
+import { Lazy } from '../common/lazy';
+import { readFile } from '../common/resources';
 import { Context } from '../context';
-import { MacroLanguageId } from '../core/language/macroLanguage';
-import { Lazy } from '../utils/lazy';
-import { readFile } from '../utils/resources';
-import { NaturalComparer } from '../utils/ui';
+import { MacroLanguageId } from '../runtime/macros/macroLanguage';
 import { Manifest, Template } from './manifest';
 
 export const MACRO_TEMPLATES_DIR_RESOURCE = 'templates/';
