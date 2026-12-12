@@ -1,9 +1,9 @@
 import * as vscode from 'vscode';
-import { PreferredLanguage, resolveMacroLanguage } from '../../../src_old/core/macroLanguages';
 import { exists } from '../../common/fsEx';
 import { areUriEqual, isUntitled, uriBasename } from '../../common/uri';
 import { saveTextEditor } from '../../common/vscodeEx';
 import { Context } from '../../context';
+import { PreferredMacroLanguage, resolveMacroLanguage } from '../../runtime/macros/macroLanguages';
 import { Source } from '../../runtime/sources/source';
 import { TreeDragAndDropController } from '../tree/treeDragAndDropController';
 import { ExplorerTreeNode } from './nodes/explorerTreeNode';
@@ -89,7 +89,7 @@ export class ExplorerTreeDragAndDropController extends TreeDragAndDropController
           const document = await vscode.workspace.openTextDocument(source);
           sourceName += resolveMacroLanguage(
             document.languageId,
-            PreferredLanguage,
+            PreferredMacroLanguage,
           ).defaultExtension;
         }
 
