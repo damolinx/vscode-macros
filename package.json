@@ -249,7 +249,7 @@
         "command": "macros.startup.addMacro",
         "title": "Add Startup Macro…",
         "category": "Macros",
-        "icon": "$(new-file)"
+        "icon": "$(add)"
       },
       {
         "command": "macros.startup.refresh",
