@@ -17,7 +17,13 @@ export class JavaScriptExecutor extends Executor<CodeMacro, CodeMacroOptions, Co
   ): Promise<CodeExecution> {
     const snapshot = await this.macro.getSnapshot();
     const executionId = getExecutionIdFromUri(this.macro.uri, executionIndex, request.startup);
-    const execution = new CodeExecution(this.context, executionId, this.macro, snapshot);
+    const execution = new CodeExecution(
+      this.context,
+      executionId,
+      this.macro,
+      snapshot,
+      request.startup,
+    );
     return execution;
   }
 

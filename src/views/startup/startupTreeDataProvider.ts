@@ -67,41 +67,35 @@ export class StartupTreeDataProvider extends TreeDataProvider<StartupTreeNode> {
   }
 
   public override getTreeItem(node: TreeNode): vscode.TreeItem {
-    return node.createTreeItem(this.context);
-  }
-
-  public override resolveTreeItem(
-    item: vscode.TreeItem,
-    node: StartupTreeNode,
-    token: vscode.CancellationToken,
-  ): ProviderValue<vscode.TreeItem> {
-    const resolvedItem = super.resolveTreeItem(item, node, token);
+    const item = node.createTreeItem(this.context);
     if (node instanceof StartupMacroTreeNode) {
       this.decorateStartupMacroTreeItem(item, node);
     }
-    return resolvedItem;
+    return item;
   }
 
   public decorateStartupMacroTreeItem(item: vscode.TreeItem, node: StartupMacroTreeNode) {
-    const tooltip: string[] = [];
     const executions = this.context.executions
       .getExecutions(node.macro.id)
       ?.filter(({ startup }) => startup);
-    if (executions?.length) {
-      tooltip.push('Running');
-      for (const execution of executions) {
-        if (execution.startedOn !== undefined) {
-          tooltip.push(`Started: ${formatStartTimestampLabel(execution.startedOn)}`);
-        }
+
+    if (!executions?.length) {
+      return;
+    }
+
+    item.contextValue += ' running';
+
+    const tooltip = ['Running'];
+    for (const execution of executions) {
+      if (execution.startedOn !== undefined) {
+        tooltip.push(`Started: ${formatStartTimestampLabel(execution.startedOn)}`);
       }
     }
 
-    if (tooltip.length) {
-      if (item.tooltip instanceof vscode.MarkdownString) {
-        item.tooltip.appendText(`  \n${tooltip.join('  \n')}`);
-      } else {
-        item.tooltip += `\n${tooltip.join('\n')}`;
-      }
+    if (item.tooltip instanceof vscode.MarkdownString) {
+      item.tooltip.appendText(`  \n${tooltip.join('  \n')}`);
+    } else {
+      item.tooltip += `\n${tooltip.join('\n')}`;
     }
   }
 }
