@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 import { NaturalComparer } from '../../../common/comparer';
 import { ProviderValue } from '../../../common/providerValue';
 import { Context } from '../../../context';
-import { SettingsSource } from '../../../runtime/sources/settingsSource';
+import { QuickActionSource } from '../../../runtime/sources/quickActionSource';
 import { Source } from '../../../runtime/sources/source';
 import { UnownedSource } from '../../../runtime/sources/unownedSource';
 import { UntitledSource } from '../../../runtime/sources/untitledSource';
@@ -90,7 +90,7 @@ export class FolderExplorerModeProvider implements ExplorerModeProvider {
       return 2;
     }
 
-    if (source instanceof SettingsSource) {
+    if (source instanceof QuickActionSource) {
       return 1;
     }
 

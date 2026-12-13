@@ -16,7 +16,7 @@ export class UntitledSource extends Source<CodeMacroId, CodeMacro> {
     this.disposables.push(
       vscode.workspace.onDidOpenTextDocument((document) => {
         if (this.ownsDocument(document)) {
-          this.addMacros(new CodeMacro(document.languageId as MacroLanguageId, document.uri));
+          this.addMacros(CodeMacro.create(document.uri, document.languageId as MacroLanguageId));
         }
       }),
       vscode.workspace.onDidChangeTextDocument(({ document }) => {
@@ -69,7 +69,7 @@ export class UntitledSource extends Source<CodeMacroId, CodeMacro> {
     this.addMacros(
       ...vscode.workspace.textDocuments
         .filter((document) => this.ownsDocument(document))
-        .map(({ uri, languageId }) => new CodeMacro(languageId as MacroLanguageId, uri)),
+        .map(({ uri, languageId }) => CodeMacro.create(uri, languageId as MacroLanguageId)),
     );
   }
 }

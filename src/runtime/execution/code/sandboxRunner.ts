@@ -1,36 +1,40 @@
 import * as vm from 'vm';
 import { initializeMacrosApi } from '../../../api/macroApiFactory';
 import { MacroContext } from '../../../api/macroContext';
+import { Execution } from '../execution';
 import { Runner } from '../runner';
 import { initializeContext, MacroContextParams } from './api/macroContextParams';
-import { CodeExecution } from './codeExecution';
 import { getExecutionSourceName } from './executionSourceName';
 
-export class SandboxRunner extends Runner<CodeExecution, vm.Context> {
+export class SandboxRunner<TExecution extends Execution = Execution> extends Runner<
+  TExecution,
+  vm.Context
+> {
   private sharedMacroContext?: MacroContext;
 
-  protected override async runInContext(
-    execution: CodeExecution,
-    context: vm.Context,
-  ): Promise<any> {
+  protected override async runInContext(execution: TExecution, context: vm.Context): Promise<any> {
     const options: vm.RunningScriptOptions = {
       filename: getExecutionSourceName(execution),
     };
     const code = execution.snapshot.executableCode;
 
-    const runPromise = execution.snapshot.options.persistent
-      ? this.executeInternalPersistent(code, context, options)
+    const runPromise = this.shouldShareExecutionContext(execution)
+      ? this.executeInSharedContext(code, context, options)
       : vm.runInNewContext(code, context, options);
 
     const result = await runPromise;
     return result;
   }
 
-  protected override shouldWaitForCancellation(execution: CodeExecution): boolean {
+  protected shouldShareExecutionContext(execution: TExecution): boolean {
+    return execution.snapshot.options.persistent ?? false;
+  }
+
+  protected override shouldWaitForCancellation(execution: TExecution): boolean {
     return execution.snapshot.options.retained ?? false;
   }
 
-  private async executeInternalPersistent(
+  private async executeInSharedContext(
     code: string,
     context: vm.Context,
     options: vm.RunningScriptOptions,
@@ -55,13 +59,13 @@ export class SandboxRunner extends Runner<CodeExecution, vm.Context> {
   }
 
   protected override createMacroContext(
-    { snapshot }: CodeExecution,
+    execution: TExecution,
     params: MacroContextParams,
   ): vm.Context {
     let context: MacroContext;
     let name = `context-${params.executionId}`;
 
-    if (snapshot.options.persistent) {
+    if (this.shouldShareExecutionContext(execution)) {
       name += '(shared)';
       if (this.sharedMacroContext) {
         initializeMacrosApi(this.sharedMacroContext, params);

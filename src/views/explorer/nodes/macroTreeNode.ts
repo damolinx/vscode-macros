@@ -4,6 +4,7 @@ import { ProviderValue } from '../../../common/providerValue';
 import { isFileSystemBacked, isUntitled } from '../../../common/uri';
 import { Context } from '../../../context';
 import { Macro } from '../../../runtime/macros/macro';
+import { QuickActionMacro } from '../../../runtime/macros/quickAction/quickActionMacro';
 import { getIcon } from '../../icons';
 import { TreeNode } from '../../tree/treeNode';
 
@@ -46,8 +47,24 @@ export class MacroTreeNode implements TreeNode {
   }
 
   public resolveTreeItem(item: vscode.TreeItem): ProviderValue<vscode.TreeItem> {
-    item.command ??= { arguments: [this.uri], command: 'vscode.open', title: 'Open' };
-    item.tooltip ??= formatDisplayUri(this.uri);
+    if (!this.uri.scheme.startsWith('macro-')) {
+      item.command ??= { arguments: [this.uri], command: 'vscode.open', title: 'Open' };
+      item.tooltip ??= formatDisplayUri(this.uri);
+    } else if (this.macro instanceof QuickActionMacro) {
+      const count = this.macro.quickAction.commands.length;
+      const label = this.macro.quickAction.description ?? this.macro.name;
+      const commandLabel =
+        count === 0 ? 'cannot run: no commands' : count === 1 ? '1 command' : `${count} commands`;
+      item.tooltip ??= `${label} (${commandLabel})`;
+      item.command ??= {
+        arguments: [this.macro.configurationTarget, this.macro.name],
+        command: '_macros.explorer.quickAction.open',
+        title: 'Open Settings',
+      };
+    } else {
+      item.tooltip ??= this.macro.name;
+    }
+
     return item;
   }
 }

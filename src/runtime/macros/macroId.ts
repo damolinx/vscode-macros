@@ -1,4 +1,4 @@
 import { CodeMacroId } from './code/codeMacroId';
-import { CommandMacroId } from './command/commandMacroId';
+import { QuickActionId } from './quickAction/quickActionMacroId';
 
-export type MacroId = CodeMacroId | CommandMacroId;
+export type MacroId = CodeMacroId | QuickActionId;

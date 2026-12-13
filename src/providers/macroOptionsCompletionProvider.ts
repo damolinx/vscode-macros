@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { Context } from '../context';
-import { MacroOptionType, MacroOptionTypes } from '../runtime/macros/code/codeMacroOptions';
+import { CodeMacroOptionInfo } from '../runtime/macros/code/codeMacroOptionInfo';
+import { CodeMacroOptionType, CodeMacroOptionTypes } from '../runtime/macros/code/codeMacroOptions';
 import { FeatureMacroDocumentSelector } from '../runtime/macros/macroSelectors';
 
 export const MACRO_TRIGGER_CHARACTERS: readonly string[] = ['@'];
@@ -48,6 +49,7 @@ export class MacroOptionsCompletionProvider implements vscode.CompletionItemProv
           }
         }
         break;
+
       case vscode.CompletionTriggerKind.TriggerCharacter:
         if (MACRO_OPTIONS_TRIGGER_CHARACTERS.includes(context.triggerCharacter!)) {
           result = this.provideMacroOptionsCompletions(getLine(), position);
@@ -73,14 +75,18 @@ export class MacroOptionsCompletionProvider implements vscode.CompletionItemProv
     }
 
     const directive = match.groups?.trigger ? 'macro' : '@macro';
+
     const macroItem = new vscode.CompletionItem('@macro', vscode.CompletionItemKind.Snippet);
+
     macroItem.command = {
       command: 'editor.action.triggerSuggest',
       title: 'Re-trigger suggestions',
     };
+
     macroItem.detail = 'Add comma-separated macro directives';
     macroItem.filterText = 'macro';
     macroItem.insertText = new vscode.SnippetString(`${directive}:$0`);
+
     return [macroItem];
   }
 
@@ -94,7 +100,9 @@ export class MacroOptionsCompletionProvider implements vscode.CompletionItemProv
     }
 
     const { current, options, separator } = match.groups!;
+
     const availableMacroOptions = this.getAvailableMacroOptions(options, current);
+
     if (availableMacroOptions.length === 0) {
       return;
     }
@@ -108,45 +116,26 @@ export class MacroOptionsCompletionProvider implements vscode.CompletionItemProv
 
     return availableMacroOptions.map((opt) => {
       const item = new vscode.CompletionItem(opt, vscode.CompletionItemKind.Snippet);
+
       item.insertText = separator ? opt : `:${opt}`;
       item.range = replaceRange;
 
-      this.documentOption(opt, item);
+      const optionInfo = CodeMacroOptionInfo[opt];
+      item.detail = optionInfo.detail;
+      item.documentation = optionInfo.documentation;
 
       return item;
     });
   }
 
-  private getAvailableMacroOptions(optionsText = '', current = ''): MacroOptionType[] {
+  private getAvailableMacroOptions(optionsText = '', current = ''): CodeMacroOptionType[] {
     const usedOptions = new Set(
       optionsText
         .split(',')
         .map((s) => s.trim())
         .filter(Boolean),
     );
-    return MacroOptionTypes.filter((o) => !usedOptions.has(o) && o.startsWith(current));
-  }
 
-  private documentOption(opt: MacroOptionType, item: vscode.CompletionItem) {
-    switch (opt) {
-      case 'persistent':
-        item.detail = 'Share context across all instances';
-        item.documentation =
-          'All instances of this macro share the same execution context, ' +
-          'allowing you to cache state or accumulate data over multiple runs.';
-        break;
-      case 'retained':
-        item.detail = 'Prevent auto-termination';
-        item.documentation =
-          'Prevents the macro from auto-terminating at the end of the script. ' +
-          'Use for long-lived services/providers without wrapping in a Promise.';
-        break;
-      case 'singleton':
-        item.detail = 'Only one instance at a time';
-        item.documentation =
-          'Ensures only one instance of this macro runs concurrently. ' +
-          'Additional invocations are rejected until it completes.';
-        break;
-    }
+    return CodeMacroOptionTypes.filter((o) => !usedOptions.has(o) && o.startsWith(current));
   }
 }

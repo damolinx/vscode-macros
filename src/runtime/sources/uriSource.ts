@@ -34,16 +34,12 @@ export class UriSource extends Source<CodeMacroId, CodeMacro> {
       );
       this.watcher = watcher;
       this.watcher.onDidCreate((uri) =>
-        this.addMacros(new CodeMacro(resolveMacroLanguageFor(uri)!.id, uri)),
+        this.addMacros(CodeMacro.create(uri, resolveMacroLanguageFor(uri)!.id)),
       );
       this.watcher.onDidChange((uri) => this.reportChangedMacros(getCodeMacroId(uri)));
       this.watcher.onDidDelete((uri) => this.removeMacros(getCodeMacroId(uri)));
       this.disposables.push({ dispose: () => watcher.dispose() });
     }
-  }
-
-  public override get scope(): vscode.TaskScope | vscode.WorkspaceFolder {
-    return vscode.workspace.getWorkspaceFolder(this.uri) ?? super.scope;
   }
 
   public override createMacroId(uri: vscode.Uri): CodeMacroId | undefined {
@@ -89,7 +85,7 @@ export class UriSource extends Source<CodeMacroId, CodeMacro> {
       if (!fileInfo) {
         continue;
       }
-      macros.push(new CodeMacro(fileInfo.id, vscode.Uri.joinPath(this.uri, name)));
+      macros.push(CodeMacro.create(vscode.Uri.joinPath(this.uri, name), fileInfo.id));
     }
 
     this.addMacros(...macros);

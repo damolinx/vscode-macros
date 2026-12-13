@@ -4,6 +4,7 @@ import { showMacroErrorMessage } from '../common/ui/errors';
 import { isUntitled, resolveUri, UriLocator } from '../common/uri';
 import { Context } from '../context';
 import { JavaScriptExecutor } from '../runtime/execution/code/javascriptExecutor';
+import { MacroValidationError } from '../runtime/execution/macroValidationError';
 import { SingletonMacroAlreadyRunningError } from '../runtime/execution/singletonMacroAlreadyRunningError';
 import { CodeSnapshot } from '../runtime/macros/code/codeSnapshot';
 import { activeMacroEditor } from './utils';
@@ -58,6 +59,9 @@ export async function runMacro(
         `$(warning) Singleton macro '${error.macroName}' is already running`,
         5000,
       );
+      return;
+    } else if (error instanceof MacroValidationError) {
+      vscode.window.showErrorMessage(error.message);
       return;
     }
     throw error;

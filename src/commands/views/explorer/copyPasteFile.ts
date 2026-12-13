@@ -4,7 +4,7 @@ import { exists, getFileType } from '../../../common/fsEx';
 import { isFileSystemBacked, parentUri, uriBasename } from '../../../common/uri';
 import { Context } from '../../../context';
 import { setContextValue } from '../../../contextValues';
-import { resolveMacroFile } from '../../../runtime/macros/macroLanguages';
+import { resolveMacroFileExtension } from '../../../runtime/macros/macroLanguages';
 import { MacroTreeNode } from '../../../views/explorer/nodes/macroTreeNode';
 import { SourceTreeNode } from '../../../views/explorer/nodes/sourceTreeNode';
 import { getExplorerTreeSelectedNode } from '../../../views/views';
@@ -86,7 +86,7 @@ async function safeTargetName(
   source: vscode.Uri,
   maxAttempts: number,
 ): Promise<vscode.Uri | undefined> {
-  const ext = resolveMacroFile(source)?.extension;
+  const ext = resolveMacroFileExtension(source);
   const nameWithoutExt = uriBasename(source, ext ?? true).replace(
     /(?:\s-\s)?[Cc]opy(?:\s\d+)?$/,
     '',

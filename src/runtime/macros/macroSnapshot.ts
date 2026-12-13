@@ -9,6 +9,8 @@ export abstract class MacroSnapshot<TMacroId extends MacroId> {
     public readonly version?: number,
   ) {}
 
+  public abstract get executableCode(): string;
+
   /**
    * Snapshot contents.
    */

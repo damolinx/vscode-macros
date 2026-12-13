@@ -4,11 +4,9 @@ import {
   resolveTokenizedPath,
   tokenizeUri,
 } from '../../common/pathTokenization';
-import { ConfigurationManager } from './configurationManager';
+import { ConfigurationManager, ScopeFieldName } from './configurationManager';
 import { ConfigurationSite } from './configurationSite';
 import { ConfiguredValue } from './configuredValue';
-
-type ScopeFieldName = 'globalValue' | 'workspaceValue' | 'workspaceFolderValue';
 
 export interface RegistrationResult {
   added: boolean;
@@ -22,7 +20,7 @@ export interface UnregistrationResult {
   value: string;
 }
 
-export class UriConfigurationManager extends ConfigurationManager<vscode.Uri> {
+export class UriConfigurationManager extends ConfigurationManager<string[], vscode.Uri> {
   constructor(
     configurationKey: string,
     supportedConfigurationTargets?: readonly vscode.ConfigurationTarget[],
@@ -46,7 +44,8 @@ export class UriConfigurationManager extends ConfigurationManager<vscode.Uri> {
     const source = uri.scheme === 'file' ? normalizePathSeparators(uri.fsPath) : uri.toString();
     const targetValue = tokenizedSource ?? source;
 
-    const configuredValues = this.getConfiguredValuesForTarget(configurationTarget);
+    const configuredValues = [...(this.getConfiguredValuesForTarget(configurationTarget) ?? [])];
+
     if (
       configuredValues.includes(targetValue) ||
       (tokenizedSource && configuredValues.includes(source))
@@ -73,15 +72,18 @@ export class UriConfigurationManager extends ConfigurationManager<vscode.Uri> {
     uri: vscode.Uri,
     target: vscode.ConfigurationTarget,
   ): Promise<UnregistrationResult> {
-    const configuredValues = this.getConfiguredValuesForTarget(target);
+    const configuredValues = this.getConfiguredValuesForTarget(target) ?? [];
+
     const source = uri.scheme === 'file' ? normalizePathSeparators(uri.fsPath) : uri.toString();
 
     const { tokenizedSource } = tokenizeUri(uri);
+
     const updatedValues = configuredValues.filter(
       (value) => value !== source && value !== tokenizedSource,
     );
 
     const targetValue = tokenizedSource ?? source;
+
     if (updatedValues.length === configuredValues.length) {
       return {
         removed: false,
@@ -128,7 +130,7 @@ export class UriConfigurationManager extends ConfigurationManager<vscode.Uri> {
 
     const scopeFields: [vscode.ConfigurationTarget, ScopeFieldName][] = (
       target ? [target] : [vscode.ConfigurationTarget.Global, vscode.ConfigurationTarget.Workspace]
-    ).map((t) => [t, UriConfigurationManager.getScopeFieldName(t)]);
+    ).map((t) => [t, ConfigurationManager.getScopeFieldName(t)]);
 
     const rawValueToScopes = new Map<string, Set<vscode.ConfigurationTarget>>();
     for (const [scope, field] of scopeFields) {
@@ -178,16 +180,5 @@ export class UriConfigurationManager extends ConfigurationManager<vscode.Uri> {
   private static resolveAsUri(pathOrUri: string): vscode.Uri {
     const candidate = vscode.Uri.parse(pathOrUri);
     return candidate.scheme.length > 1 ? candidate : vscode.Uri.file(pathOrUri);
-  }
-
-  private static getScopeFieldName(target: vscode.ConfigurationTarget): ScopeFieldName {
-    switch (target) {
-      case vscode.ConfigurationTarget.Global:
-        return 'globalValue';
-      case vscode.ConfigurationTarget.Workspace:
-        return 'workspaceValue';
-      case vscode.ConfigurationTarget.WorkspaceFolder:
-        return 'workspaceFolderValue';
-    }
   }
 }

@@ -1,6 +1,16 @@
 export interface ExecutionOptions {
   /**
-   * Macro can only have a single running instance. Default: false.
+   * Share execution context across all instances.
+   */
+  persistent?: boolean;
+
+  /**
+   * Prevents automatic termination of macro at the end of the script.
+   */
+  retained?: boolean;
+
+  /**
+   * Macro can only have a single running instance.
    */
   singleton?: boolean;
 }

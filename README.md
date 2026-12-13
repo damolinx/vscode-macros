@@ -1,10 +1,10 @@
 # Macros for VS Code
 
-This extension lets you automate and extend VS Code using JavaScript or TypeScript without building a full extension.
+This extension provides tools for automating and extending VS Code without building a full extension. Create [Quick Actions](#quick-actions) to run sequences of existing commands, or write [JavaScript and TypeScript macros](#writing-macro-code) for more advanced automation scenarios.
 
-A **macro** is a script that runs within the extension host, with access to the [VS Code extensibility APIs](https://code.visualstudio.com/api/references/vscode-api) and selected Node.js APIs. Macros can automate repetitive tasks, customize your workspace, prototype extension ideas, integrate existing commands, and even build lightweight tooling with custom views and webviews.
+A **macro** is a script that runs within the extension host, with access to the VS Code extensibility APIs and selected Node.js APIs. Macros are intended for more advanced automations that require custom logic, integration with APIs, or custom user interfaces.
 
-Macros are intentionally lightweight. Instead of creating an extension project, configuring a build pipeline, and maintaining a published package, you can write and run a single script directly from VS Code.
+The extension is designed to sit between ad hoc command execution and full extension development, providing lightweight automation options ranging from settings-based Quick Actions to script-based macros.
 
 > ⚠️ **Workspace Trust** - Macros are unavailable in [untrusted workspaces](https://code.visualstudio.com/docs/editing/workspaces/workspace-trust) because they can execute arbitrary JavaScript or TypeScript code.
 
@@ -15,6 +15,7 @@ Macros are intentionally lightweight. Instead of creating an extension project, 
 ## Table of Contents
 * [Getting Started](#getting-started)
   * [Creating a Macro](#creating-a-macro)
+  * [Quick Actions](#quick-actions)
   * [Writing Macro Code](#writing-macro-code)
   * [Running a Macro](#running-a-macro)
   * [Stopping a Macro](#stopping-a-macro)
@@ -60,6 +61,70 @@ Macros are intentionally lightweight. Instead of creating an extension project, 
 
 [↑ Back to top](#table-of-contents)
 
+## Quick Actions
+
+Many automations can be expressed as a sequence of existing VS Code commands and do not require a JavaScript or TypeScript file. For these scenarios, use **Quick Actions**.
+
+Quick Actions are lightweight automations defined in the `macros.quickActions` setting. They execute one or more VS Code commands in sequence and appear in the **Macros** view alongside file-based macros. Quick Actions can be defined at the User or Workspace settings scope. Workspace Folder settings are not currently supported.
+
+**Example**: Save all files and open Terminal
+
+```json
+{
+  "macros.quickActions": {
+    "saveAndOpenTerminal": {
+      "description": "Save files and show the terminal",
+      "commands": [
+        {
+          "command": "workbench.action.files.saveAll"
+        },
+        {
+          "command": "workbench.action.terminal.toggleTerminal"
+        }
+      ]
+    }
+  }
+}
+```
+
+**Example**: Providing arguments to commands
+```json
+{
+  "macros.quickActions": {
+    "insertLog": {
+      "commands": [
+        {
+          "command": "editor.action.insertSnippet",
+          "args": [
+            {
+              "snippet": "console.log($1);"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
+```
+
+Quick Actions are implemented using the same command-sequencing APIs available to regular macros. If you need conditional logic, loops, asynchronous operations, or direct access to the VS Code API, use a script macro instead. The example below shows a command-sequence macro that provides functionality similar to a Quick Action while still allowing you to add custom code when needed.
+
+**Example**: Command-sequence macro inserting a `TODO` comment at cursor position
+```typescript
+import { userInfo } from 'os';
+
+// executeCommands takes in a list of command IDs, or [ID, ...args] tuples
+macros.commands.executeCommands(
+  'editor.action.insertLineBefore',
+  ['type', { text: `TODO (${userInfo().username}): <describe task>` }],
+  'editor.action.addCommentLine',
+  'cursorEnd',
+);
+```
+
+[↑ Back to top](#table-of-contents)
+
+
 ## Writing Macro Code
 
 A macro is a standalone script whose global context is pre‑initialized with the VS Code API (available as `vscode`), basic Node.js globals, and a few macro‑specific APIs (see [Development](#development)). Because macros run as single scripts, keep the following in mind:
@@ -102,34 +167,6 @@ async function main() {
 // No await — return the Promise so the macro engine can run it
 main()
 ```
-
-[↑ Back to top](#table-of-contents)
-
-### Writing Macros using Command IDs
-
-Many macros do not require much code at all, they can be expressed as a sequence of VS Code command ID calls. To implement these, you can use `vscode.commands.executeCommand` or `macros.commands.executeCommands`. Reusing existing commands lets you leverage functionality with minimal code, while still giving you flexibility to add custom logic whenever you need it.
-
-Check the **Command Sequence** [template](#creating-a-macro) as starting point for this style of macros.
-
-**Example**: Command-sequence macro inserting a `TODO` comment at cursor position
-```typescript
-import { userInfo } from 'os';
-
-// executeCommands takes in a list of command IDs, or [ID, ...args] tuples
-macros.commands.executeCommands(
-  'editor.action.insertLineBefore',
-  ['type', { text: `TODO (${userInfo().username}): <describe task>` }],
-  'editor.action.addCommentLine',
-  'cursorEnd',
-);
-```
-To support this particular flow, the extension provides command-ID autocomplete on `executeCommand` and `executeCommands` methods. However, argument details are not available through the VS Code API, so you will need to consult the documentation for each command. The [Built-in Commands](https://code.visualstudio.com/api/references/commands) page covers all VS Code commands while commands contributed by extensions _should be_ documented in their respective extension pages.
-
-<p align=center>
-<img width="500" alt="Command-Id autocomplete" src="https://github.com/user-attachments/assets/7029063f-25f9-42b1-a421-3f952bf0a262" />
-</p>
-
-[↑ Back to top](#table-of-contents)
 
 ## Running a Macro
 

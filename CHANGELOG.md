@@ -2,6 +2,7 @@
 
 ## 0.8.0
 - Major internal architecture cleanup and modernization aimed at improving maintainability and behavior consistency.
+- Add **Quick Actions**, reusable macros defined in User or Workspace settings that execute sequences of VS Code commands without requiring script files.
 - Rename **Macro Explorer** view to **Macros**.
 - Add the `macros.confirmMoves` setting to disable move confirmations.
 - Removed: 

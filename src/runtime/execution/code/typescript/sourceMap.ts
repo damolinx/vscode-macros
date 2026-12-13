@@ -2,7 +2,7 @@ import * as sm from 'source-map';
 import * as sms from 'source-map-support';
 import { Lazy } from '../../../../common/lazy';
 import { Context } from '../../../../context';
-import { getExecutionId } from '../../../execution/executionId';
+import { getExecutionId } from '../../executionId';
 import { matchExecutionSourceName } from '../executionSourceName';
 
 const smsSupport = new Lazy((context: Context) =>

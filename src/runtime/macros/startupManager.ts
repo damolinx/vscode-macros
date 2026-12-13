@@ -22,22 +22,22 @@ export interface StartupRegistration {
 }
 
 export class StartupManager implements vscode.Disposable {
+  private readonly configuration: UriConfigurationManager;
   private readonly disposables: vscode.Disposable[];
   private readonly onDidChangeStartupRegistrationsEmitter: vscode.EventEmitter<void>;
-  private readonly startupConfigurations: UriConfigurationManager;
   private readonly registrationsByMacroId: Map<MacroId, StartupRegistration>;
 
   constructor(private readonly context: Context) {
-    this.registrationsByMacroId = new Map();
-    this.startupConfigurations = new UriConfigurationManager(
+    this.configuration = new UriConfigurationManager(
       'macros.startupMacros',
       StartupSupportedTargets,
     );
+    this.registrationsByMacroId = new Map();
+
     this.disposables = [
+      this.configuration,
+      this.configuration.onDidChangeConfiguredValues(() => this.reloadConfiguredRegistrations()),
       (this.onDidChangeStartupRegistrationsEmitter = new vscode.EventEmitter()),
-      this.startupConfigurations.onDidChangeConfiguredValues(() =>
-        this.reloadConfiguredRegistrations(),
-      ),
     ];
     this.reloadConfiguredRegistrations();
   }
@@ -49,11 +49,11 @@ export class StartupManager implements vscode.Disposable {
   }
 
   public get configurationKey(): string {
-    return this.startupConfigurations.configurationKey;
+    return this.configuration.configurationKey;
   }
 
   public get supportedConfigurationTargets(): readonly vscode.ConfigurationTarget[] {
-    return this.startupConfigurations.supportedConfigurationTargets;
+    return this.configuration.supportedConfigurationTargets;
   }
 
   public get startupRegistrations(): readonly StartupRegistration[] {
@@ -74,7 +74,7 @@ export class StartupManager implements vscode.Disposable {
   ): Promise<RegistrationResult[]> {
     // TODO: this will fire N configurationchanged events which is not ideal
     return Promise.all(
-      macroIds.map((id) => this.startupConfigurations.register(createUriFromId(id), target)),
+      macroIds.map((id) => this.configuration.register(createUriFromId(id), target)),
     );
   }
 
@@ -85,11 +85,11 @@ export class StartupManager implements vscode.Disposable {
     // TODO: this will fire N configurationchanged events which is not ideal
     if (target !== undefined) {
       return Promise.all(
-        macroIds.map((id) => this.startupConfigurations.unregister(createUriFromId(id), target)),
+        macroIds.map((id) => this.configuration.unregister(createUriFromId(id), target)),
       );
     }
     const results = await Promise.all(
-      macroIds.map((id) => this.startupConfigurations.unregisterAll(createUriFromId(id))),
+      macroIds.map((id) => this.configuration.unregisterAll(createUriFromId(id))),
     );
     return results.flat();
   }
@@ -101,7 +101,7 @@ export class StartupManager implements vscode.Disposable {
   private reloadConfiguredRegistrations(): void {
     this.registrationsByMacroId.clear();
 
-    for (const configuredValue of this.startupConfigurations.configuredValues) {
+    for (const configuredValue of this.configuration.configuredValues) {
       const uri = resolveUri(configuredValue.value);
       const macroId = this.context.sources.getMacroIdFor(uri);
       if (!macroId) {

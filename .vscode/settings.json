@@ -1,8 +1,56 @@
 {
-  "editor.formatOnSave": true,
-  "editor.tabSize": 2,
-  "search.exclude": {
-    "out": true
+  "git.confirmSync": false,
+  "git.autofetch": true,
+  "workbench.startupEditor": "none",
+  "formatto.rubyfmtPath": "/home/damolinx/tests/rubyfmt/rubyfmt",
+  "diffEditor.ignoreTrimWhitespace": false,
+  "js/ts.updateImportsOnFileMove.enabled": "always",
+  "formatto.enableRangeFormatting": true,
+  "formatto.standardrbPreferBundler": true,
+  "formatto.standardrbMaxConcurrency": 4,
+  "workbench.experimental.modernUI": true,
+  "tracciatto.logDapMessages": true,
+  "remote.autoForwardPortsSource": "hybrid",
+  "workbench.colorTheme": "Visual Studio Light",
+  "[markdown]": {
+    "diffEditor.ignoreTrimWhitespace": true
   },
-  "macros.startupMacros": []
+  "tracciatto.skipPaths": [
+    "test2/*.rb"
+  ],
+  "sorbetto.enablePackageSupport": true,
+  "editor.minimap.enabled": false,
+  "formatto.rufoPath": "${workspaceFolder}/vendor/bundle/ruby/3.3.0/gems/rufo-0.18.2/exe/rufo",
+  "macros.sourceDirectories": [
+    "${userHome}/test",
+    "${userHome}/test/test2"
+  ],
+  "macros.startupMacros": [
+    "${workspaceFolder}/Untitled-1 - Copy 3.macro.js"
+  ],
+  "tracciatto.preferBundler": false,
+  "files.autoSave": "afterDelay",
+  "update.showReleaseNotes": false,
+  "macros.confirmMoves": false,
+  "macros.quickActions": {
+    "hello": {
+      "commands": []
+    },
+    "bye": {
+      "commands": []
+    },
+    "insertSnippet": {
+      "description": "hello from description",
+      "commands": [
+        {
+          "command": "editor.action.insertSnippet",
+          "args": [
+            {
+              "snippet": "console.log($1);"
+            }
+          ]
+        }
+      ]
+    }
+  }
 }

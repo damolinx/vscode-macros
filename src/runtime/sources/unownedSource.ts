@@ -35,7 +35,7 @@ export class UnownedSource extends Source<CodeMacroId, CodeMacro> {
       return;
     }
 
-    const macro = new CodeMacro(language.id, uri, id);
+    const macro = new CodeMacro(id, uri, language.id);
     this.addMacros(macro);
     return macro;
   }

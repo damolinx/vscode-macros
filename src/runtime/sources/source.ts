@@ -65,10 +65,6 @@ export abstract class Source<
 
   public abstract get name(): string;
 
-  public get scope(): vscode.TaskScope | vscode.WorkspaceFolder {
-    return vscode.TaskScope.Global;
-  }
-
   public get onDidAddMacros(): vscode.Event<TMacro[]> {
     return this.onDidAddMacrosEmitter.event;
   }

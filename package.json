@@ -1,8 +1,8 @@
 {
   "name": "damolinx-macros",
   "displayName": "Macros for VS Code",
-  "description": "Build and run JS/TS macros to automate tasks and prototype extension features — user-written.",
-  "version": "0.7.17",
+  "description": "Automation tools for VS Code, from simple command sequences to JavaScript and TypeScript macros.",
+  "version": "0.8.0",
   "publisher": "damolinx",
   "icon": "resources/images/icon.png",
   "repository": {
@@ -178,6 +178,12 @@
         "icon": "$(new-file)"
       },
       {
+        "command": "macros.new.quickAction",
+        "title": "New Quick Action",
+        "category": "Macros",
+        "icon": "$(add)"
+      },
+      {
         "command": "macros.new.source",
         "title": "Add Folder…",
         "category": "Macros",
@@ -293,6 +299,43 @@
             "type": "boolean",
             "description": "Set a breakpoint on the macro file being debugged, if none is defined.",
             "default": true
+          },
+          "macros.quickActions": {
+            "type": "object",
+            "default": {},
+            "markdownDescription": "Quick actions are lightweight macros defined directly in settings. Each quick action is a sequence of VS Code commands executed in order.",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string",
+                  "description": "Optional description shown in the Macros view."
+                },
+                "commands": {
+                  "type": "array",
+                  "description": "Commands executed in sequence.",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "command"
+                    ],
+                    "properties": {
+                      "command": {
+                        "type": "string",
+                        "description": "VS Code command ID."
+                      },
+                      "args": {
+                        "type": "array",
+                        "description": "Arguments passed to the command."
+                      }
+                    }
+                  }
+                }
+              },
+              "required": [
+                "commands"
+              ]
+            }
           },
           "macros.sourceDirectories": {
             "type": "array",
@@ -453,18 +496,23 @@
         },
         {
           "command": "macros.new.macro",
-          "when": "view == macros.explorer && viewItem =~ /\\bsource\\b/",
+          "when": "view == macros.explorer && viewItem =~ /\\bmacroSource\\b/",
           "group": "inline"
         },
         {
           "command": "macros.new.macro.javascript",
-          "when": "view == macros.explorer && viewItem =~ /\\bsource\\b/ && viewItem =~ /\\bjavascript\\b/",
+          "when": "view == macros.explorer && viewItem =~ /\\bmacroSource\\b/ && viewItem =~ /\\bjavascript\\b/",
           "group": "2_creation@1"
         },
         {
           "command": "macros.new.macro.typescript",
-          "when": "view == macros.explorer && viewItem =~ /\\bsource\\b/ && viewItem =~ /\\btypescript\\b/",
+          "when": "view == macros.explorer && viewItem =~ /\\bmacroSource\\b/ && viewItem =~ /\\btypescript\\b/",
           "group": "2_creation@2"
+        },
+        {
+          "command": "macros.new.quickAction",
+          "when": "view == macros.explorer && viewItem =~ /\\bquickActionSource\\b/",
+          "group": "inline"
         },
         {
           "command": "macros.explorer.close",

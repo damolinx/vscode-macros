@@ -58,6 +58,10 @@ export function resolveMacroFile(pathOrUri: PathLike): MacroFileInfo | undefined
   return;
 }
 
+export function resolveMacroFileExtension(pathOrUri: PathLike): string | undefined {
+  return resolveMacroFile(pathOrUri)?.extension;
+}
+
 export function resolveMacroLanguage(languageId: MacroLanguageId): MacroLanguage;
 export function resolveMacroLanguage(languageId: string): MacroLanguage | undefined;
 export function resolveMacroLanguage(

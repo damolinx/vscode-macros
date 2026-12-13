@@ -12,6 +12,8 @@ import { createMacro, updateEditor } from './createMacro';
 import { debugActiveEditor, debugMacro } from './debugMacro';
 import { openMacro } from './openMacro';
 import { openSettings } from './openSettings';
+import { openQuickAction } from './quickActions/openQuickAction';
+import { openQuickActionSettings } from './quickActions/openQuickActionSettings';
 import { createRepl } from './repl/createRepl';
 import { restartMacro } from './restartMacro';
 import { runActiveEditor, runMacro } from './runMacro';
@@ -72,8 +74,21 @@ export function registerCommands(context: Context): void {
     cr('macros.repl.new', () => createRepl(context)),
   );
 
+  registerQuickActionCommands(context);
   registerExplorerCommands(context);
   registerStartupCommands(context);
+}
+
+function registerQuickActionCommands(context: Context): void {
+  const {
+    commands: { registerCommand: cr },
+  } = vscode;
+  context.disposables.push(
+    cr('_macros.explorer.quickAction.open', (target: vscode.ConfigurationTarget, name: string) =>
+      openQuickAction(context, name, target),
+    ),
+    cr('macros.new.quickAction', (_node?: SourceTreeNode) => openQuickActionSettings(context)),
+  );
 }
 
 function registerExplorerCommands(context: Context): void {

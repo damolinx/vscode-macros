@@ -1,13 +1,16 @@
 import * as vscode from 'vscode';
 import { formatDisplayUri, formatDisplayRelativePath } from '../../../common/format';
 import { ProviderValue } from '../../../common/providerValue';
-import { SettingsSource } from '../../../runtime/sources/settingsSource';
+import { QuickActionSource } from '../../../runtime/sources/quickActionSource';
 import { Source } from '../../../runtime/sources/source';
 import { UntitledSource } from '../../../runtime/sources/untitledSource';
 import { UriSource } from '../../../runtime/sources/uriSource';
 import { SettingsSourceIcon, SourceIcon, UntitledSourceIcon } from '../../icons';
 import { TreeNode } from '../../tree/treeNode';
-import { getSettingsLinkMarkdown } from '../../tree/utils';
+import {
+  getQuickActionSettingsLinkMarkdown,
+  getSourceDirectoriesSettingsLinkMarkdown,
+} from '../../tree/utils';
 
 export class SourceTreeNode implements TreeNode {
   constructor(
@@ -24,14 +27,14 @@ export class SourceTreeNode implements TreeNode {
     item.id = this.source.id;
     item.resourceUri = this.source.uri;
 
-    if (this.source instanceof SettingsSource) {
-      item.contextValue = 'source settings';
+    if (this.source instanceof QuickActionSource) {
+      item.contextValue = 'source quickActionSource';
       item.iconPath = SettingsSourceIcon;
     } else if (this.source instanceof UntitledSource) {
-      item.contextValue = 'source untitled';
+      item.contextValue = 'source macroSource untitled';
       item.iconPath = UntitledSourceIcon;
     } else if (this.source instanceof UriSource) {
-      item.contextValue = 'source filesystem';
+      item.contextValue = 'source macroSource filesystem';
       item.description = formatDisplayRelativePath(this.source.uri);
       item.iconPath = SourceIcon;
     }
@@ -45,10 +48,11 @@ export class SourceTreeNode implements TreeNode {
 
   public resolveTreeItem(item: vscode.TreeItem): ProviderValue<vscode.TreeItem> {
     if (item.tooltip === undefined) {
-      if (this.source instanceof SettingsSource) {
+      if (this.source instanceof QuickActionSource) {
         item.tooltip = new vscode.MarkdownString(
-          'This library includes quick actions, reusable sequences of VS Code commands defined in [Settings](command:workbench.action.openSettings?%5B%22macros.sourceDirectories%22%5D). They are useful for simple automation that does not require a script file.',
+          `This library includes quick actions, reusable sequences of VS Code commands defined in ${getQuickActionSettingsLinkMarkdown(this.source.configurationTarget)}. They are useful for simple automation that does not require a script file.`,
         );
+        item.tooltip.isTrusted = true;
       } else if (this.source instanceof UntitledSource) {
         item.tooltip = new vscode.MarkdownString(
           'This library includes all `untitled:` macro documents. They exist only in memory until saved, which limits IntelliSense and other tooling features.',
@@ -66,7 +70,7 @@ export class SourceTreeNode implements TreeNode {
   private static createUriSourceTooltip(source: UriSource): vscode.MarkdownString {
     const tooltip = new vscode.MarkdownString(formatDisplayUri(source.uri));
     tooltip.appendMarkdown(
-      `  \nThis library is declared in ${source.configuredValue.sites.map(({ target }) => getSettingsLinkMarkdown(target)).join(', ')} settings.`,
+      `  \nThis library is declared in ${source.configuredValue.sites.map(({ target }) => getSourceDirectoriesSettingsLinkMarkdown(target)).join(', ')}.`,
     );
     tooltip.isTrusted = true;
     return tooltip;

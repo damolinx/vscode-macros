@@ -4,7 +4,7 @@ import { MacroId } from '../../../runtime/macros/macroId';
 import { StartupRegistration } from '../../../runtime/macros/startupManager';
 import { StartupRegistrationIcon } from '../../icons';
 import { TreeNode } from '../../tree/treeNode';
-import { getSettingsLinkMarkdown } from '../../tree/utils';
+import { getSourceDirectoriesSettingsLinkMarkdown } from '../../tree/utils';
 
 export class StartupConfigurationTreeNode implements TreeNode {
   constructor(
@@ -67,7 +67,7 @@ export class StartupConfigurationTreeNode implements TreeNode {
     message: string,
   ): vscode.MarkdownString {
     const tooltip = new vscode.MarkdownString(
-      `${message}  \nThese are defined in ${getSettingsLinkMarkdown(target)} settings.`,
+      `${message}  \nThese are defined in ${getSourceDirectoriesSettingsLinkMarkdown(target)}.`,
     );
     tooltip.isTrusted = true;
     return tooltip;

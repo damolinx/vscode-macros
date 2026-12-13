@@ -43,12 +43,13 @@ export abstract class SourceManager implements vscode.Disposable {
 
   protected constructor(
     protected readonly context: Context,
-    protected readonly sourceConfigurations: UriConfigurationManager,
+    protected readonly configuration: UriConfigurationManager,
   ) {
     this.sourcesById = new Map();
     this.disposables = [
+      this.configuration,
+      this.configuration.onDidChangeConfiguredValues(() => this.syncConfiguredSources()),
       (this.onDidChangeSourcesEmitter = new vscode.EventEmitter()),
-      this.sourceConfigurations.onDidChangeConfiguredValues(() => this.syncConfiguredSources()),
     ];
 
     this.syncConfiguredSources();
@@ -67,7 +68,7 @@ export abstract class SourceManager implements vscode.Disposable {
   }
 
   public get configurationKey(): string {
-    return this.sourceConfigurations.configurationKey;
+    return this.configuration.configurationKey;
   }
 
   public async getMacros(filter?: SourceFilter): Promise<Macro[]> {
@@ -223,7 +224,7 @@ export abstract class SourceManager implements vscode.Disposable {
       true,
     );
     const added = this.attachSources(
-      this.sourceConfigurations.configuredValues.map((configuredValue) => ({
+      this.configuration.configuredValues.map((configuredValue) => ({
         source: new UriSource(this.context, configuredValue),
         configured: true,
       })),

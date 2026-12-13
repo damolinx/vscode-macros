@@ -10,12 +10,18 @@ import eslintPrettier from 'eslint-plugin-prettier';
 import tseslint from 'typescript-eslint';
 import stylistic from '@stylistic/eslint-plugin';
 
-export default tseslint.config(
+export default [
   {
     ignores: [
       '.vscode-test',
       'out',
     ],
+    languageOptions: {
+      parserOptions: {
+        project: ['./tsconfig.json'],
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
@@ -68,6 +74,7 @@ export default tseslint.config(
           'format': ['camelCase', 'PascalCase']
         }
       ],
+      '@typescript-eslint/await-thenable': 'error',
       '@typescript-eslint/no-empty-function': 'off',
       '@typescript-eslint/no-explicit-any': 'off',
       '@typescript-eslint/no-unused-vars': [
@@ -79,4 +86,4 @@ export default tseslint.config(
       ],
     }
   }
-);
+];

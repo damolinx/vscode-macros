@@ -2,13 +2,15 @@ import * as vscode from 'vscode';
 import { Lazy } from '../../common/lazy';
 import { ConfiguredValue } from './configuredValue';
 
+export type ScopeFieldName = 'globalValue' | 'workspaceValue' | 'workspaceFolderValue';
+
 export const SupportedTargets = [
   vscode.ConfigurationTarget.Global,
   vscode.ConfigurationTarget.Workspace,
   vscode.ConfigurationTarget.WorkspaceFolder,
 ] as const;
 
-export class ConfigurationManager<TValue> implements vscode.Disposable {
+export class ConfigurationManager<TStored, TValue = TStored> implements vscode.Disposable {
   private readonly configuredValuesCache: Lazy<readonly ConfiguredValue<TValue>[]>;
   private readonly disposables: vscode.Disposable[];
   private readonly onDidChangeConfiguredValuesEmitter: vscode.EventEmitter<void>;
@@ -55,23 +57,24 @@ export class ConfigurationManager<TValue> implements vscode.Disposable {
     }
   }
 
-  protected getConfiguredValuesForTarget(target: vscode.ConfigurationTarget): string[] {
+  protected getConfiguredValuesForTarget(target: vscode.ConfigurationTarget): TStored | undefined {
     this.validateConfigurationTarget(target);
 
-    const inspected = vscode.workspace.getConfiguration().inspect<string[]>(this.configurationKey);
+    const inspected = vscode.workspace.getConfiguration().inspect<TStored>(this.configurationKey);
+
     if (!inspected) {
-      return [];
+      return;
     }
 
     switch (target) {
       case vscode.ConfigurationTarget.Global:
-        return [...(inspected.globalValue ?? [])];
+        return inspected.globalValue;
 
       case vscode.ConfigurationTarget.Workspace:
-        return [...(inspected.workspaceValue ?? [])];
+        return inspected.workspaceValue;
 
       case vscode.ConfigurationTarget.WorkspaceFolder:
-        return [...(inspected.workspaceFolderValue ?? [])];
+        return inspected.workspaceFolderValue;
 
       default:
         throw new Error(`Unhandled configuration target '${target}'.`);
@@ -79,9 +82,20 @@ export class ConfigurationManager<TValue> implements vscode.Disposable {
   }
 
   protected updateConfiguredValues(
-    values: string[],
+    values: TStored,
     target: vscode.ConfigurationTarget,
   ): Thenable<void> {
     return vscode.workspace.getConfiguration().update(this.configurationKey, values, target);
+  }
+
+  protected static getScopeFieldName(target: vscode.ConfigurationTarget): ScopeFieldName {
+    switch (target) {
+      case vscode.ConfigurationTarget.Global:
+        return 'globalValue';
+      case vscode.ConfigurationTarget.Workspace:
+        return 'workspaceValue';
+      case vscode.ConfigurationTarget.WorkspaceFolder:
+        return 'workspaceFolderValue';
+    }
   }
 }
