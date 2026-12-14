@@ -51,13 +51,15 @@ export class ExplorerTreeDataProvider extends TreeDataProvider<ExplorerTreeNode>
   private createProvider(mode = this.mode): ExplorerModeProvider {
     switch (mode) {
       case ExplorerMode.Folder:
-        return new FolderExplorerModeProvider(this.context, (nodes?: ExplorerTreeNode[]) =>
-          this.refresh(nodes),
+        return new FolderExplorerModeProvider(
+          this.context,
+          (nodes?: ExplorerTreeNode[] | ExplorerTreeNode) => this.refresh(nodes),
         );
       default:
         this.context.log.error("Unsupported 'Macro Explorer' mode:", mode);
-        return new FolderExplorerModeProvider(this.context, (nodes?: ExplorerTreeNode[]) =>
-          this.refresh(nodes),
+        return new FolderExplorerModeProvider(
+          this.context,
+          (nodes?: ExplorerTreeNode[] | ExplorerTreeNode) => this.refresh(nodes),
         );
     }
   }

@@ -7,7 +7,7 @@ export abstract class TreeDataProvider<TNode extends TreeNode = TreeNode>
   implements vscode.TreeDataProvider<TNode>, vscode.Disposable
 {
   protected readonly disposables: vscode.Disposable[];
-  private readonly onDidChangeTreeDataEmitter: vscode.EventEmitter<TNode[] | void>;
+  private readonly onDidChangeTreeDataEmitter: vscode.EventEmitter<TNode[] | TNode | void>;
 
   protected constructor(protected readonly context: Context) {
     this.disposables = [(this.onDidChangeTreeDataEmitter = new vscode.EventEmitter())];
@@ -29,8 +29,8 @@ export abstract class TreeDataProvider<TNode extends TreeNode = TreeNode>
     return this.onDidChangeTreeDataEmitter.event;
   }
 
-  public refresh(nodes?: TNode[]): void {
-    this.onDidChangeTreeDataEmitter.fire(nodes);
+  public refresh(data?: TNode | TNode[]): void {
+    this.onDidChangeTreeDataEmitter.fire(data);
   }
 
   public resolveTreeItem(

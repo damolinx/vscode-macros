@@ -14,7 +14,7 @@ export async function setAsStartupMacro(context: Context, node?: MacroTreeNode):
   const result = await context.startupMacros.register(undefined, targetNode.macro.id);
   let message: string;
   if (result[0].added) {
-    getExplorerTree()?.treeDataProvider.refresh([targetNode]);
+    getExplorerTree()?.treeDataProvider.refresh(targetNode);
     message = 'SetAsStartupMacro: Set as startup macro';
   } else {
     message = 'SetAsStartupMacro: Macro not set as startup macro';

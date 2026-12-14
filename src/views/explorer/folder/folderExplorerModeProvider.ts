@@ -18,7 +18,7 @@ export class FolderExplorerModeProvider implements ExplorerModeProvider {
 
   constructor(
     private readonly context: Context,
-    private readonly refresh: (nodes?: ExplorerTreeNode[]) => void,
+    private readonly refresh: (data?: ExplorerTreeNode[] | ExplorerTreeNode) => void,
   ) {
     this.disposables = [
       this.context.executions.onExecutionEnd(() => this.refresh()),
