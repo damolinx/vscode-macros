@@ -6,7 +6,6 @@ import { QuickActionSource } from '../../../runtime/sources/quickActionSource';
 import { Source } from '../../../runtime/sources/source';
 import { UnownedSource } from '../../../runtime/sources/unownedSource';
 import { UntitledSource } from '../../../runtime/sources/untitledSource';
-import { TreeNode } from '../../tree/treeNode';
 import { ExplorerModeProvider } from '../explorerModeProvider';
 import { ExecutionTreeNode } from '../nodes/executionTreeNode';
 import { ExplorerTreeNode } from '../nodes/explorerTreeNode';
@@ -62,7 +61,7 @@ export class FolderExplorerModeProvider implements ExplorerModeProvider {
     return node.parent as ExplorerTreeNode;
   }
 
-  public getTreeItem(node: TreeNode): vscode.TreeItem {
+  public getTreeItem(node: ExplorerTreeNode): vscode.TreeItem {
     const item = node.createTreeItem(this.context);
 
     if (node instanceof MacroTreeNode) {

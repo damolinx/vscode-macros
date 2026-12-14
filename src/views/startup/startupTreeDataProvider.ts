@@ -6,7 +6,6 @@ import { Context } from '../../context';
 import { Execution } from '../../runtime/execution/execution';
 import { StartupRegistration } from '../../runtime/macros/startupManager';
 import { TreeDataProvider } from '../tree/treeDataProvider';
-import { TreeNode } from '../tree/treeNode';
 import { StartupConfigurationTreeNode } from './nodes/startupConfigurationTreeNode';
 import { StartupMacroTreeNode } from './nodes/startupMacroTreeNode';
 import { StartupTreeNode } from './nodes/startupTreeNode';
@@ -68,7 +67,7 @@ export class StartupTreeDataProvider extends TreeDataProvider<StartupTreeNode> {
     return;
   }
 
-  public override getTreeItem(node: TreeNode): vscode.TreeItem {
+  public override getTreeItem(node: StartupTreeNode): vscode.TreeItem {
     const item = node.createTreeItem(this.context);
     if (node instanceof StartupMacroTreeNode) {
       this.decorateStartupMacroTreeItem(item, node);

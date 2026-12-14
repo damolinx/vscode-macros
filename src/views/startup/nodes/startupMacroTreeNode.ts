@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { formatDisplayUri, formatDisplayRelativePath } from '../../../common/format';
 import { ProviderValue } from '../../../common/providerValue';
+import { Context } from '../../../context';
 import { Macro } from '../../../runtime/macros/macro';
 import { getIcon } from '../../icons';
 import { TreeNode } from '../../tree/treeNode';
@@ -16,7 +17,7 @@ export class StartupMacroTreeNode implements TreeNode {
     return this.macro.uri;
   }
 
-  public createTreeItem(): vscode.TreeItem {
+  public createTreeItem(_context: Context): vscode.TreeItem {
     const item = new vscode.TreeItem(this.macro.name, vscode.TreeItemCollapsibleState.None);
     item.id = this.macro.id;
     item.resourceUri = this.uri;

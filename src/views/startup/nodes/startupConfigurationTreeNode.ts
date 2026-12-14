@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { ProviderValue } from '../../../common/providerValue';
+import { Context } from '../../../context';
 import { MacroId } from '../../../runtime/macros/macroId';
 import { StartupRegistration } from '../../../runtime/macros/startupManager';
 import { StartupRegistrationIcon } from '../../icons';
@@ -16,7 +17,7 @@ export class StartupConfigurationTreeNode implements TreeNode {
     return this.registrations.map(({ macroId }) => macroId);
   }
 
-  public createTreeItem(): vscode.TreeItem {
+  public createTreeItem(_context: Context): vscode.TreeItem {
     const item = new vscode.TreeItem(this.label, vscode.TreeItemCollapsibleState.Expanded);
 
     item.contextValue = 'startupConfiguration';
