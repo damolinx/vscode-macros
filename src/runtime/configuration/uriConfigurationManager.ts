@@ -126,7 +126,7 @@ export class UriConfigurationManager extends ConfigurationManager<string[], vsco
   ): Promise<UnregistrationResult> {
     const configuredValues = this.getConfiguredValuesForTarget(target) ?? [];
     const source = uri.scheme === 'file' ? normalizePathSeparators(uri.fsPath) : uri.toString();
-    
+
     const { tokenizedSource } = tokenizeUri(uri);
     const targetValue = tokenizedSource ?? source;
 

@@ -50,12 +50,12 @@ export class SourceTreeNode implements TreeNode {
     if (item.tooltip === undefined) {
       if (this.source instanceof QuickActionSource) {
         item.tooltip = new vscode.MarkdownString(
-          `This library includes quick actions, reusable sequences of VS Code commands defined in ${getQuickActionSettingsLinkMarkdown(this.source.configurationTarget)}. They are useful for simple automation that does not require a script file.`,
+          `Quick actions defined in ${getQuickActionSettingsLinkMarkdown(this.source.configurationTarget)}. They execute reusable sequences of VS Code commands.`,
         );
         item.tooltip.isTrusted = true;
       } else if (this.source instanceof UntitledSource) {
         item.tooltip = new vscode.MarkdownString(
-          'This library includes all `untitled:` macro documents. They exist only in memory until saved, which limits IntelliSense and other tooling features.',
+          'Contains `untitled:` macro documents. They exist only in memory until saved, which limits some tooling features.',
         );
       } else if (this.source instanceof UriSource) {
         item.tooltip = SourceTreeNode.createUriSourceTooltip(this.source);
@@ -70,7 +70,7 @@ export class SourceTreeNode implements TreeNode {
   private static createUriSourceTooltip(source: UriSource): vscode.MarkdownString {
     const tooltip = new vscode.MarkdownString(formatDisplayUri(source.uri));
     tooltip.appendMarkdown(
-      `  \nThis library is declared in ${source.configuredValue.sites.map(({ target }) => getSourceDirectoriesSettingsLinkMarkdown(target)).join(', ')}.`,
+      `  \nConfigured in ${source.configuredValue.sites.map(({ target }) => getSourceDirectoriesSettingsLinkMarkdown(target)).join(', ')}.`,
     );
     tooltip.isTrusted = true;
     return tooltip;
