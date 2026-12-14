@@ -130,7 +130,7 @@ async function showErrorMessage(
     });
   }
 
-  if (snapshot.options.persistent) {
+  if (snapshot.options.persistent || executor.hasPersistentContext) {
     actions.push({
       title: 'Reset Context',
       execute: () => executor.resetPersistentContext(),

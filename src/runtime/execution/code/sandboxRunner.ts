@@ -81,7 +81,11 @@ export class SandboxRunner<TExecution extends Execution = Execution> extends Run
     return vm.createContext(context, { name });
   }
 
-  public override resetSharedContext(): void {
+  public override get hasPersistentContext(): boolean {
+    return !!this.sharedMacroContext;
+  }
+
+  public override resetPersistentContext(): void {
     this.sharedMacroContext = undefined;
   }
 }

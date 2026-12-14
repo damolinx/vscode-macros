@@ -17,7 +17,7 @@ export function registerMacroCodeLensProvider(context: Context): void {
   context.disposables.push(
     vscode.languages.registerCodeLensProvider(
       FeatureMacroDocumentSelector,
-      new MacroCodeLensProvider(),
+      new MacroCodeLensProvider(context),
     ),
   );
 }
@@ -26,24 +26,40 @@ export function registerMacroCodeLensProvider(context: Context): void {
  * Provides a CodeLens to reset the context of a persistent macro.
  */
 export class MacroCodeLensProvider implements vscode.CodeLensProvider {
+  constructor(private readonly context: Context) {}
+
   provideCodeLenses(
     document: vscode.TextDocument,
     _token: vscode.CancellationToken,
   ): vscode.CodeLens[] {
     const lenses: vscode.CodeLens[] = [];
 
+    let persistent: boolean | undefined;
     if (document.lineCount > 1 || !document.lineAt(0).isEmptyOrWhitespace) {
-      const { persistent } = parseCodeMacroOptions(document.getText());
-      if (persistent) {
-        lenses.push(
-          new vscode.CodeLens(new vscode.Range(0, 0, 0, 0), {
-            title: 'Reset Context',
-            command: RESET_CONTEXT_CMD_ID,
-            arguments: [document.uri],
-            tooltip: 'Reset persistent macro shared-data context',
-          }),
-        );
+      persistent = parseCodeMacroOptions(document.getText()).persistent;
+    }
+
+    if (!persistent) {
+      const macroId = this.context.sources.getMacroIdFor(document.uri);
+      if (macroId) {
+        const executor = this.context.executions.getExecutor(macroId);
+        if (executor instanceof JavaScriptExecutor) {
+          {
+            persistent = executor.hasPersistentContext;
+          }
+        }
       }
+    }
+
+    if (persistent) {
+      lenses.push(
+        new vscode.CodeLens(new vscode.Range(0, 0, 0, 0), {
+          title: 'Reset Context',
+          command: RESET_CONTEXT_CMD_ID,
+          arguments: [document.uri],
+          tooltip: 'Reset persistent macro shared-data context',
+        }),
+      );
     }
 
     return lenses;
@@ -61,11 +77,11 @@ export async function resetContext(context: Context, locator: UriLocator): Promi
   const executor = context.executions.getExecutor(macro.id);
   if (!executor || !(executor instanceof JavaScriptExecutor)) {
     context.log.info('ResetContext: No context to reset', formatDisplayUri(uri));
-    vscode.window.setStatusBarMessage('Macro has no persistent context', 3000);
+    vscode.window.setStatusBarMessage(`No persistent context for '${macro.name}'`, 3000);
     return;
   }
 
   executor.resetPersistentContext();
   context.log.info('ResetContext: Context reset', formatDisplayUri(uri));
-  vscode.window.setStatusBarMessage('Macro persistent context reset', 3000);
+  vscode.window.setStatusBarMessage(`Persistent context reset for '${macro.name}'`, 3000);
 }

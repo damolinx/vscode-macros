@@ -41,9 +41,14 @@ export abstract class Runner<TExecution extends Execution, TContext = unknown> {
   protected abstract runInContext(execution: TExecution, context: TContext): Promise<any>;
 
   /**
+   * Whether a persistenty context exists.
+   */
+  public abstract get hasPersistentContext(): boolean;
+
+  /**
    * Resets any shared execution state maintained by the runner.
    */
-  public abstract resetSharedContext(): void;
+  public abstract resetPersistentContext(): void;
 
   /**
    * Returns true when the execution should remain active until

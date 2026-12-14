@@ -25,8 +25,12 @@ export class JavaScriptExecutor extends Executor<CodeMacro, CodeMacroOptions, Co
     return execution;
   }
 
+  public get hasPersistentContext(): boolean {
+    return this.runner.hasPersistentContext;
+  }
+
   public resetPersistentContext(): void {
     this.context.log.debug('Reset persistent context', this.macro.id);
-    this.runner.resetSharedContext();
+    this.runner.resetPersistentContext();
   }
 }
