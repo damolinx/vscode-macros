@@ -1,32 +1,32 @@
 # Macros for VS Code
 
-This extension provides tools for automating and extending VS Code without building a full extension. Create [Quick Actions](#quick-actions) to run sequences of existing commands, or write [JavaScript and TypeScript macros](#writing-macro-code) for more advanced automation scenarios.
+This extension provides tools for automating and extending VS Code without building a full extension.
 
-A **macro** is a script that runs within the extension host, with access to the VS Code extensibility APIs and selected Node.js APIs. Macros are intended for more advanced automations that require custom logic, integration with APIs, or custom user interfaces.
+For traditional macro scenarios, create [**Quick Actions**](#quick-actions), reusable automations that execute sequences of existing VS Code commands and can be defined directly in User or Workspace settings.
 
-The extension is designed to sit between ad hoc command execution and full extension development, providing lightweight automation options ranging from settings-based Quick Actions to script-based macros.
-
-> ⚠️ **Workspace Trust** - Macros are unavailable in [untrusted workspaces](https://code.visualstudio.com/docs/editing/workspaces/workspace-trust) because they can execute arbitrary JavaScript or TypeScript code.
+For more advanced automation, write [**JavaScript or TypeScript macros**](#writing-macro-code). Macros run within the extension host and have access to VS Code extensibility APIs and selected Node.js APIs, enabling custom logic, external integrations, and custom user interfaces.
 
 <p align=center>
-  <img width="800" alt="VS Code with Macros and Startup Macros views, as well as a macro editor open" src="https://github.com/user-attachments/assets/f075d80b-a21f-4201-b7c7-1ce3b2bf7707" />
+  <img width="600" alt="VS Code with Macros and Startup Macros tree views, a Macro REPL Terminal and a macro editor open" src="https://github.com/user-attachments/assets/f075d80b-a21f-4201-b7c7-1ce3b2bf7707" />
 </p>
+
+> ⚠️ **Workspace Trust** - Macros are unavailable in [untrusted workspaces](https://code.visualstudio.com/docs/editing/workspaces/workspace-trust).
 
 ## Table of Contents
 * [Getting Started](#getting-started)
-  * [Creating a Macro](#creating-a-macro)
+  * [Script Macros](#script-macros)
   * [Quick Actions](#quick-actions)
-  * [Writing Macro Code](#writing-macro-code)
   * [Running a Macro](#running-a-macro)
   * [Stopping a Macro](#stopping-a-macro)
-  * [Running a Macro on Startup](#running-a-macro-on-startup)
   * [Keybinding a Macro](#keybinding-a-macro)
 * [Macro Libraries](#macro-libraries)
   * [Adding a Library](#adding-a-library)
   * [Removing a Library](#removing-a-library)
+* [Startup Macros](#startup-macros)
+  * [Running a Macro on Startup](#running-a-macro-on-startup)
+  * [Startup Macros View](#startup-macros-view)
 * [User Interface](#user-interface)
   * [Macros View](#macros-view)
-  * [Startup Macros View](#startup-macros-view)
   * [Macro REPL](#macro-repl)
   * [Commands](#commands)
     * [Debugging](#debugging)
@@ -45,99 +45,39 @@ The extension is designed to sit between ad hoc command execution and full exten
   * [Debugging a Macro](#debugging-a-macro)
   * [UI DSL](#ui-dsl)
 
-# Getting Started
+## Getting Started
 
-## Creating a Macro
+This extension supports two types of macros:
+
+* **Script macros** are JavaScript or TypeScript script files that run within a Node.js sandbox with access to VS Code extensibility APIs. This model provides the full flexibility of writing code, along with its associated complexity.
+
+* **Quick Actions** are settings-based macros defined as sequences of VS Code command IDs and their corresponding arguments. This model provides a simpler automation experience, with macros stored directly in User or Workspace settings.
+
+Choose the approach that best fits your scenario, then follow the corresponding section below.
+
+### Script Macros
+
+#### Creating a Macro
 
 * **Option 1**: From the [Command Palette](https://code.visualstudio.com/docs/getstarted/userinterface#_command-palette), use the **Macros: New Macro** command.
-  * Choose a template from the dropdown, or start from scratch.
-  * By default, templates target JavaScript, but you can change this via the **Macros: Template Default Language** setting.
+  * This option follows the `macros.templateDefaultLanguage` setting (defaults to JavaScript) but you can use  **Macros: New JavaScript Macro** or **Macros: New TypeScript Macro** instead.
+  * Select a target template for inital content.
 
-* **Option 2**: From the [Macros view](#macros-view), use the **New Macro** action available on every library.
+* **Option 2**: From the [**Macros**](#macros-view) view, use the **New Macro** action available on every macro folder node.
+  * You might not have registered any folder yet, check [Adding a Library](#adding-a-library).
+  * Select a target template for inital content.
 
-* **Option 3**: Create a new *untitled* document using your preferred method, for example, using the **Create: New File...** or **Create: New Untitled Text File** commands, or by double-clicking an empty area in the editor bar.
-  * Set the editor language to JavaScript or TypeScript.
+* **Option 3**: Create a new *untitled* document, for example, using the **Create: New File...** or by double-clicking an empty area in the editor bar and set the editor language to JavaScript or TypeScript.
   * Use the **Macros: Fill File with Template** command, or the **Fill with Snippet** CodeLens to insert template content.
 
-[↑ Back to top](#table-of-contents)
+#### Writing Macro Code
+Script macros are standalone scripts whose global context is pre‑initialized with the [VS Code API](https://code.visualstudio.com/api/references/vscode-api), basic Node.js globals, and a few macro‑specific APIs (see [Development](#development)):
 
-## Quick Actions
-
-Many automations can be expressed as a sequence of existing VS Code commands and do not require a JavaScript or TypeScript file. For these scenarios, use **Quick Actions**.
-
-Quick Actions are lightweight automations defined in the `macros.quickActions` setting. They execute one or more VS Code commands in sequence and appear in the **Macros** view alongside file-based macros. Quick Actions can be defined at the User or Workspace settings scope. Workspace Folder settings are not currently supported.
-
-**Example**: Save all files and open Terminal
-
-```json
-{
-  "macros.quickActions": {
-    "saveAndOpenTerminal": {
-      "description": "Save files and show the terminal",
-      "commands": [
-        {
-          "command": "workbench.action.files.saveAll"
-        },
-        {
-          "command": "workbench.action.terminal.toggleTerminal"
-        }
-      ]
-    }
-  }
-}
-```
-
-**Example**: Providing arguments to commands
-```json
-{
-  "macros.quickActions": {
-    "insertLog": {
-      "commands": [
-        {
-          "command": "editor.action.insertSnippet",
-          "args": [
-            {
-              "snippet": "console.log($1);"
-            }
-          ]
-        }
-      ]
-    }
-  }
-}
-```
-
-Quick Actions are implemented using the same command-sequencing APIs available to regular macros. If you need conditional logic, loops, asynchronous operations, or direct access to the VS Code API, use a script macro instead. The example below shows a command-sequence macro that provides functionality similar to a Quick Action while still allowing you to add custom code when needed.
-
-**Example**: Command-sequence macro inserting a `TODO` comment at cursor position
-```typescript
-import { userInfo } from 'os';
-
-// executeCommands takes in a list of command IDs, or [ID, ...args] tuples
-macros.commands.executeCommands(
-  'editor.action.insertLineBefore',
-  ['type', { text: `TODO (${userInfo().username}): <describe task>` }],
-  'editor.action.addCommentLine',
-  'cursorEnd',
-);
-```
-
-[↑ Back to top](#table-of-contents)
-
-
-## Writing Macro Code
-
-A macro is a standalone script whose global context is pre‑initialized with the VS Code API (available as `vscode`), basic Node.js globals, and a few macro‑specific APIs (see [Development](#development)). Because macros run as single scripts, keep the following in mind:
-
-- Top‑level `export`, `await`, and `return` statements are not allowed. 
-
-  > The one exception is defining a global empty `export {}` in JavaScript files to prevent the TypeScript Language Server from assuming all macro files are in the same global scope. This does not create a real module.
-
-- The value of the script's final expression is treated as the macro's result. This is mainly useful for async work: if you need to run asynchronous code, return the `Promise` rather than `await` it so the macro engine can execute it.
-
-- Macros cannot be forcefully terminated and should respect cancellation requests via the provided [`__cancellationToken`](#special-variables).
-
-Otherwise, writing a macro is very similar to writing VS Code extension code.
+  * Top‑level `export`, `await`, and `return` statements are in general not allowed.
+    * The one exception is defining a global empty `export {}` in JavaScript files to prevent the TypeScript Language Server from assuming all macro files are in the same global scope. This does not create a real module.
+  
+  * The final expression is the macro's result. 
+    * This is **fundamental for async** work: return a `Promise` so the execution engine can track there is pending work. This is not enough to terminate a macro, as Node.js sandboxes cannot be forcefully terminated, so respect cancellation requests via the provided [`__cancellationToken`](#special-variables).
 
 **Example**: Async _Hello, World!_ macro
 ```javascript
@@ -168,53 +108,89 @@ async function main() {
 main()
 ```
 
-## Running a Macro
+[↑ Back to top](#table-of-contents)
+
+### Quick Actions
+
+#### Creating a Macro
+
+* **Option 1**: From the [**Macros**](#macros-view) view, use the **New Quick Action** action available on every **Quick Actions** node.
+  * Quick actions are saved under the `macros.quickActions` setting: **Quick Actions (User)** targets user settings, **Quick Actions (Workspace)** targets workspace settings (this is only available when a workspace is open).
+  * Workspace Folder settings are not currently supported for quick actions.
+
+#### Writing a Quick Action
+
+Quick Actions are defined in the `macros.quickActions` setting as a sequence of VS Code commands. Quick Actions can be defined at the User or Workspace settings scope. 
+* Refer to the [Built-In Commands](https://code.visualstudio.com/api/references/commands) documentation for IDs and arguments  of commands shipped in VS Code.
+* Use a [Macro REPL](#macro-repl) to find available command IDs using `vscode.commands.getCommands()`, and then test them using `vscode.commands.executeCommand`. 
+* Extensions may contribute additional commands. Refer to their documentation for available command IDs and arguments.
+
+**Example**: Save all files and open Terminal
+
+```json
+{
+  "macros.quickActions": {
+    "saveAndOpenTerminal": {
+      "description": "Save files and show the terminal",
+      "commands": [
+        { "command": "workbench.action.files.saveAll" },
+        { "command": "workbench.action.terminal.toggleTerminal" }
+      ]
+    }
+  }
+}
+```
+
+**Example**: Providing arguments to commands
+```json
+{
+  "macros.quickActions": {
+    "insertLog": {
+      "commands": [
+        { 
+          "command": "editor.action.insertSnippet", 
+          "args": [ { "snippet": "console.log('hello world');" } ] 
+        }
+      ]
+    }
+  }
+}
+```
+
+[↑ Back to top](#table-of-contents)
+
+### Running a Macro
+
+Both Script Macros and Quick Actions can be run using the same commands and user interface.
 
 * **Option 1**: From the [Command Palette](https://code.visualstudio.com/docs/getstarted/userinterface#_command-palette), use the **Macros: Run Active Editor as Macro** or **Macros: Run Macro** commands.
 
-* **Option 2**: On supported editors, i.e. those matching `*.macro.*` or saved in a [macro library](#macro-libraries), use the **Run Active Editor as Macro** button in the editor title bar.
+* **Option 2**: From the [Macros view](#macros-view), use the **Run Macro** button on macros.
+
+For script macros specifically, 
+
+* **Option 3**: Editors for `*.macro.{js|ts}` or any script saved in a [macro library](#macro-libraries) show a **Run Active Editor as Macro** button in the editor title bar.
 
    <p align=center>
       <img width="600" alt=""Macro editor showing the Debug Macro button" src="https://github.com/user-attachments/assets/78acb656-8c1c-4939-823f-72fbd84c13ea" />
    </p>
-
-* **Option 3**: From the [Macros view](#macros-view), use the **Run Macro** button on macros.
-
+   
 [↑ Back to top](#table-of-contents)
 
-## Stopping a Macro
+### Stopping a Macro
 
-> A macro **cannot** be forcefully terminated. Instead, it should integrate [`__cancellationToken`](https://code.visualstudio.com/api/references/vscode-api#CancellationToken) into its logic, particularly in loops or asynchronous operations, so it can exit when cancellation is requested.
+Macros **cannot be forcefully stopped**, instead they should integrate [`__cancellationToken`](https://code.visualstudio.com/api/references/vscode-api#CancellationToken) into their logic, particularly in loops or asynchronous operations, so they exit when cancellation is requested.
 
 * **Option 1**: From the [Macros view](#macros-view), use the **Request to Stop** button on macros or the given run instance.
 
 * **Option 2**: From the [Command Palette](https://code.visualstudio.com/docs/getstarted/userinterface#_command-palette), use the **Macros: Show Running Macros** command.
   * This is also available from the status bar item shown when there are active macros instances.
 
-If a macro does not respond to a cancellation request, it will just continue running. You can use the **Developer: Restart Extension Host** command to restart extensions or fully restart your IDE to stop the macro. While it is not ideal, it provides a way to recover from unresponsive macros. This approach does not implicitly terminate external processes started by the macro, however.
+If a macro does not respond to a cancellation request, it will just continue running. Use the **Developer: Restart Extension Host** command to restart extensions or fully restart your IDE to stop the macro. While not ideal, it provides a way to recover from unresponsive macros. This approach does not implicitly terminate external processes started by the macro, however.
 
 [↑ Back to top](#table-of-contents)
 
-## Running a Macro on Startup
-
-Startup macros let you customize your environment immediately when it is launched. Considering that all extensions are restarted whenever you switch workspaces, these macros can be scoped per workspace, giving you tailored setups across different projects. In practice, startup macros behave like lightweight extensions, because they are initialized during the **Macros** extension initialization.
-
-Startup macros are configured through the `macros.startupMacros` setting at the Global, Workspace, or Workspace Folder level. The setting is additive across scopes, but it deduplicates entries, so each startup macro is run only once.
-
-You can configure startup macros in several ways, depending on whether you prefer using settings directly or managing them through the UI:
-
-* **Option 1**: Configure the **Macros: Startup Macros** setting in the [Settings Editor](https://code.visualstudio.com/docs/configure/settings) or `macros.startupMacros` in the `settings.json`.
-  * Use the **Macros: Configure Startup Macros** command to jump to this setting quickly.
-
-* **Option 2**: From the [Macros view](#macros-view), select **Set as Startup Macro** or **Remove as Startup Macro** from a macro's context menu.
-
-* **Option 3**: From [Startup Macros view](#startup-macros-view), you can drag macros from the [Macros view](#macros-view) into the right settings scope folder or use the **×** button to remove them.
-
-Startup macro paths may include tokens like `${workspaceFolder}` or `${userHome}` for dynamic path resolution. Any paths that do not resolve to existing files are ignored. For more details, check the **Macros** logs.
-
-[↑ Back to top](#table-of-contents)
-
-## Keybinding a Macro
+### Keybinding a Macro
 
 To bind a macro to a keyboard shortcut, you create bindings for the `macros.run` command, passing a single argument that is the path to the macro to run. This must be configured directly in your `keybindings.json` file as the **Keyboard Shortcuts** editor does not allow to define arguments. Check the VS Code [documentation](https://code.visualstudio.com/docs/editor/keybindings#_advanced-customization) for details.
 
@@ -237,9 +213,9 @@ To bind a macro to a keyboard shortcut, you create bindings for the `macros.run`
 
 [↑ Back to top](#table-of-contents)
 
-# Macro Libraries
+## Macro Libraries
 
-A *library* is a folder path registered in the `macros.sourceDirectories` setting. Any JavaScript or TypeScript file **directly** under these folders is considered a macro. Subdirectories are not scanned. Macro libraries are the core of managing your macros, and the [Macros view](#macros-view) itself.
+Macro libraries are the primary way to organize and manage Script Macros, with the [Macros view](#macros-view) being the primary UI for them. A *library* is a folder path registered in the `macros.sourceDirectories` setting. Any JavaScript or TypeScript file **directly** under these folders is considered a macro. Subdirectories are not scanned.
 
 The extension adds specific files (e.g. `jsconfig.json`, `global.d.ts`) to library folders to support development. These files are automatically updated when new versions are available. If you want to customize or control when updates happen, disable the `macros.sourceDirectoriesVerification` setting, and use the **Setup Folder for Development** command to run the update on demand.
 
@@ -247,7 +223,7 @@ The virtual **Temporary** library is used to manage all *untitled* documents. Ma
 
 [↑ Back to top](#table-of-contents)
 
-## Adding a Library
+### Adding a Library
 
 * **Option 1**: From [Macros view](#macros-view) title bar, use the **Add Folder…** action.
 
@@ -259,7 +235,7 @@ The `macros.sourceDirectories` setting supports tokens like `${workspaceFolder}`
 
 [↑ Back to top](#table-of-contents)
 
-## Removing a Library
+### Removing a Library
 
 * **Option 1**: From [Macros view](#macros-view), use the **Delete** action in the context menu of a library.
  * This deletes the registration entry from the `macros.sourceDirectories` setting, it does not delete the folder.
@@ -268,11 +244,38 @@ The `macros.sourceDirectories` setting supports tokens like `${workspaceFolder}`
 
 [↑ Back to top](#table-of-contents)
 
-# User Interface
+## Startup Macros
 
-## Macros View
+Startup macros let you customize your environment immediately when it is launched. Considering that all extensions are restarted whenever you switch workspaces, these macros can be scoped per workspace, giving you tailored setups across different projects. In practice, startup macros behave like lightweight extensions, because they are initialized during the **Macros** extension initialization.
 
-The **Macros** [view](https://code.visualstudio.com/docs/getstarted/userinterface#_views) is your central management hub for [macros](#macros) and [libraries](#macro-libraries).
+Startup macros are configured through the `macros.startupMacros` setting at the Global, Workspace, or Workspace Folder level. The setting is additive across scopes, but it deduplicates entries, so each startup macro is run only once.
+
+### Running a Macro on Startup
+
+You can configure startup macros in several ways, depending on whether you prefer using settings directly or managing them through the UI:
+
+* **Option 1**: Configure the **Macros: Startup Macros** setting in the [Settings Editor](https://code.visualstudio.com/docs/configure/settings) or `macros.startupMacros` in the `settings.json`.
+  * Use the **Macros: Configure Startup Macros** command to jump to this setting quickly.
+
+* **Option 2**: From the [Macros view](#macros-view), select **Set as Startup Macro** or **Remove as Startup Macro** from a macro's context menu.
+
+* **Option 3**: From [Startup Macros view](#startup-macros-view), you can drag macros from the [Macros view](#macros-view) into the right settings scope folder or use the **×** button to remove them.
+
+Startup macro paths may include tokens like `${workspaceFolder}` or `${userHome}` for dynamic path resolution. Any paths that do not resolve to existing files are ignored. For more details, check the **Macros** logs.
+
+### Startup Macros view
+
+The **Startup Macros** [view](https://code.visualstudio.com/docs/getstarted/userinterface#_views) gives you a dedicated place to manage [startup macros](#running-a-macro-on-startup). It exposes all configuration locations where startup macros may be defined, making it easy to understand why a macro is being executed. You can add or remove items directly from each location using context actions or by simply dragging and dropping a macro file into the desired section.
+
+The **Macros: Focus on Startup Macros** command opens the view and brings it into focus.
+
+[↑ Back to top](#table-of-contents)
+
+## User Interface
+
+### Macros View
+
+The **Macros** [view](https://code.visualstudio.com/docs/getstarted/userinterface#_views) is your central management hub for macros and [libraries](#macro-libraries).
 
 * **Macro Library Folders**: configure folders, browse their contents, and add, delete, or move macro files around using drag-and-drop.
 
@@ -290,15 +293,8 @@ The **Macros: Focus on Macros View** command opens the view and brings it into f
 
 [↑ Back to top](#table-of-contents)
 
-## Startup Macros View
 
-The **Startup Macros** [view](https://code.visualstudio.com/docs/getstarted/userinterface#_views) gives you a dedicated place to manage [startup macros](#running-a-macro-on-startup). It exposes all configuration locations where startup macros may be defined, making it easy to understand why a macro is being executed. You can add or remove items directly from each location using context actions or by simply dragging and dropping a macro file into the desired section.
-
-The **Macros: Focus on Startup Macros** command opens the view and brings it into focus.
-
-[↑ Back to top](#table-of-contents)
-
-## Macro REPL
+### Macro REPL
 
 The REPL is one of the more powerful tools offered by the extension. It lets you evaluate JavaScript or TypeScript code interactively, in a context set up just like any macro, without resorting to disconnected experiences like the **Developer Tools** console.
 
@@ -328,23 +324,23 @@ Some useful commands:
 
 [↑ Back to top](#table-of-contents)
 
-## Commands
+### Commands
 
-### Debugging
+#### Debugging
 
 | Command | Description |
 |--------|-------------|
 | **Debug Active File as Macro** | Debug the current editor as a macro (the document will be saved before running). |
 | **Debug Macro** | Select a macro file to debug. |
 
-### Development
+#### Development
 
 | Command | Description |
 |--------|-------------|
 | **Create REPL** | Create a REPL terminal to evaluate JavaScript or TypeScript code in the same context used by running macros. |
 | **Setup Folder for Development** | Add or update optional files that improve IntelliSense for macro files. This runs automatically when saving a `.macro.js` or `.macro.ts` file if `macros.sourceDirectoriesVerification` is enabled. |
 
-### Manage Macros
+#### Manage Macros
 
 | Command | Description |
 |--------|-------------|
@@ -353,7 +349,7 @@ Some useful commands:
 | **New Macro** | Create a new file pre-filled with example macro content. |
 | **Show Running Macros** | View and manage currently running macros. |
 
-### Run Macros
+#### Run Macros
 
 | Command | Description |
 |--------|-------------|
@@ -363,7 +359,7 @@ Some useful commands:
 
 [↑ Back to top](#table-of-contents)
 
-## IntelliSense
+### IntelliSense
 
 JavaScript and TypeScript macro files get [IntelliSense](https://code.visualstudio.com/docs/editing/intellisense) support, if they have been saved to a [macro library](#macro-libraries). The feature requires the library to be fully set up for development which means a `global.d.ts` and `jsconfig.json` have been added to it. The extension verifies these files the first time a file from a library is opened in a session and updates them whenever newer versions are available. This update-logic means it is currently not recommended to customize them.
 
@@ -698,7 +694,7 @@ Handler code runs inside the WebView's context. See [Scripts: Execution Context]
 Scripts run inside the WebView's JavaScript context, not the extension host.
 Your macro must enable script execution in the WebView by using `enableScripts: true` (templates do this by default). Refer to the [Scripts and message passing](https://code.visualstudio.com/api/extension-guides/webview#scripts-and-message-passing) documentation for details.
 
-The UI DSL initializes the VSCode API by default to support message passing using `const vscode = acquireVsCodeApi();`.  Additionally, the [`macro`](#macro-api) const gives you access to macro-specific WebView-side APIs.
+The UI DSL initializes the VSCode API by default to support message passing using `const vscode = acquireVsCodeApi();`. Additionally, the [`macro`](#macro-api) const gives you access to macro-specific WebView-side APIs.
 
 #### `macro` API
 
