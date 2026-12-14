@@ -1,7 +1,9 @@
 # Changelog
 
-## 0.8.0
+## 0.8.1
+- Fix: Extension could fail to load after installation due to a packaging issue.
 
+## 0.8.0
 - Introduce  **Quick Actions**, reusable automations defined in User or Workspace settings that execute sequences of VS Code commands without requiring JavaScript or TypeScript code.
 - Major internal architecture cleanup and modernization focused on improving maintainability, consistency, and future extensibility.
   - Startup macros, execution snapshots, source management, and explorer infrastructure were refactored and consolidated.
