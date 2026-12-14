@@ -41,7 +41,6 @@ async function revealSettingInActiveEditor(
   }
 
   const path = quickActionName ? [settingKey, quickActionName] : [settingKey];
-
   const node = jsonc.findNodeAtLocation(root, path);
   if (!node) {
     return;
