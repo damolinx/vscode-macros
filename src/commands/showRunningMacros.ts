@@ -46,7 +46,9 @@ export async function showRunningMacros(context: Context): Promise<void> {
         ({
           buttons,
           description:
-            'version' in execution.snapshot ? `version: ${execution.snapshot.version}` : undefined,
+            execution.snapshot.version !== undefined
+              ? `version: ${execution.snapshot.version}`
+              : undefined,
           detail:
             execution.startedOn && `started: ${formatStartTimestampLabel(execution.startedOn)}`,
           label: getExecutionIdDisplayName(execution.id),

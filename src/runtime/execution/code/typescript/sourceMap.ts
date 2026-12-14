@@ -20,7 +20,7 @@ const smsSupport = new Lazy((context: Context) =>
         return null;
       }
 
-      const map = null; // TODO: extractInlineSourceMap(execution.snapshot.getRunnableCode());
+      const map = extractInlineSourceMap(execution.snapshot.executableCode);
       if (!map) {
         return null;
       }

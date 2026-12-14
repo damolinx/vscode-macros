@@ -1,7 +1,6 @@
 import * as vscode from 'vscode';
 import { formatStartTimestampLabel } from '../../../common/format';
 import { ProviderValue } from '../../../common/providerValue';
-import { CodeExecution } from '../../../runtime/execution/code/codeExecution';
 import { Execution } from '../../../runtime/execution/execution';
 import { getExecutionIdDisplayName } from '../../../runtime/execution/executionId';
 import { Macro } from '../../../runtime/macros/macro';
@@ -40,10 +39,8 @@ export class ExecutionTreeNode implements TreeNode {
       entries.push(`Started: ${formatStartTimestampLabel(execution.startedOn)}`);
     }
 
-    if (execution instanceof CodeExecution) {
-      if (execution.snapshot.version) {
-        entries.push(`Version: ${execution.snapshot.version}`);
-      }
+    if (execution.snapshot.version !== undefined) {
+      entries.push(`Version: ${execution.snapshot.version}`);
     }
 
     const tooltip = new vscode.MarkdownString(entries.join(' • '));

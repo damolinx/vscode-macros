@@ -17,6 +17,6 @@ export function getExecutionSourceName({ id, macro }: Execution): string {
 }
 
 export function matchExecutionSourceName(str: string): ExecutionSourceName | undefined {
-  const match = str.match(/^\[@(startup|\d+)\]\s(.+?)\.js$/);
+  const match = str.match(/^\[@(startup(?:\(\d+\))?|\d+)\]\s(.+?)\.js$/);
   return match ? { name: match[2], index: match[1] } : undefined;
 }

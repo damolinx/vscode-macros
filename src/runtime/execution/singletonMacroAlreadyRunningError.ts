@@ -5,7 +5,7 @@ export class SingletonMacroAlreadyRunningError extends Error {
     public readonly macroId: MacroId,
     public readonly macroName: string,
   ) {
-    super(`Singleton macro is already running: ${macroId}`);
+    super(`Singleton macro '${macroName}' is already running (${macroId}).`);
     this.name = 'SingletonMacroAlreadyRunningError';
   }
 }

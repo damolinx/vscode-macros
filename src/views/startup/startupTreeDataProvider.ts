@@ -27,23 +27,22 @@ export class StartupTreeDataProvider extends TreeDataProvider<StartupTreeNode> {
     node?: StartupTreeNode,
   ): Promise<StartupTreeNode[] | undefined> {
     if (!node) {
-      const visibleTargets = this.context.startupMacros.supportedConfigurationTargets.filter(
-        (target) =>
-          target !== vscode.ConfigurationTarget.Workspace ||
-          vscode.workspace.workspaceFolders?.length,
-      );
+      const {
+        configuration: { availableTargets },
+        startupRegistrations,
+      } = this.context.startupMacros;
 
-      const registrationsByTarget = new Map<vscode.ConfigurationTarget, StartupRegistration[]>(
-        visibleTargets.map((target) => [target, []]),
+      const registrationsByTarget = new Map(
+        availableTargets.map((target) => [target, [] as StartupRegistration[]]),
       );
-
-      for (const registration of this.context.startupMacros.startupRegistrations) {
+      for (const registration of startupRegistrations) {
         for (const site of registration.configuredValue.sites) {
-          registrationsByTarget.get(site.target)?.push(registration);
+          const registrations = registrationsByTarget.get(site.target);
+          registrations?.push(registration);
         }
       }
 
-      return visibleTargets.map(
+      return availableTargets.map(
         (target) => new StartupConfigurationTreeNode(target, registrationsByTarget.get(target)!),
       );
     }
@@ -62,7 +61,10 @@ export class StartupTreeDataProvider extends TreeDataProvider<StartupTreeNode> {
     return;
   }
 
-  public override getParent(_node: StartupTreeNode): ProviderValue<StartupTreeNode> {
+  public override getParent(node: StartupTreeNode): ProviderValue<StartupTreeNode> {
+    if (node instanceof StartupMacroTreeNode) {
+      return node.parent;
+    }
     return;
   }
 

@@ -67,7 +67,6 @@ export class ExecutionManager implements vscode.Disposable {
         return execution;
       }
     }
-
     return;
   }
 
@@ -87,7 +86,7 @@ export class ExecutionManager implements vscode.Disposable {
     for (const { executor } of this.executorsById.values()) {
       const source = this.context.sources.getSourceFor(executor.macro.uri);
       if (source?.id === id) {
-        return true;
+        return executor.executionCount > 0;
       }
     }
     return false;
@@ -106,7 +105,6 @@ export class ExecutionManager implements vscode.Disposable {
       };
       this.executorsById.set(macro.id, registration);
     }
-
     return registration.executor;
   }
 
@@ -118,20 +116,19 @@ export class ExecutionManager implements vscode.Disposable {
     return this.onExecutionStartEmitter.event;
   }
 
-  public unregisterExecutorById(id: MacroId): Executor | undefined {
+  public unregister(id: MacroId): boolean {
     const registration = this.executorsById.get(id);
     if (registration) {
       this.unregisterExecutor(registration);
-      return registration.executor;
+      return true;
     }
-    return;
+    return false;
   }
 
   private unregisterExecutor({ executor, disposables }: ExecutorRegistration): void {
     for (const disposable of disposables) {
       disposable.dispose();
     }
-
     executor.dispose();
     this.executorsById.delete(executor.macro.id);
   }

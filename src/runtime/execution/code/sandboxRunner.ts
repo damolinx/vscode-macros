@@ -74,7 +74,7 @@ export class SandboxRunner<TExecution extends Execution = Execution> extends Run
       }
       context = this.sharedMacroContext;
     } else {
-      delete this.sharedMacroContext;
+      this.sharedMacroContext = undefined;
       context = initializeContext({}, params);
     }
 

@@ -15,6 +15,6 @@ export async function activate(extensionContext: vscode.ExtensionContext): Promi
   registerProviders(context);
   registerViews(context);
 
-  // DO NO await, macros might be long running or blocking
+  // DO NOT await, macros might be long running or blocking
   runStartupMacros(context);
 }

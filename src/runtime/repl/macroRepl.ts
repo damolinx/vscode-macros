@@ -56,13 +56,13 @@ export class MacroRepl implements vscode.Disposable {
     this.disposables = [
       this.cts,
       this.replServer,
-      // TODO: wire viewmanager
-      // {
-      //   dispose: () => {
-      //     this.context.viewManagers.tree.releaseOwnedIds(this.id);
-      //     this.context.viewManagers.web.releaseOwnedIds(this.id);
-      //   }
-      // },
+      {
+        dispose: () => {
+          const { tree, web } = this.context.executions.views;
+          tree.releaseOwnedIds(this.executionId);
+          web.releaseOwnedIds(this.executionId);
+        },
+      },
     ];
   }
 

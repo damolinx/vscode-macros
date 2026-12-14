@@ -69,7 +69,7 @@ async function deleteSource(context: Context, source: UriSource): Promise<void> 
     'Delete the folder or unregister it from settings?',
     {
       modal: true,
-      detail: 'Deleting the folder also removes all of its settings entries.',
+      detail: 'Deleting the folder also removes all associated settings entries.',
     },
     ...items,
   );
@@ -78,9 +78,32 @@ async function deleteSource(context: Context, source: UriSource): Promise<void> 
   }
 
   if (result === deleteItem) {
+    // Delete before removing from FS or Source won't be able to list its macros
+    await deleteStartupItemsForSource(context, source);
     await vscode.workspace.fs.delete(source.uri, { recursive: true, useTrash: !context.isRemote });
   }
 
-  // TODO: unregister startup?
   await context.sources.unregister(result.target, source.id);
+}
+
+async function deleteStartupItemsForSource(context: Context, source: UriSource): Promise<void> {
+  const startupMacros = (await source.getMacros()).filter((macro) =>
+    context.startupMacros.isRegistered(macro.id),
+  );
+  if (startupMacros.length === 0) {
+    return;
+  }
+
+  const remove = await vscode.window.showWarningMessage(
+    `${startupMacros.length} startup macro registration(s) reference this source. Remove them as well?`,
+    { modal: true },
+    'Remove',
+    'Keep',
+  );
+
+  if (remove === 'Remove') {
+    await Promise.all(
+      startupMacros.map((macro) => context.startupMacros.unregister(undefined, macro.id)),
+    );
+  }
 }

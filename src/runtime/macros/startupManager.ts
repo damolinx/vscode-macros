@@ -22,7 +22,7 @@ export interface StartupRegistration {
 }
 
 export class StartupManager implements vscode.Disposable {
-  private readonly configuration: UriConfigurationManager;
+  public readonly configuration: UriConfigurationManager;
   private readonly disposables: vscode.Disposable[];
   private readonly onDidChangeStartupRegistrationsEmitter: vscode.EventEmitter<void>;
   private readonly registrationsByMacroId: Map<MacroId, StartupRegistration>;
@@ -39,6 +39,7 @@ export class StartupManager implements vscode.Disposable {
       this.configuration.onDidChangeConfiguredValues(() => this.reloadConfiguredRegistrations()),
       (this.onDidChangeStartupRegistrationsEmitter = new vscode.EventEmitter()),
     ];
+
     this.reloadConfiguredRegistrations();
   }
 
@@ -46,14 +47,6 @@ export class StartupManager implements vscode.Disposable {
     for (const disposable of this.disposables) {
       disposable.dispose();
     }
-  }
-
-  public get configurationKey(): string {
-    return this.configuration.configurationKey;
-  }
-
-  public get supportedConfigurationTargets(): readonly vscode.ConfigurationTarget[] {
-    return this.configuration.supportedConfigurationTargets;
   }
 
   public get startupRegistrations(): readonly StartupRegistration[] {

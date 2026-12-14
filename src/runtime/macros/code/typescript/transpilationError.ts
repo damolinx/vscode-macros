@@ -33,7 +33,7 @@ export class TranspilationError extends Error {
       this.recoverable = this.diagnostics.every((diag: ts.Diagnostic): boolean => {
         switch (diag.code) {
           case 1005:
-            return !/'[:|;|,]' expected/.test(diag.messageText.toString());
+            return !/'[:;,]' expected/.test(diag.messageText.toString());
           case 1109:
             return true;
           default:

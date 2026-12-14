@@ -9,7 +9,7 @@ export interface MacroContextParams {
   context: Context;
   disposables: vscode.Disposable[];
   executionId: ExecutionId;
-  startup?: true;
+  startup?: boolean;
   token: vscode.CancellationToken;
   uri?: vscode.Uri;
 }

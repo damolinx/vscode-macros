@@ -1,9 +1,8 @@
 import * as vscode from 'vscode';
 import { ConfigurationManager } from '../../configuration/configurationManager';
+import { getScopeFieldName, ScopeFieldName } from '../../configuration/configurationScope';
 import { ConfiguredValue } from '../../configuration/configuredValue';
 import { QuickActionDefinitions } from './quickActionDefinitions';
-
-type ScopeFieldName = 'globalValue' | 'workspaceValue' | 'workspaceFolderValue';
 
 export class QuickActionConfigurationManager extends ConfigurationManager<QuickActionDefinitions> {
   constructor(configurationKey: string) {
@@ -27,7 +26,7 @@ export class QuickActionConfigurationManager extends ConfigurationManager<QuickA
             vscode.ConfigurationTarget.Workspace,
             vscode.ConfigurationTarget.WorkspaceFolder,
           ]
-    ).map((t) => [t, QuickActionConfigurationManager.getScopeFieldName(t)]);
+    ).map((t) => [t, getScopeFieldName(t)]);
 
     const result: ConfiguredValue<QuickActionDefinitions>[] = [];
 

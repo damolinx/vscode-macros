@@ -23,7 +23,7 @@ export class MacroTreeNode implements TreeNode {
     item.id = this.macro.id;
     item.resourceUri = this.uri;
 
-    item.iconPath = getIcon(this.macro.languageId);
+    item.iconPath = getIcon(this.macro);
 
     item.contextValue = 'macro';
     if (isUntitled(this.uri)) {
@@ -54,7 +54,7 @@ export class MacroTreeNode implements TreeNode {
       const count = this.macro.quickAction.commands.length;
       const label = this.macro.quickAction.description ?? this.macro.name;
       const commandLabel =
-        count === 0 ? 'cannot run: no commands' : count === 1 ? '1 command' : `${count} commands`;
+        count === 0 ? 'defines no commands' : count === 1 ? '1 command' : `${count} commands`;
       item.tooltip ??= `${label} (${commandLabel})`;
       item.command ??= {
         arguments: [this.macro.configurationTarget, this.macro.name],

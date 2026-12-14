@@ -23,7 +23,7 @@ export class StartupMacroTreeNode implements TreeNode {
 
     item.contextValue = 'startupMacro';
     item.description = formatDisplayRelativePath(this.macro.uri);
-    item.iconPath = getIcon(this.macro.languageId);
+    item.iconPath = getIcon(this.macro);
 
     return item;
   }

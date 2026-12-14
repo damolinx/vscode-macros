@@ -15,7 +15,7 @@ export class ViewManager {
    * Assign the first available ID to the requester.
    * @returns Assigned ID, or `undefined` if none are available.
    */
-  public getId(requester: ExecutionId): string | undefined {
+  public getId(requester: ExecutionId): ViewId | undefined {
     for (const [viewId, ownerId] of this.idAssignments) {
       if (!ownerId) {
         this.idAssignments.set(viewId, requester);

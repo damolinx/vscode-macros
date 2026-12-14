@@ -144,7 +144,7 @@ function registerStartupCommands(context: Context): void {
       revealStartupMacroInExplorer(context, node),
     ),
     cr('macros.startup.settings', (node?: StartupConfigurationTreeNode) =>
-      openSettings(context.startupMacros.configurationKey, node?.configurationTarget),
+      openSettings(context.startupMacros.configuration.configurationKey, node?.configurationTarget),
     ),
   );
 }

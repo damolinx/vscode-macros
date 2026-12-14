@@ -14,7 +14,6 @@ export async function openQuickAction(
       break;
     case vscode.ConfigurationTarget.Workspace:
       await vscode.commands.executeCommand('workbench.action.openWorkspaceSettingsFile');
-      revealSettingInActiveEditor(QUICK_ACTION_CONFIGURATION_KEY, 'hello');
       break;
     case vscode.ConfigurationTarget.WorkspaceFolder:
       await vscode.commands.executeCommand('workbench.action.openFolderSettingsFile');

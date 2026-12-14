@@ -151,11 +151,7 @@ export abstract class SourceManager implements vscode.Disposable {
   }
 
   public refresh(): void {
-    // TODO: this only refreshes known sources, missing new config values
-    if (this.sourcesById.size === 0) {
-      return;
-    }
-
+    this.syncConfiguredSources(true);
     for (const { source } of this.sourcesById.values()) {
       source.reset();
     }
@@ -214,7 +210,7 @@ export abstract class SourceManager implements vscode.Disposable {
     return detachedSources;
   }
 
-  private syncConfiguredSources(): void {
+  private syncConfiguredSources(suppressEvent?: true): void {
     const removed = this.detachSources(
       this.sourcesById
         .values()
@@ -231,7 +227,7 @@ export abstract class SourceManager implements vscode.Disposable {
       true,
     );
 
-    if (added.length || removed.length) {
+    if (!suppressEvent && (added.length || removed.length)) {
       this.onDidChangeSourcesEmitter.fire();
     }
   }

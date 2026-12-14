@@ -5,7 +5,7 @@ export interface ExecutionOptions {
   persistent?: boolean;
 
   /**
-   * Prevents automatic termination of macro at the end of the script.
+   * Keeps the execution active until cancellation is requested.
    */
   retained?: boolean;
 

@@ -8,14 +8,21 @@ export type UriLocator = vscode.Uri | { uri: vscode.Uri };
 /**
  * Checks if two URIs should be considered equal.
  */
-export function areUriEqual(locatorA: UriLocator, locatorB: UriLocator): boolean {
-  const a = resolveUri(locatorA);
-  const b = resolveUri(locatorB);
+export function areUriEqual(a: UriLocator, b: UriLocator): boolean {
+  const aUri = resolveUri(a);
+  const bUri = resolveUri(b);
   return (
-    a.scheme === b.scheme &&
-    a.authority === b.authority &&
-    normalizePathForComparison(a) === normalizePathForComparison(b)
+    aUri.scheme === bUri.scheme &&
+    aUri.authority === bUri.authority &&
+    (isFileUri(aUri)
+      ? getComparableFsPath(aUri) === getComparableFsPath(bUri)
+      : aUri.path === bUri.path)
   );
+}
+
+// Internal helper that normalizes fsPath values for equality checks.
+function getComparableFsPath(uri: vscode.Uri): string {
+  return isFileUri(uri) && process.platform === 'win32' ? uri.fsPath.toLowerCase() : uri.fsPath;
 }
 
 /**
@@ -33,14 +40,14 @@ export function isFileUri(uri: vscode.Uri): boolean {
 }
 
 /**
- * Check if {@link parent} is a parent of {@link candidate}.
+ * Check if {@link parentUri} is a parent of {@link uri}.
  */
 export function isParent(
-  parent: vscode.Uri,
-  candidate: vscode.Uri,
+  parentUri: vscode.Uri,
+  uri: vscode.Uri,
   options?: { mustBeImmediate?: true },
 ): boolean {
-  if (parent.scheme !== candidate.scheme || parent.authority !== candidate.authority) {
+  if (parentUri.scheme !== uri.scheme || parentUri.authority !== uri.authority) {
     return false;
   }
 
@@ -48,13 +55,13 @@ export function isParent(
   let normalizedCandidateParent: string;
   let sep: string;
 
-  if (isFileUri(parent)) {
-    normalizedParent = normalizePathForComparison(parent);
-    normalizedCandidateParent = normalizePathForComparison(vscode.Uri.joinPath(candidate, '..'));
+  if (isFileUri(parentUri)) {
+    normalizedParent = getComparableFsPath(parentUri);
+    normalizedCandidateParent = getComparableFsPath(vscode.Uri.joinPath(uri, '..'));
     sep = path.sep;
   } else {
-    normalizedParent = parent.path;
-    normalizedCandidateParent = posix.dirname(candidate.path);
+    normalizedParent = parentUri.path;
+    normalizedCandidateParent = posix.dirname(uri.path);
     sep = posix.sep;
   }
 
@@ -71,13 +78,9 @@ export function isUntitled(locator: UriLocator): boolean {
   return resolveUri(locator).scheme === 'untitled';
 }
 
-// DO NOT export
-function normalizePathForComparison(uri: vscode.Uri): string {
-  return isFileUri(uri) && process.platform === 'win32' ? uri.fsPath.toLowerCase() : uri.fsPath;
-}
-
 /**
- * Match VS Code behavior of upcasing drive letter.
+ * Match VS Code's fsPath formatting behavior by normalizing the drive letter
+ * casing on Windows.
  */
 export function normalizeFsPath({ fsPath }: vscode.Uri): string {
   return process.platform === 'win32' && fsPath.length > 1
@@ -98,9 +101,9 @@ export function parentUri(locator: UriLocator): vscode.Uri {
  * instance. This in particular handles Windows paths that confuse the
  * {@link vscode.Uri.parse} method.
  */
-export function resolveAsUri(pathOrUri: string): vscode.Uri {
-  const candidate = vscode.Uri.parse(pathOrUri);
-  return candidate.scheme.length > 1 ? candidate : vscode.Uri.file(pathOrUri);
+export function resolveAsUri(pathOrUriStr: string): vscode.Uri {
+  const uri = vscode.Uri.parse(pathOrUriStr);
+  return uri.scheme.length > 1 ? uri : vscode.Uri.file(pathOrUriStr);
 }
 
 /**

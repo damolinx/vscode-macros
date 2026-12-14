@@ -19,19 +19,19 @@ export abstract class TreeDataProvider<TNode extends TreeNode = TreeNode>
     }
   }
 
-  public get onDidChangeTreeData(): vscode.Event<TNode[] | TNode | void> {
-    return this.onDidChangeTreeDataEmitter.event;
-  }
-
-  public refresh(nodes?: TNode[]): void {
-    return this.onDidChangeTreeDataEmitter.fire(nodes);
-  }
-
   public abstract getChildren(node?: TNode): ProviderValue<TNode[]>;
 
   public abstract getParent(node?: TNode): ProviderValue<TNode>;
 
   public abstract getTreeItem(node: TNode): Promise<vscode.TreeItem> | vscode.TreeItem;
+
+  public get onDidChangeTreeData(): vscode.Event<TNode[] | TNode | void> {
+    return this.onDidChangeTreeDataEmitter.event;
+  }
+
+  public refresh(nodes?: TNode[]): void {
+    this.onDidChangeTreeDataEmitter.fire(nodes);
+  }
 
   public resolveTreeItem(
     item: vscode.TreeItem,

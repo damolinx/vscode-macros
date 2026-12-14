@@ -9,6 +9,10 @@ export function getSourceDirectoriesSettingsLinkMarkdown(target: vscode.Configur
   return getSettingsLinkMarkdown('macros.sourceDirectories', target);
 }
 
+export function getStartupMacrosSettingsLinkMarkdown(target: vscode.ConfigurationTarget) {
+  return getSettingsLinkMarkdown('macros.startupMacros', target);
+}
+
 function getSettingsLinkMarkdown(settingKey: string, target: vscode.ConfigurationTarget): string {
   const query = encodeURIComponent(JSON.stringify([settingKey]));
 
