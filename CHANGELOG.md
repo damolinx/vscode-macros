@@ -1,13 +1,15 @@
 # Changelog
 
 ## 0.8.0
-- Major internal architecture cleanup and modernization aimed at improving maintainability and behavior consistency.
-- Add **Quick Actions**, reusable macros defined in User or Workspace settings that execute sequences of VS Code commands without requiring script files.
-- Rename **Macro Explorer** view to **Macros**.
-- Add the `macros.confirmMoves` setting to disable move confirmations.
-- Removed: 
-  - **@macros** chat agent as VS Code deprecated the chat-participant API
-    - Removed **Create Macro Prompt File**, **Create Cursor Rules** commands.
+
+- Introduce  **Quick Actions**, reusable automations defined in User or Workspace settings that execute sequences of VS Code commands without requiring JavaScript or TypeScript code.
+- Major internal architecture cleanup and modernization focused on improving maintainability, consistency, and future extensibility.
+  - Startup macros, execution snapshots, source management, and explorer infrastructure were refactored and consolidated.
+  - Several internal view IDs, command IDs, and extension APIs were renamed, moved, or removed as part of the cleanup.
+  - Added the `macros.confirmMoves` setting to disable move confirmations.
+  - Renamed the **Macro Explorer** view to **Macros**.
+- Remove the **@macros** chat participant following VS Code's deprecation of the chat-participant API.
+  - Remove the **Create Macro Prompt File** and **Create Cursor Rules** commands.
 
 ## 0.7.17
 - Improve handling of history in **Macro REPL**.
