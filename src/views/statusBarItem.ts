@@ -13,11 +13,11 @@ export class StatusBarItem implements vscode.Disposable {
 
     this.disposables = [
       this.item,
-      this.context.executions.onExecutionStart(() => this.update()),
-      this.context.executions.onExecutionEnd(() => this.update()),
+      this.context.executions.onExecutionStart(() => this.refresh()),
+      this.context.executions.onExecutionEnd(() => this.refresh()),
     ];
 
-    this.update();
+    this.refresh();
   }
 
   public dispose(): void {
@@ -26,7 +26,7 @@ export class StatusBarItem implements vscode.Disposable {
     }
   }
 
-  private update(): void {
+  private refresh(): void {
     const count = this.context.executions.executionCount;
     if (count === 0) {
       this.item.text = '$(run-all)';
