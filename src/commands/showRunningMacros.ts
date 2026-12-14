@@ -1,10 +1,10 @@
 import * as vscode from 'vscode';
 import { formatStartTimestampLabel } from '../common/format';
 import { createGroupedQuickPickItems } from '../common/ui/ui';
-import { showTextDocument } from '../common/vscodeEx';
 import { Context } from '../context';
 import { Execution } from '../runtime/execution/execution';
 import { getExecutionIdDisplayName, getExecutionIdName } from '../runtime/execution/executionId';
+import { showSnapshot } from './showSnapshot';
 import { stopMacro } from './stopMacro';
 
 export async function showRunningMacros(context: Context): Promise<void> {
@@ -32,8 +32,8 @@ export async function showRunningMacros(context: Context): Promise<void> {
 
   function createMacroQuickPick() {
     const openButton = {
-      iconPath: new vscode.ThemeIcon('go-to-file'),
-      tooltip: 'Open macro file',
+      iconPath: new vscode.ThemeIcon('open-preview'),
+      tooltip: 'View running macro',
     };
     const buttons = [openButton];
     const quickPick = vscode.window.createQuickPick<
@@ -61,7 +61,7 @@ export async function showRunningMacros(context: Context): Promise<void> {
     quickPick.onDidTriggerItemButton(async (e) => {
       switch (e.button) {
         case openButton:
-          await showTextDocument(e.item.execution!.macro.uri);
+          await showSnapshot(e.item.execution!);
           break;
       }
     });

@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { loadRenderers } from './api/window/renderers';
 import { registerCommands } from './commands/commands';
 import { Context } from './context';
 import { registerContextValueHandlers } from './contextValues';
@@ -14,6 +15,8 @@ export async function activate(extensionContext: vscode.ExtensionContext): Promi
   registerContextValueHandlers(context);
   registerProviders(context);
   registerViews(context);
+
+  await loadRenderers(context);
 
   // DO NOT await, macros might be long running or blocking
   runStartupMacros(context);

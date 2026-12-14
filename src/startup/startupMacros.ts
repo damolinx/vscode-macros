@@ -4,20 +4,19 @@ import { Context } from '../context';
 import { Macro } from '../runtime/macros/macro';
 
 export async function runStartupMacros(context: Context): Promise<void> {
-  const startupMacros: Macro[] = [];
   const { startupRegistrations } = context.startupMacros;
-
-  if (!vscode.workspace.isTrusted) {
-    if (startupRegistrations.length) {
-      context.log.warn(
-        `Startup: Untrusted workspace, ignoring ${startupRegistrations.length} registration(s)`,
-      );
-    } else {
-      context.log.debug('Startup: Untrusted workspace but no macros to execute');
-    }
+  const registrationCount = startupRegistrations.length;
+  if (registrationCount === 0) {
+    context.log.debug('Startup: No macros to execute');
     return;
   }
 
+  if (!vscode.workspace.isTrusted) {
+    context.log.warn(`Startup: Untrusted workspace, ignoring ${registrationCount} registration(s)`);
+    return;
+  }
+
+  const startupMacros: Macro[] = [];
   for (const { macroId } of startupRegistrations) {
     const macro = await context.sources.getMacroById(macroId);
     if (!macro) {
@@ -29,14 +28,11 @@ export async function runStartupMacros(context: Context): Promise<void> {
   }
 
   if (startupMacros.length === 0) {
-    context.log.debug(
-      `Startup: No macros to execute (none resolved out of ${startupRegistrations.length})`,
-    );
+    context.log.debug(`Startup: No macros to execute (none out of ${registrationCount} resolved)`);
     return;
   }
 
-  context.log.info(`Startup: Executing ${startupMacros.length} resolved macro(s).`);
-
+  context.log.info(`Startup: Executing ${startupMacros.length} resolved macro(s)`);
   await Promise.allSettled(startupMacros.map((macro) => executeStartupMacro(context, macro)));
 }
 

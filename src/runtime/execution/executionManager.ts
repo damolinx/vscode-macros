@@ -100,7 +100,11 @@ export class ExecutionManager implements vscode.Disposable {
         executor,
         disposables: [
           executor.onExecutionStart((execution) => this.onExecutionStartEmitter.fire(execution)),
-          executor.onExecutionEnd((execution) => this.onExecutionEndEmitter.fire(execution)),
+          executor.onExecutionEnd((execution) => {
+            this.views.tree.releaseOwnedIds(execution.id);
+            this.views.web.releaseOwnedIds(execution.id);
+            this.onExecutionEndEmitter.fire(execution);
+          }),
         ],
       };
       this.executorsById.set(macro.id, registration);

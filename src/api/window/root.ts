@@ -89,7 +89,6 @@ export class Root extends BaseElementNode<RootOptions> {
       ['content', 'element'].includes(c.role),
     );
     const renderers = resolveRenderers(renderableChildren);
-
     this.#cachedHtml = this.buildHtml(renderableChildren, renderers);
     return this.#cachedHtml;
   }

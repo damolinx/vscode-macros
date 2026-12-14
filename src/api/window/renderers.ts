@@ -2,7 +2,7 @@ import { readFile } from '../../common/resources';
 import { Context } from '../../context';
 import { isElement } from './elements/elementNode';
 import { RenderableNode } from './node';
-import { normalizeCode } from './scripts/code';
+import { CodeStr } from './scripts/code';
 import { Script } from './scripts/script';
 import { ScriptNode } from './scripts/scriptNode';
 
@@ -19,16 +19,15 @@ export const SUPPORTED_RENDERERS: readonly string[] = [
 export const RendererScripts = new Map<string, Script>();
 
 export async function loadRenderers({ extensionContext, log }: Context): Promise<void> {
-  const start = Date.now();
+  const start = performance.now();
   await Promise.all(
     SUPPORTED_RENDERERS.map(async (kind) => {
       const path = `${MACRO_RENDERERS_DIR_RESOURCE}/${kind}.js`;
       const code = await readFile(extensionContext, path);
-      const { normalizedCode } = normalizeCode(code);
-      RendererScripts.set(kind, new Script(normalizedCode, false));
+      RendererScripts.set(kind, new Script(code as CodeStr, false));
     }),
   );
-  log.debug(`Loaded UI component renderers in ${Date.now() - start}ms`);
+  log.debug(`Loaded UI component renderers in ${(performance.now() - start).toFixed(1)}ms`);
 }
 
 export function resolveRenderers(renderableNodes: RenderableNode[]): ScriptNode[] {

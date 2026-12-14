@@ -131,7 +131,11 @@ async function getDownloadLocation(macroUri: vscode.Uri): Promise<vscode.Uri | u
   if (isUntitled(macroUri)) {
     const result = await vscode.window.showInformationMessage(
       'Would you like to save your macro?',
-      { modal: true, detail: 'Macro must be saved to disk to define a download location.' },
+      {
+        modal: true,
+        detail:
+          'Downloaded files are saved next to the macro file. Save this untitled macro to choose a location.',
+      },
       YES_OPTION,
       NO_OPTION,
     );

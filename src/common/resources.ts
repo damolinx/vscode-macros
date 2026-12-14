@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import * as fs from 'fs';
 
 /**
  * Read file from packaged `resources/` files.
@@ -8,6 +9,6 @@ export async function readFile(
   ...pathSegments: string[]
 ): Promise<string> {
   const uri = vscode.Uri.joinPath(context.extensionUri, 'resources', ...pathSegments);
-  const content = Buffer.from(await vscode.workspace.fs.readFile(uri)).toString('utf8');
+  const content = await fs.promises.readFile(uri.fsPath, 'utf8');
   return content;
 }
