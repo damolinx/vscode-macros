@@ -364,6 +364,11 @@
                           "args": {
                             "type": "array",
                             "description": "Arguments passed to the command."
+                          },
+                          "delay": {
+                            "type": "number",
+                            "minimum": 0,
+                            "description": "Delay in milliseconds after the command completes before the next command is executed."
                           }
                         }
                       }

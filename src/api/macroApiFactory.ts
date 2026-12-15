@@ -42,8 +42,12 @@ export function createMacroApi(params: MacroContextParams): MacrosApi {
     macros: {
       extensionContext,
       commands: {
-        executeCommands: (...cmds: (string | [id: string, ...args: any[]])[]) =>
-          executeCommands(cmds, params.token),
+        executeCommands: (...cmds: (string | [id: string, ...args: any[]])[]) => {
+          const normalizedCmds = cmds.map((cmd) =>
+            typeof cmd === 'string' ? cmd : { id: cmd[0], args: cmd.slice(1) },
+          );
+          return executeCommands(normalizedCmds, params.token);
+        },
       },
       log: new MacroLogOutputChannel(params.executionId, params.context),
       macro: {

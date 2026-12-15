@@ -141,17 +141,27 @@ Quick Actions are defined in the `macros.quickActions` setting as a sequence of 
 }
 ```
 
-**Example**: Providing arguments to commands
+Use the object form to provide command arguments or introduce a delay before the next command executes. Command IDs and command objects can be freely mixed within the same Quick Action.
+
+**Example**: Using arguments and delays
 ```json
 {
   "macros.quickActions": {
-    "insertLog": {
+    "openAndInsertLog": {
       "commands": [
-        "editor.action.insertLineAfter",
-        { 
-          "command": "editor.action.insertSnippet", 
-          "args": [ { "snippet": "console.log('hello world');" } ] 
-        }
+        {
+          "command": "workbench.action.quickOpen",
+          "delay": 500
+        },
+        {
+          "command": "editor.action.insertSnippet",
+          "args": [
+            {
+              "snippet": "console.log('hello world');"
+            }
+          ]
+        },
+        "workbench.action.files.saveAll"
       ]
     }
   }

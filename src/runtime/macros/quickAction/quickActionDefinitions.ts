@@ -12,4 +12,5 @@ export type QuickActionCommand = string | QuickActionCommandDefinition;
 export interface QuickActionCommandDefinition {
   readonly command: string;
   readonly args?: readonly unknown[];
+  readonly delay?: number;
 }
