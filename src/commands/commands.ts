@@ -7,7 +7,9 @@ import { MacroTreeNode } from '../views/explorer/nodes/macroTreeNode';
 import { SourceTreeNode } from '../views/explorer/nodes/sourceTreeNode';
 import { StartupConfigurationTreeNode } from '../views/startup/nodes/startupConfigurationTreeNode';
 import { StartupMacroTreeNode } from '../views/startup/nodes/startupMacroTreeNode';
+import { addKeyboardShortcut } from './addKeyboardShortcut';
 import { addSource } from './addSource';
+import { copyCommandId } from './copyCommandId';
 import { createMacro, updateEditor } from './createMacro';
 import { debugActiveEditor, debugMacro } from './debugMacro';
 import { openMacro } from './openMacro';
@@ -41,6 +43,10 @@ export function registerCommands(context: Context): void {
   } = vscode;
   context.disposables.push(
     // General
+    cr('macros.addKeyboardShortcut', (node: MacroTreeNode) =>
+      addKeyboardShortcut(context, node.macro),
+    ),
+    cr('macros.copyCommandId', (node: MacroTreeNode) => copyCommandId(context, node.macro)),
     cr('macros.new.macro', (locator?: UriLocator) => createMacro(context, locator)),
     cr('macros.new.macro.activeEditor', (locator?: UriLocator) => updateEditor(context, locator)),
     cr('macros.new.macro.javascript', (locator?: UriLocator) =>

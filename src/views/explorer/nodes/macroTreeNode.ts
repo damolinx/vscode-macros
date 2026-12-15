@@ -28,7 +28,14 @@ export class MacroTreeNode implements TreeNode {
     item.contextValue = 'macro';
     if (isUntitled(this.uri)) {
       item.contextValue += ' untitled';
+    } else if (this.macro instanceof QuickActionMacro) {
+      item.contextValue += ' quickaction';
+      if (this.macro.quickAction.createCommand) {
+        item.contextValue += ' keybindable';
+      }
     } else {
+      item.contextValue += ' keybindable';
+
       if (isFileSystemBacked(this.uri)) {
         item.contextValue += ' filesystem';
       }

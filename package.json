@@ -73,6 +73,18 @@
     ],
     "commands": [
       {
+        "command": "macros.addKeyboardShortcut",
+        "title": "Add Keyboard Shortcut…",
+        "category": "Macros",
+        "icon": "$(keyboard)"
+      },
+      {
+        "command": "macros.copyCommandId",
+        "title": "Copy Command ID",
+        "category": "Macros",
+        "icon": "$(copy)"
+      },
+      {
         "command": "macros.debug",
         "title": "Debug Macro",
         "category": "Macros",
@@ -308,7 +320,7 @@
               "type": "object",
               "properties": {
                 "createCommand": {
-                  "description": "Expose this Quick Action as a VS Code command. Generated commands appear in the Command Palette and Keyboard Shortcuts editor. Command IDs are generated from the Quick Action name unless an explicit ID is provided.",
+                  "description": "Expose this Quick Action as a VS Code command. Generated command IDs are derived from the Quick Action name unless an explicit ID is provided.",
                   "oneOf": [
                     {
                       "type": "boolean"
@@ -410,6 +422,14 @@
     "menus": {
       "commandPalette": [
         {
+          "command": "macros.addKeyboardShortcut",
+          "when": "false"
+        },
+        {
+          "command": "macros.copyCommandId",
+          "when": "false"
+        },
+        {
           "command": "macros.explorer.close",
           "when": "false"
         },
@@ -491,6 +511,16 @@
         }
       ],
       "view/item/context": [
+        {
+          "command": "macros.addKeyboardShortcut",
+          "when": "view == macros.explorer && viewItem =~ /\\bmacro\\b/ && viewItem =~ /\\bkeybindable\\b/",
+          "group": "4_keyboard@1"
+        },
+        {
+          "command": "macros.copyCommandId",
+          "when": "view == macros.explorer && viewItem =~ /\\bmacro\\b/ && viewItem =~ /\\bquickaction\\b/ && viewItem =~ /\\bkeybindable\\b/",
+          "group": "4_keyboard@2"
+        },
         {
           "command": "macros.debug",
           "when": "view == macros.explorer && viewItem =~ /\\bmacro\\b/ && viewItem =~ /\\bfilesystem\\b/",

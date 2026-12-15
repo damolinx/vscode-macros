@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { executeMacro } from '../commands/runMacro';
 import { Context } from '../context';
+import { getQuickActionCommandId } from '../runtime/macros/quickAction/quickActionCommandId';
 import { QuickActionMacro } from '../runtime/macros/quickAction/quickActionMacro';
 import { QuickActionSource } from '../runtime/sources/quickActionSource';
 import { SourceId } from '../runtime/sources/sourceId';
@@ -14,6 +15,7 @@ export class UserCommandManager implements vscode.Disposable {
 
     const sources = this.getSources();
 
+    // TODO: Handle QuickActionSource additions/removals.
     this.disposables = [
       ...sources.flatMap((source) => [
         source.onDidAddMacros(() => void this.refreshSource(source)),
@@ -50,8 +52,15 @@ export class UserCommandManager implements vscode.Disposable {
   }
 
   private tryRegister(source: QuickActionSource, macro: QuickActionMacro): void {
-    const commandId = this.getCommandId(macro);
-    if (!commandId || this.hasCommand(commandId)) {
+    const commandId = getQuickActionCommandId(macro);
+    if (!commandId) {
+      return;
+    }
+
+    if (this.hasCommand(commandId)) {
+      this.context.log.warn(
+        `Skipping command registration for Quick Action '${macro.name}' (duplicate id: ${commandId})`,
+      );
       return;
     }
 
@@ -101,29 +110,5 @@ export class UserCommandManager implements vscode.Disposable {
     }
 
     this.registrations.clear();
-  }
-
-  private getCommandId(macro: QuickActionMacro): string | undefined {
-    const configuration = macro.quickAction.createCommand;
-    if (!configuration) {
-      return;
-    }
-
-    const id = configuration === true ? macro.name : (configuration.id ?? macro.name);
-
-    const segment = this.toCommandSegment(id);
-    if (!segment) {
-      return;
-    }
-
-    return `macros.user.${segment}`;
-  }
-
-  private toCommandSegment(value: string): string {
-    return value
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9._-]+/g, '-')
-      .replace(/^-+|-+$/g, '');
   }
 }

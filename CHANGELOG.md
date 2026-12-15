@@ -1,8 +1,10 @@
 # Changelog
 
 ## 0.8.2
-- Quick Actions can be exposed as VS Code commands for keybindings and automation.
-- Quick Actions support simplified command definitions when no arguments are required.
+
+- Quick Actions updates:
+  - Support keyboard shortcuts via generated VS Code commands (`createCommand`).
+  - Support simplified command definitions when no arguments are required.
 
 ## 0.8.1
 - Fix: Extension could fail to load after installation due to a packaging issue.
