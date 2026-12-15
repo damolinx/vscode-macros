@@ -1,6 +1,5 @@
 import * as vscode from 'vscode';
 import { Context } from '../../context';
-import { Macro } from '../macros/macro';
 import { MacroId } from '../macros/macroId';
 import { MacroLanguageId } from '../macros/macroLanguage';
 import { QuickActionConfigurationManager } from '../macros/quickAction/quickActionConfigurationManager';
@@ -10,7 +9,7 @@ import { Source } from './source';
 
 export const QUICK_ACTION_CONFIGURATION_KEY = 'macros.quickActions';
 
-export class QuickActionSource extends Source<MacroId, Macro<MacroId>> {
+export class QuickActionSource extends Source<MacroId, QuickActionMacro> {
   public readonly configuration: QuickActionConfigurationManager;
   public readonly supportedLanguages: readonly MacroLanguageId[];
 

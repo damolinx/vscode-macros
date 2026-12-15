@@ -307,6 +307,25 @@
             "additionalProperties": {
               "type": "object",
               "properties": {
+                "createCommand": {
+                  "description": "Expose this Quick Action as a VS Code command. Generated commands appear in the Command Palette and Keyboard Shortcuts editor. Command IDs are generated from the Quick Action name unless an explicit ID is provided.",
+                  "oneOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-zA-Z0-9._-]+$",
+                          "description": "Optional command identifier suffix. If omitted, one is generated from the Quick Action name."
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  ]
+                },
                 "description": {
                   "type": "string",
                   "description": "Optional description shown in the Macros view."

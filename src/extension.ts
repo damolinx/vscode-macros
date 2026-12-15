@@ -3,6 +3,7 @@ import { loadRenderers } from './api/window/renderers';
 import { registerCommands } from './commands/commands';
 import { Context } from './context';
 import { registerContextValueHandlers } from './contextValues';
+import { registerContributions } from './contributions/contributions';
 import { registerProviders } from './providers/providers';
 import { runStartupMacros } from './startup/startupMacros';
 import { registerViews } from './views/views';
@@ -13,6 +14,7 @@ export async function activate(extensionContext: vscode.ExtensionContext): Promi
 
   registerCommands(context);
   registerContextValueHandlers(context);
+  registerContributions(context);
   registerProviders(context);
   registerViews(context);
 

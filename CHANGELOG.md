@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.8.2
+- Quick Actions can now be exposed as VS Code commands for keybindings and automation.
+
 ## 0.8.1
 - Fix: Extension could fail to load after installation due to a packaging issue.
 

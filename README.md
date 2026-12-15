@@ -192,24 +192,68 @@ If a macro does not respond to a cancellation request, it will just continue run
 
 ### Keybinding a Macro
 
-To bind a macro to a keyboard shortcut, you create bindings for the `macros.run` command, passing a single argument that is the path to the macro to run. This must be configured directly in your `keybindings.json` file as the **Keyboard Shortcuts** editor does not allow to define arguments. Check the VS Code [documentation](https://code.visualstudio.com/docs/editor/keybindings#_advanced-customization) for details.
+Macros can be bound to keyboard shortcuts in two different ways depending on how they are defined.
 
-1. Use the **Preferences: Open Keyboard Shortcuts (JSON)** command to open the `keybindings.json` file.
+#### Script Macros
+
+Script macros are bound to the `macros.run` command and require an argument that identifies the macro to run. Because the **Keyboard Shortcuts** editor does not support command arguments, these bindings must be created directly in `keybindings.json`.
+
+1. Use **Preferences: Open Keyboard Shortcuts (JSON)** to open `keybindings.json`.
 
 2. Add a keybinding for the `macros.run` command:
-    * Add the path to the macro file as argument, with `${userHome}` and `${workspaceFolder}` tokens being supported.
+   - Specify the macro path as the argument.
+   - `${userHome}` and `${workspaceFolder}` tokens are supported.
 
-    **Example**: Macro keybinding definition
-    ```json
-    [
+**Example**: Script macro keybinding
+
+```json
+[
+  {
+    "key": "Shift+Alt+X",
+    "command": "macros.run",
+    "args": "${userHome}/macros/references.macro.js",
+    "when": "editorTextFocus"
+  }
+]
+```
+
+#### Quick Actions
+
+Quick Actions can optionally be exposed as regular VS Code commands by setting `"createCommand": true`.
+
+```json
+{
+  "Insert Snippet": {
+    "createCommand": true,
+    "commands": [
       {
-        "key": "Shift+Alt+X",
-        "command": "macros.run",
-        "args": "${userHome}/macros/references.macro.js",
-        "when": "editorTextFocus"
+        "command": "editor.action.insertSnippet"
       }
     ]
-    ```
+  }
+}
+```
+
+Once created, the generated command appears in the **Keyboard Shortcuts** editor and can be assigned a keybinding without editing `keybindings.json`. Generated commands use the `macros.user.` prefix followed by a name derived from the Quick Action name. For example, a Quick Action named `Insert Snippet` generates a command similar to `macros.user.insert-snippet`.
+
+Optionally, a custom command identifier can be specified:
+
+```json
+{
+  "Insert Snippet": {
+    "createCommand": {
+      "id": "insertSnippet"
+    },
+    "commands": [
+      {
+        "command": "editor.action.insertSnippet"
+      }
+    ]
+  }
+}
+```
+
+This example generates the command `macros.user.insertSnippet`.
 
 [↑ Back to top](#table-of-contents)
 

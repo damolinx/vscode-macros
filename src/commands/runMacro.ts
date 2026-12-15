@@ -7,6 +7,7 @@ import { JavaScriptExecutor } from '../runtime/execution/code/javascriptExecutor
 import { MacroValidationError } from '../runtime/execution/macroValidationError';
 import { SingletonMacroAlreadyRunningError } from '../runtime/execution/singletonMacroAlreadyRunningError';
 import { CodeSnapshot } from '../runtime/macros/code/codeSnapshot';
+import { Macro } from '../runtime/macros/macro';
 import { activeMacroEditor } from './utils';
 
 export async function runMacro(
@@ -43,6 +44,14 @@ export async function runMacro(
     throw new Error('BUG: Inconsistent source<>URL selection');
   }
 
+  await executeMacro(context, macro, options);
+}
+
+export async function executeMacro(
+  context: Context,
+  macro: Macro,
+  options?: { startup?: true },
+): Promise<void> {
   const executor = context.executions.ensureExecutor(macro);
   try {
     await executor.execute(
