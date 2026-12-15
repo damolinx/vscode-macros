@@ -7,7 +7,9 @@ export interface QuickAction {
   readonly description?: string;
 }
 
-export interface QuickActionCommand {
+export type QuickActionCommand = string | QuickActionCommandDefinition;
+
+export interface QuickActionCommandDefinition {
   readonly command: string;
   readonly args?: readonly unknown[];
 }

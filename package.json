@@ -330,24 +330,32 @@
                   "type": "string",
                   "description": "Optional description shown in the Macros view."
                 },
-                "commands": {
+               "commands": {
                   "type": "array",
                   "description": "Commands executed in sequence.",
                   "items": {
-                    "type": "object",
-                    "required": [
-                      "command"
-                    ],
-                    "properties": {
-                      "command": {
+                    "oneOf": [
+                      {
                         "type": "string",
                         "description": "VS Code command ID."
                       },
-                      "args": {
-                        "type": "array",
-                        "description": "Arguments passed to the command."
+                      {
+                        "type": "object",
+                        "required": [
+                          "command"
+                        ],
+                        "properties": {
+                          "command": {
+                            "type": "string",
+                            "description": "VS Code command ID."
+                          },
+                          "args": {
+                            "type": "array",
+                            "description": "Arguments passed to the command."
+                          }
+                        }
                       }
-                    }
+                    ]
                   }
                 }
               },

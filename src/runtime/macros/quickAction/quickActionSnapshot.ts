@@ -42,10 +42,17 @@ export class QuickActionSnapshot extends MacroSnapshot<QuickActionId> {
     }
 
     const args = this.quickAction.commands
-      .map(({ command, args }) =>
-        args?.length ? JSON.stringify([command, ...args]) : JSON.stringify(command),
-      )
+      .map((command) => {
+        if (typeof command === 'string') {
+          return JSON.stringify(command);
+        }
+
+        return command.args?.length
+          ? JSON.stringify([command.command, ...command.args])
+          : JSON.stringify(command.command);
+      })
       .join(',\n  ');
+
     return `macros.commands.executeCommands(
       ${args}
     );`;

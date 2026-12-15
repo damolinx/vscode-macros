@@ -38,10 +38,7 @@ export class UserCommandManager implements vscode.Disposable {
   private getSources(): readonly QuickActionSource[] {
     return this.context.sources
       .getSources({ onlyCanonical: true, excludeUntitled: true })
-      .filter(
-        (source): source is QuickActionSource =>
-          source instanceof QuickActionSource,
-      );
+      .filter((source): source is QuickActionSource => source instanceof QuickActionSource);
   }
 
   private async refreshSource(source: QuickActionSource): Promise<void> {
@@ -52,18 +49,14 @@ export class UserCommandManager implements vscode.Disposable {
     }
   }
 
-  private tryRegister(
-    source: QuickActionSource,
-    macro: QuickActionMacro,
-  ): void {
+  private tryRegister(source: QuickActionSource, macro: QuickActionMacro): void {
     const commandId = this.getCommandId(macro);
     if (!commandId || this.hasCommand(commandId)) {
       return;
     }
 
-    const registration = vscode.commands.registerCommand(
-      commandId,
-      () => executeMacro(this.context, macro),
+    const registration = vscode.commands.registerCommand(commandId, () =>
+      executeMacro(this.context, macro),
     );
 
     let sourceRegistrations = this.registrations.get(source.id);
@@ -116,10 +109,7 @@ export class UserCommandManager implements vscode.Disposable {
       return;
     }
 
-    const id =
-      configuration === true
-        ? macro.name
-        : configuration.id ?? macro.name;
+    const id = configuration === true ? macro.name : (configuration.id ?? macro.name);
 
     const segment = this.toCommandSegment(id);
     if (!segment) {

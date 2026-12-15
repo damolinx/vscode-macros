@@ -133,8 +133,8 @@ Quick Actions are defined in the `macros.quickActions` setting as a sequence of 
     "saveAndOpenTerminal": {
       "description": "Save files and show the terminal",
       "commands": [
-        { "command": "workbench.action.files.saveAll" },
-        { "command": "workbench.action.terminal.toggleTerminal" }
+        "workbench.action.files.saveAll",
+        "workbench.action.terminal.toggleTerminal"
       ]
     }
   }
@@ -147,6 +147,7 @@ Quick Actions are defined in the `macros.quickActions` setting as a sequence of 
   "macros.quickActions": {
     "insertLog": {
       "commands": [
+        "editor.action.insertLineAfter",
         { 
           "command": "editor.action.insertSnippet", 
           "args": [ { "snippet": "console.log('hello world');" } ] 
