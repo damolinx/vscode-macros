@@ -24,8 +24,8 @@ async function registerMruSet(context: Context): Promise<void> {
   const contextKey = 'macros:mruSet';
 
   context.disposables.push(
-    context.executions.onExecutionStart(async ({ macro }) => {
-      context.mruMacro = macro;
+    context.executions.onExecutionStart(async ({ snapshot: { macroId, macroUri } }) => {
+      context.mruMacro = { id: macroId, uri: macroUri };
       await setContextValue(contextKey, true);
     }),
   );

@@ -1,6 +1,7 @@
 import { Context } from '../../../context';
 import { CodeMacro } from '../../macros/code/codeMacro';
 import { CodeMacroId } from '../../macros/code/codeMacroId';
+import { CodeSnapshot } from '../../macros/code/codeSnapshot';
 import { SourceId } from '../../sources/sourceId';
 import { Execution } from '../execution';
 import { getExecutionIdFromUri } from '../executionId';
@@ -15,7 +16,7 @@ export class JavaScriptExecutor extends Executor<CodeMacroId> {
   protected override async createExecution(
     executionIndex: number,
     request?: ExecutionRequest,
-  ): Promise<Execution<CodeMacroId>> {
+  ): Promise<Execution<CodeSnapshot>> {
     const macro = await this.context.sources.getMacroById(this.macroId);
     if (!macro) {
       throw new Error(`Macro '${this.macroId}' no longer exists.`);
@@ -26,8 +27,8 @@ export class JavaScriptExecutor extends Executor<CodeMacroId> {
 
     const startup = request?.startup === true;
     const snapshot = await macro.getSnapshot();
-    const executionId = getExecutionIdFromUri(macro.uri, executionIndex, startup);
-    const execution = new Execution(executionId, macro, snapshot, startup);
+    const executionId = getExecutionIdFromUri(snapshot.macroUri, executionIndex, startup);
+    const execution = new Execution(executionId, snapshot, startup);
     return execution;
   }
 

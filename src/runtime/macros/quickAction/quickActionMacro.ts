@@ -5,6 +5,8 @@ import { getQuickActionId, QuickActionId } from './quickActionMacroId';
 import { QuickActionSnapshot } from './quickActionSnapshot';
 
 export class QuickActionMacro extends Macro<QuickActionId> {
+  declare public readonly languageId: undefined;
+
   constructor(
     id: QuickActionId,
     uri: vscode.Uri,
@@ -16,7 +18,7 @@ export class QuickActionMacro extends Macro<QuickActionId> {
   }
 
   public override getSnapshot(): QuickActionSnapshot {
-    return new QuickActionSnapshot(this.id, this.uri, this.quickAction, this.name);
+    return new QuickActionSnapshot(this.id, this.uri, this.name, this.quickAction);
   }
 
   public static create(

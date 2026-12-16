@@ -8,7 +8,9 @@ import { CodeSnapshot } from './codeSnapshot';
 
 export class CodeMacro extends Macro<CodeMacroId> {
   private _name?: string;
-  private _snapshot?: CodeSnapshot;
+  private snapshot?: CodeSnapshot;
+
+  declare public readonly languageId: MacroLanguageId;
 
   public override get name(): string {
     this._name ??= uriBasename(this.uri, resolveMacroFileExtension(this.uri) ?? true);
@@ -17,10 +19,10 @@ export class CodeMacro extends Macro<CodeMacroId> {
 
   public override async getSnapshot(): Promise<CodeSnapshot> {
     const document = await vscode.workspace.openTextDocument(this.uri);
-    if (this._snapshot?.version !== document.version) {
-      this._snapshot = new CodeSnapshot(document, this.id);
+    if (this.snapshot?.version !== document.version) {
+      this.snapshot = new CodeSnapshot(document, this.name, this.id, this.languageId);
     }
-    return this._snapshot;
+    return this.snapshot;
   }
 
   public static create(uri: vscode.Uri, languageId: MacroLanguageId): CodeMacro {

@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { Configuration } from './configuration';
 import { ExecutionManager } from './runtime/execution/executionManager';
-import { Macro } from './runtime/macros/macro';
+import { MacroId } from './runtime/macros/macroId';
 import { StartupManager } from './runtime/macros/startupManager';
 import { MacroSourceManager } from './runtime/sources/macroSourceManager';
 import { MacroReplTerminalManager } from './views/repl/macroReplTerminalFactory';
@@ -10,7 +10,7 @@ export class Context {
   public readonly configuration: Configuration;
   public readonly executions: ExecutionManager;
   public readonly log: vscode.LogOutputChannel;
-  public mruMacro?: Macro;
+  public mruMacro?: { id: MacroId; uri: vscode.Uri };
   public readonly replTerminals: MacroReplTerminalManager;
   public readonly sources: MacroSourceManager;
   public readonly startupMacros: StartupManager;

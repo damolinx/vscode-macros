@@ -7,8 +7,10 @@ import { Source } from './source';
 import { SourceId } from './sourceId';
 import { UntitledSource } from './untitledSource';
 import { UriSource } from './uriSource';
+import { QuickActionSource } from './quickActionSource';
 
 export interface SourceFilter {
+  readonly excludeQuickActions?: boolean;
   readonly excludeUntitled?: boolean;
   readonly onlyCanonical?: boolean;
 }
@@ -110,6 +112,9 @@ export abstract class SourceManager implements vscode.Disposable {
     let sources = this.sourcesById.values().map(({ source }) => source);
     if (filter?.onlyCanonical) {
       sources = sources.filter((source) => source.canonical);
+    }
+    if (filter?.excludeQuickActions) {
+      sources = sources.filter((source) => !(source instanceof QuickActionSource));
     }
     if (filter?.excludeUntitled) {
       sources = sources.filter((source) => !(source instanceof UntitledSource));

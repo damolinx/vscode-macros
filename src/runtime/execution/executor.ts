@@ -128,7 +128,10 @@ export abstract class Executor<
 
   protected registerExecution(execution: TExecution, request?: ExecutionRequest): void {
     if (this.executionCount > 0 && (request?.singleton || execution.snapshot.options.singleton)) {
-      throw new SingletonMacroAlreadyRunningError(execution.macro.id, execution.macro.name);
+      throw new SingletonMacroAlreadyRunningError(
+        execution.snapshot.macroId,
+        execution.snapshot.macroName,
+      );
     }
 
     if (this.executionsById.has(execution.id)) {

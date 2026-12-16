@@ -20,7 +20,7 @@ export abstract class Runner<TExecution extends Execution, TContext = unknown> {
       executionId: execution.id,
       startup: execution.startup,
       token: execution.cancellationToken,
-      uri: execution.macro.uri,
+      uri: execution.snapshot.macroUri,
     };
 
     const context = this.createMacroContext(execution, contextInitParams);

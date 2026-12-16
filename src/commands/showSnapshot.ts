@@ -8,17 +8,15 @@ export async function showSnapshot(executionOrNode: Execution | ExecutionTreeNod
   const execution =
     executionOrNode instanceof ExecutionTreeNode ? executionOrNode.execution : executionOrNode;
 
-  const macroDocument = await vscode.workspace.openTextDocument(execution.macro.uri);
-  const snapshotVersion = execution.snapshot.version;
+  const document = await vscode.workspace.openTextDocument(execution.snapshot.macroUri);
 
-  if (snapshotVersion === undefined || snapshotVersion === macroDocument.version) {
-    await showTextDocument(macroDocument.uri);
+  if (execution.snapshot.version === undefined || execution.snapshot.version === document.version) {
+    await showTextDocument(document.uri);
   } else {
     await vscode.commands.executeCommand(
       'vscode.diff',
       createSnapshotUri(execution),
-      execution.macro.uri,
-      `${execution.macro.name}: v${snapshotVersion} (running) vs v${macroDocument.version} (current)`,
+      execution.snapshot.macroUri,
     );
   }
 }

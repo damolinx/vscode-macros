@@ -31,7 +31,7 @@ export function showMacroErrorMessage(
       message = displayError.message;
       if (displayError.stack) {
         filteredStack = displayError.stack;
-        errorLocation = findErrorLocation(snapshot, filteredStack, snapshot.languageId);
+        errorLocation = findErrorLocation(snapshot, filteredStack, snapshot.macroLanguageId);
       }
     }
   }
@@ -50,7 +50,7 @@ function findTranspilationErrorLocation(
   error: TranspilationError,
 ): ErrorLocation | undefined {
   const location: ErrorLocation = {
-    uri: snapshot.uri,
+    uri: snapshot.macroUri,
   };
 
   const first = error.diagnostics[0];
@@ -78,9 +78,9 @@ function findErrorLocation(
   if (firstMatch) {
     const { prefix, line, offset } = firstMatch.groups!;
     const position = new vscode.Position(parseInt(line) - 1, offset ? parseInt(offset) - 1 : 0);
-    if (prefix.endsWith(uriBasename(snapshot.uri))) {
+    if (prefix.endsWith(uriBasename(snapshot.macroUri))) {
       location = {
-        uri: snapshot.uri,
+        uri: snapshot.macroUri,
         range: new vscode.Range(position, position),
       };
     } else {
@@ -115,7 +115,7 @@ async function showErrorMessage(
         }
       : {
           title: 'Open Macro',
-          execute: () => showTextDocument(snapshot.uri),
+          execute: () => showTextDocument(snapshot.macroUri),
         },
   ];
 
@@ -123,7 +123,7 @@ async function showErrorMessage(
     actions.push({
       title: 'Retry',
       execute: () =>
-        vscode.commands.executeCommand('macros.run', snapshot.uri, {
+        vscode.commands.executeCommand('macros.run', snapshot.macroUri, {
           ignoreDiagnosticErrors: true,
         }),
     });

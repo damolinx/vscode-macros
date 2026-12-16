@@ -14,10 +14,10 @@ export class QuickActionSnapshot extends MacroSnapshot<QuickActionId> {
   constructor(
     macroId: QuickActionId,
     macroUri: vscode.Uri,
+    macroName: string,
     public readonly quickAction: QuickAction,
-    public readonly name: string,
   ) {
-    super(macroId, macroUri);
+    super(macroId, macroUri, macroName);
     this.content = '';
     this.options = {};
   }
@@ -37,7 +37,7 @@ export class QuickActionSnapshot extends MacroSnapshot<QuickActionId> {
   private convertToJavaScript(): string | Error {
     if (!this.quickAction.commands?.length) {
       return new MacroValidationError(
-        `Quick Action '${this.name}' cannot run because it contains no commands.`,
+        `Quick Action '${this.macroName}' cannot run because it contains no commands.`,
         this.macroId,
       );
     }

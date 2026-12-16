@@ -25,7 +25,7 @@ const smsSupport = new Lazy((context: Context) =>
         return null;
       }
 
-      return { url: execution.macro.uri.fsPath, map } as sms.UrlAndMap;
+      return { url: execution.snapshot.macroUri.fsPath, map } as sms.UrlAndMap;
     },
   }),
 );

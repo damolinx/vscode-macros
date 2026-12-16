@@ -51,6 +51,7 @@ async function getMacroFiles(
 ): Promise<Record<string, vscode.Uri[]>> {
   const canonicalSources = manager.getSources({
     onlyCanonical: true,
+    excludeQuickActions: true, // TODO: need a protocol handler
     excludeUntitled: options?.hideUntitled,
   });
   const entries: [string, vscode.Uri[]][] = await Promise.all(
