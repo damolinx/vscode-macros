@@ -1,8 +1,7 @@
 export type QuickActionDefinitions = Record<string, QuickAction>;
 
 export interface QuickAction {
-  readonly commands: readonly QuickActionCommand[];
-
+  readonly commands?: readonly QuickActionCommand[];
   readonly createCommand?: boolean | { readonly id?: string };
   readonly description?: string;
 }

@@ -35,7 +35,7 @@ export class QuickActionSnapshot extends MacroSnapshot<QuickActionId> {
   }
 
   private convertToJavaScript(): string | Error {
-    if (this.quickAction.commands.length === 0) {
+    if (!this.quickAction.commands?.length) {
       return new MacroValidationError(
         `Quick Action '${this.name}' cannot run because it contains no commands.`,
         this.macroId,
@@ -43,7 +43,7 @@ export class QuickActionSnapshot extends MacroSnapshot<QuickActionId> {
     }
 
     const args = this.quickAction.commands
-      .map((command) => {
+      ?.map((command) => {
         if (typeof command === 'string') {
           return JSON.stringify(command);
         }

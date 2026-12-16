@@ -58,10 +58,13 @@ export class MacroTreeNode implements TreeNode {
       item.command ??= { arguments: [this.uri], command: 'vscode.open', title: 'Open' };
       item.tooltip ??= formatDisplayUri(this.uri);
     } else if (this.macro instanceof QuickActionMacro) {
-      const count = this.macro.quickAction.commands.length;
+      const count = this.macro.quickAction.commands?.length;
       const label = this.macro.quickAction.description ?? this.macro.name;
-      const commandLabel =
-        count === 0 ? 'defines no commands' : count === 1 ? '1 command' : `${count} commands`;
+      const commandLabel = !count
+        ? 'defines no commands'
+        : count === 1
+          ? '1 command'
+          : `${count} commands`;
       item.tooltip ??= `${label} (${commandLabel})`;
       item.command ??= {
         arguments: [this.macro.configurationTarget, this.macro.name],
