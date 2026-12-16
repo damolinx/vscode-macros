@@ -8,6 +8,7 @@
   - Support delays between commands (`delay`).
   - Support repeated command execution (`repeat`).
   - Improve error handling for invalid Quick Actions and failed commands.
+  - Fix: Quick Actions not refreshing after configuration changes.
 
 ## 0.8.1
 - Fix: Extension could fail to load after installation due to a packaging issue.

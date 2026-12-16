@@ -1,27 +1,33 @@
 import { Context } from '../../../context';
 import { CodeMacro } from '../../macros/code/codeMacro';
-import { CodeMacroOptions } from '../../macros/code/codeMacroOptions';
-import { CodeSnapshot } from '../../macros/code/codeSnapshot';
+import { CodeMacroId } from '../../macros/code/codeMacroId';
+import { SourceId } from '../../sources/sourceId';
 import { Execution } from '../execution';
 import { getExecutionIdFromUri } from '../executionId';
 import { ExecutionRequest, Executor } from '../executor';
 import { SandboxRunner } from './sandboxRunner';
 
-type CodeExecutor = Execution<CodeMacro, CodeSnapshot>;
-
-export class JavaScriptExecutor extends Executor<CodeMacro, CodeMacroOptions, CodeExecutor> {
-  constructor(context: Context, macro: CodeMacro) {
-    super(context, macro, new SandboxRunner(context));
+export class JavaScriptExecutor extends Executor<CodeMacroId> {
+  constructor(context: Context, macroId: CodeMacroId, sourceId: SourceId) {
+    super(context, macroId, sourceId, new SandboxRunner(context));
   }
 
   protected override async createExecution(
     executionIndex: number,
     request?: ExecutionRequest,
-  ): Promise<CodeExecutor> {
+  ): Promise<Execution<CodeMacroId>> {
+    const macro = await this.context.sources.getMacroById(this.macroId);
+    if (!macro) {
+      throw new Error(`Macro '${this.macroId}' no longer exists.`);
+    }
+    if (!(macro instanceof CodeMacro)) {
+      throw new Error(`Expected CodeMacro but got ${macro.constructor.name}.`);
+    }
+
     const startup = request?.startup === true;
-    const snapshot = await this.macro.getSnapshot();
-    const executionId = getExecutionIdFromUri(this.macro.uri, executionIndex, startup);
-    const execution = new Execution(this.context, executionId, this.macro, snapshot, startup);
+    const snapshot = await macro.getSnapshot();
+    const executionId = getExecutionIdFromUri(macro.uri, executionIndex, startup);
+    const execution = new Execution(executionId, macro, snapshot, startup);
     return execution;
   }
 
@@ -30,7 +36,7 @@ export class JavaScriptExecutor extends Executor<CodeMacro, CodeMacroOptions, Co
   }
 
   public resetPersistentContext(): void {
-    this.context.log.debug('Reset persistent context', this.macro.id);
+    this.context.log.debug('Reset persistent context', this.macroId);
     this.runner.resetPersistentContext();
   }
 }

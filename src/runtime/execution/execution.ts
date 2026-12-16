@@ -1,12 +1,12 @@
 import * as vscode from 'vscode';
-import { Context } from '../../context';
 import { Macro } from '../macros/macro';
+import { MacroId } from '../macros/macroId';
 import { MacroSnapshot } from '../macros/macroSnapshot';
 import { ExecutionId } from './executionId';
 
 export class Execution<
-  TMacro extends Macro = Macro,
-  TSnapshot extends MacroSnapshot<TMacro['id']> = MacroSnapshot<TMacro['id']>,
+  TMacroId extends MacroId = MacroId,
+  TSnapshot extends MacroSnapshot<TMacroId> = MacroSnapshot<TMacroId>,
 >
   implements vscode.Disposable
 {
@@ -15,9 +15,8 @@ export class Execution<
   public readonly macroDisposables: vscode.Disposable[];
 
   public constructor(
-    _context: Context,
     public readonly id: ExecutionId,
-    public readonly macro: TMacro,
+    public readonly macro: Macro<TMacroId>,
     public readonly snapshot: TSnapshot,
     public readonly startup: boolean,
   ) {

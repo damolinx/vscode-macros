@@ -84,8 +84,7 @@ export class ExecutionManager implements vscode.Disposable {
 
   public hasRunningExecutionsForSource(id: SourceId): boolean {
     for (const { executor } of this.executorsById.values()) {
-      const source = this.context.sources.getSourceFor(executor.macro.uri);
-      if (source?.id === id) {
+      if (executor.sourceId === id) {
         return executor.executionCount > 0;
       }
     }
@@ -95,7 +94,12 @@ export class ExecutionManager implements vscode.Disposable {
   public ensureExecutor(macro: Macro): Executor {
     let registration = this.executorsById.get(macro.id);
     if (!registration) {
-      const executor = ExecutorFactory.create(this.context, macro);
+      const source = this.context.sources.getSourceForMacroId(macro.id);
+      if (!source) {
+        throw new Error(`Could not resolve source for macro '${macro.id}'.`);
+      }
+
+      const executor = ExecutorFactory.create(this.context, macro, source.id);
       registration = {
         executor,
         disposables: [
@@ -134,6 +138,6 @@ export class ExecutionManager implements vscode.Disposable {
       disposable.dispose();
     }
     executor.dispose();
-    this.executorsById.delete(executor.macro.id);
+    this.executorsById.delete(executor.macroId);
   }
 }

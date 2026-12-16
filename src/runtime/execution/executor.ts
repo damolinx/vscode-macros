@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { Context } from '../../context';
-import { Macro } from '../macros/macro';
-import { MacroSnapshot } from '../macros/macroSnapshot';
+import { MacroId } from '../macros/macroId';
+import { SourceId } from '../sources/sourceId';
 import { Execution } from './execution';
 import { ExecutionId } from './executionId';
 import { ExecutionOptions } from './executionOptions';
@@ -18,12 +18,8 @@ export type ExecuteErrorHandler<TExecution extends Execution = Execution> = (
 ) => Promise<void> | void;
 
 export abstract class Executor<
-  TMacro extends Macro = Macro,
-  TExecutionOptions extends ExecutionOptions = ExecutionOptions,
-  TExecution extends Execution<TMacro, MacroSnapshot<TMacro['id']>> = Execution<
-    TMacro,
-    MacroSnapshot<TMacro['id']>
-  >,
+  TMacroId extends MacroId = MacroId,
+  TExecution extends Execution = Execution,
 >
   implements vscode.Disposable
 {
@@ -35,7 +31,8 @@ export abstract class Executor<
 
   protected constructor(
     protected readonly context: Context,
-    public readonly macro: TMacro,
+    public readonly macroId: TMacroId,
+    public readonly sourceId: SourceId,
     protected readonly runner: Runner<TExecution>,
   ) {
     this.executionIndex = 0;
@@ -64,11 +61,11 @@ export abstract class Executor<
 
   protected abstract createExecution(
     executionIndex: number,
-    request?: ExecutionRequest<TExecutionOptions>,
+    request?: ExecutionRequest,
   ): Promise<TExecution> | TExecution;
 
   public async execute(
-    request?: ExecutionRequest<TExecutionOptions>,
+    request?: ExecutionRequest,
     errorHandler?: ExecuteErrorHandler<TExecution>,
   ): Promise<void> {
     const execution = await this.createExecution(++this.executionIndex, request);
@@ -83,12 +80,12 @@ export abstract class Executor<
       this.context.log.info('Macro ended —', execution.id);
     } catch (error: any) {
       if (error instanceof vscode.CancellationError) {
-        this.context.log.warn('Macro canceled —', execution.id, this.macro.id);
+        this.context.log.warn('Macro canceled —', execution.id, this.macroId);
       } else {
         this.context.log.error(
           'Macro failed —',
           execution.id,
-          this.macro.id,
+          this.macroId,
           '\n',
           (error && (error.stack ?? error.message ?? error)) ?? 'Unknown error',
         );
@@ -129,12 +126,9 @@ export abstract class Executor<
     return this.onExecutionStartEmitter.event;
   }
 
-  protected registerExecution(
-    execution: TExecution,
-    request?: ExecutionRequest<TExecutionOptions>,
-  ): void {
+  protected registerExecution(execution: TExecution, request?: ExecutionRequest): void {
     if (this.executionCount > 0 && (request?.singleton || execution.snapshot.options.singleton)) {
-      throw new SingletonMacroAlreadyRunningError(this.macro.id, this.macro.name);
+      throw new SingletonMacroAlreadyRunningError(execution.macro.id, execution.macro.name);
     }
 
     if (this.executionsById.has(execution.id)) {

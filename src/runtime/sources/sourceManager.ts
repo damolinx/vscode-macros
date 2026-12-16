@@ -80,7 +80,7 @@ export abstract class SourceManager implements vscode.Disposable {
     return macros;
   }
 
-  public async getMacroById(id: MacroId): Promise<Macro | undefined> {
+  public async getMacroById<TMacroId extends MacroId>(id: TMacroId): Promise<Macro | undefined> {
     for (const canonical of [true, false]) {
       for (const source of this.iterateSources({ onlyCanonical: canonical })) {
         const macro = await source.getMacroById(id);
@@ -130,6 +130,17 @@ export abstract class SourceManager implements vscode.Disposable {
     for (const canonical of [true, false]) {
       for (const source of this.iterateSources({ onlyCanonical: canonical })) {
         if (source.owns(uri)) {
+          return source;
+        }
+      }
+    }
+    return;
+  }
+
+  public getSourceForMacroId(id: MacroId): Source | undefined {
+    for (const canonical of [true, false]) {
+      for (const source of this.iterateSources({ onlyCanonical: canonical })) {
+        if (source.getMacroById(id)) {
           return source;
         }
       }
