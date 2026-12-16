@@ -123,9 +123,9 @@ main()
 Quick Actions are defined in the `macros.quickActions` setting as a sequence of VS Code commands. Quick Actions can be defined at the User or Workspace settings scope. 
 * Refer to the [Built-In Commands](https://code.visualstudio.com/api/references/commands) documentation for IDs and arguments  of commands shipped in VS Code.
 * Use a [Macro REPL](#macro-repl) to find available command IDs using `vscode.commands.getCommands()`, and then test them using `vscode.commands.executeCommand`. 
-* Extensions may contribute additional commands. Refer to their documentation for available command IDs and arguments.
+* Quick Actions execute existing VS Code and extension commands. Many commands support custom arguments, so refer to the command's documentation for supported argument formats and behavior.
 
-In its simplest form, a Quick Action takes in a list of command IDs to execute in order.
+In its simplest form, a Quick Action consists of a list of command IDs to execute in order.
 
 **Example**: Save all files and open Terminal
 

@@ -1,6 +1,6 @@
 import { MacroContextParams } from '../runtime/execution/code/api/macroContextParams';
 import { ViewId } from '../runtime/execution/views/viewId';
-import { executeCommands } from './executeCommands';
+import { ExecuteCommand, executeCommands } from './executeCommands';
 import { MacroContext } from './macroContext';
 import { MacroLogOutputChannel } from './macroLogOutputChannel';
 import { MacrosApi } from './macrosApi';
@@ -42,9 +42,9 @@ export function createMacroApi(params: MacroContextParams): MacrosApi {
     macros: {
       extensionContext,
       commands: {
-        executeCommands: (...cmds: (string | [id: string, ...args: any[]])[]) => {
-          const normalizedCmds = cmds.map((cmd) =>
-            typeof cmd === 'string' ? cmd : { id: cmd[0], args: cmd.slice(1) },
+        executeCommands: (...cmds: (string | [id: string, ...args: any[]] | ExecuteCommand)[]) => {
+          const normalizedCmds: (string | ExecuteCommand)[] = cmds.map((cmd) =>
+            Array.isArray(cmd) ? { id: cmd[0], args: cmd.slice(1) } : cmd,
           );
           return executeCommands(normalizedCmds, params.token);
         },
