@@ -18,7 +18,7 @@ async function main() {
 
   await vscode.window.showInformationMessage(
     `Repository: ${require('path').basename(repo.rootUri.toString())}` +
-      `\nBranch: ${repo.state.HEAD.name}` +
+      `\nBranch: ${repo.state.HEAD?.name}` +
       `\nStaged changes: ${repo.state.indexChanges.length}` +
       `\nUnstaged changes: ${repo.state.workingTreeChanges.length}`,
     { modal: true },
