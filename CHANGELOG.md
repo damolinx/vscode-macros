@@ -6,6 +6,7 @@
   - Support keyboard shortcuts via generated VS Code commands (`createCommand`).
   - Support simplified command definitions when no arguments are required.
   - Support delays between commands (`delay`).
+  - Support repeated command execution (`repeat`).
 
 ## 0.8.1
 - Fix: Extension could fail to load after installation due to a packaging issue.

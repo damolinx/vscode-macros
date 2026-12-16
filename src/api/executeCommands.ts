@@ -1,32 +1,53 @@
 import * as vscode from 'vscode';
 
-export type CommandDefinition =
-  | string
-  | {
-      id: string;
-      args?: readonly unknown[];
-      delay?: number;
-    };
+export interface ExecuteCommand {
+  readonly id: string;
+  readonly args?: readonly unknown[];
+  readonly delay?: number;
+  readonly repeat?: number;
+}
 
 export async function executeCommands(
-  cmds: CommandDefinition[],
+  cmdOrIds: (string | ExecuteCommand)[],
   token: vscode.CancellationToken,
-): Promise<any[]> {
-  const results: any[] = [];
-  for (const cmd of cmds) {
+): Promise<unknown[]> {
+  if (token.isCancellationRequested) {
+    return [];
+  }
+
+  const results: unknown[] = [];
+
+  for (const cmdOrId of cmdOrIds) {
+    const cmd = typeof cmdOrId === 'string' ? { id: cmdOrId } : cmdOrId;
+    results.push(await executeCommand(cmd, token));
+
     if (token.isCancellationRequested) {
       break;
     }
+  }
 
-    const { id, args = [], delay = 0 } = typeof cmd === 'string' ? { id: cmd } : cmd;
-    const result = await vscode.commands.executeCommand(id, ...args);
-    results.push(result);
+  return results;
+}
+
+async function executeCommand(
+  { id, args = [], delay = 0, repeat = 1 }: ExecuteCommand,
+  token: vscode.CancellationToken,
+): Promise<unknown> {
+  const results = [];
+
+  for (let i = 0; i < repeat; i++) {
+    results.push(await vscode.commands.executeCommand(id, ...args));
 
     if (delay > 0) {
       await wait(delay, token);
     }
+
+    if (token.isCancellationRequested) {
+      break;
+    }
   }
-  return results;
+
+  return repeat <= 1 ? results[0] : results;
 }
 
 function wait(ms: number, token: vscode.CancellationToken): Promise<void> {

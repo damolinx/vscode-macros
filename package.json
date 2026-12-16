@@ -369,6 +369,11 @@
                             "type": "number",
                             "minimum": 0,
                             "description": "Delay in milliseconds after the command completes before the next command is executed."
+                          },
+                          "repeat": {
+                            "type": "number",
+                            "minimum": 1,
+                            "description": "Number of times to execute the command."
                           }
                         }
                       }

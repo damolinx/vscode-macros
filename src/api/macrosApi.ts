@@ -54,7 +54,8 @@ export interface MacrosApi {
        * @param cmds Commands to execute. Each command may be specified as either:
        * - a string command ID
        * - a `[id, ...args]` tuple providing the command ID and its arguments.
-       * @returns A promise resolving to an array of results, one per command.
+       * @returns A promise resolving to an array of results, one per command. If
+       * execution is cancelled, collected results are returned.
        */
       executeCommands(...cmds: (string | [id: string, ...args: any[]])[]): Promise<any[]>;
     };

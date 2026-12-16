@@ -125,6 +125,8 @@ Quick Actions are defined in the `macros.quickActions` setting as a sequence of 
 * Use a [Macro REPL](#macro-repl) to find available command IDs using `vscode.commands.getCommands()`, and then test them using `vscode.commands.executeCommand`. 
 * Extensions may contribute additional commands. Refer to their documentation for available command IDs and arguments.
 
+In its simplest form, a Quick Action takes in a list of command IDs to execute in order.
+
 **Example**: Save all files and open Terminal
 
 ```json
@@ -141,9 +143,16 @@ Quick Actions are defined in the `macros.quickActions` setting as a sequence of 
 }
 ```
 
-Use the object form to provide command arguments or introduce a delay before the next command executes. Command IDs and command objects can be freely mixed within the same Quick Action.
+Use the object form to provide command arguments and execution options. The following properties are supported:
 
-**Example**: Using arguments and delays
+* `command`: VS Code command ID to execute.
+* `args`: Arguments passed to the command.
+* `delay`: Delay in milliseconds before the next command executes.
+* `repeat`: Number of times the command is executed.
+
+Command IDs and command objects can be freely mixed within the same Quick Action.
+
+**Example**: Using arguments and execution options
 ```json
 {
   "macros.quickActions": {
@@ -155,11 +164,8 @@ Use the object form to provide command arguments or introduce a delay before the
         },
         {
           "command": "editor.action.insertSnippet",
-          "args": [
-            {
-              "snippet": "console.log('hello world');"
-            }
-          ]
+          "args": [ { "snippet": "console.log('hello world');" } ],
+          "repeat": 3
         },
         "workbench.action.files.saveAll"
       ]

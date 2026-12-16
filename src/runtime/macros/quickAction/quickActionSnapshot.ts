@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { ExecuteCommand } from '../../../api/executeCommands';
 import { ExecutionOptions } from '../../execution/executionOptions';
 import { MacroValidationError } from '../../execution/macroValidationError';
 import { MacroSnapshot } from '../macroSnapshot';
@@ -47,14 +48,12 @@ export class QuickActionSnapshot extends MacroSnapshot<QuickActionId> {
           return JSON.stringify(command);
         }
 
-        return command.args?.length
-          ? JSON.stringify([command.command, ...command.args])
-          : JSON.stringify(command.command);
+        const { command: id, ...rest } = command;
+        const executeCommand: ExecuteCommand = { id, ...rest };
+        return JSON.stringify(executeCommand);
       })
       .join(',\n  ');
 
-    return `macros.commands.executeCommands(
-      ${args}
-    );`;
+    return `macros.commands.executeCommands(\n  ${args}\n);`;
   }
 }
