@@ -70,7 +70,7 @@ function createWebviewViewProvider(viewId) {
 }
 
 // Keep macro alive until view is disposed (or use `@macro: retained`)
-new Promise((resolve) => {
+/** @type {Promise<void>} */ (new Promise((resolve) => {
   const viewId = macros.window.getWebviewId();
   if (!viewId) {
     vscode.window.showInformationMessage(`Macro ${__runId} could not claim a Webview ID`);
@@ -86,4 +86,4 @@ new Promise((resolve) => {
 
   vscode.commands.executeCommand('setContext', `${viewId}.show`, true);
   vscode.commands.executeCommand(`${viewId}.focus`);
-});
+}));
