@@ -5,7 +5,7 @@ import {
   UnregistrationResult,
   UriConfigurationManager,
 } from '../configuration/uriConfigurationManager';
-import { createUriFromId } from '../id';
+import { getUriFromId } from '../id';
 import { QuickActionSource } from './quickActionSource';
 import { SourceId } from './sourceId';
 import { SourceManager } from './sourceManager';
@@ -52,12 +52,12 @@ export class MacroSourceManager extends SourceManager {
     // TODO: this will fire N configurationchanged events which is not ideal
     if (target !== undefined) {
       return Promise.all(
-        sourceIds.map((id) => this.configuration.unregister(createUriFromId(id), target)),
+        sourceIds.map((id) => this.configuration.unregister(getUriFromId(id), target)),
       );
     }
 
     const results = await Promise.all(
-      sourceIds.map((id) => this.configuration.unregisterAll(createUriFromId(id))),
+      sourceIds.map((id) => this.configuration.unregisterAll(getUriFromId(id))),
     );
     return results.flat();
   }

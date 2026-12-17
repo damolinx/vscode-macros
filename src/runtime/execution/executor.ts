@@ -8,9 +8,10 @@ import { ExecutionOptions } from './executionOptions';
 import { Runner } from './runner';
 import { SingletonMacroAlreadyRunningError } from './singletonMacroAlreadyRunningError';
 
-export type ExecutionRequest<TOptions extends ExecutionOptions = ExecutionOptions> = TOptions & {
+export interface ExecutionRequest<TOptions extends ExecutionOptions = ExecutionOptions> {
+  options?: TOptions;
   startup?: true;
-};
+}
 
 export type ExecuteErrorHandler<TExecution extends Execution = Execution> = (
   error: Error,
@@ -69,12 +70,10 @@ export abstract class Executor<
     errorHandler?: ExecuteErrorHandler<TExecution>,
   ): Promise<void> {
     const execution = await this.createExecution(++this.executionIndex, request);
-    this.registerExecution(execution, request);
-
+    this.registerExecution(execution, request?.options);
     execution.markStarted();
-    this.onExecutionStartEmitter.fire(execution);
-
     try {
+      this.onExecutionStartEmitter.fire(execution);
       this.context.log.info('Macro started —', execution.id);
       await this.runner.run(execution);
       this.context.log.info('Macro ended —', execution.id);
@@ -102,7 +101,9 @@ export abstract class Executor<
       }
     } finally {
       this.unregisterExecution(execution);
-      this.onExecutionEndEmitter.fire(execution);
+      if (execution.startedOn !== undefined) {
+        this.onExecutionEndEmitter.fire(execution);
+      }
     }
   }
 
@@ -126,8 +127,8 @@ export abstract class Executor<
     return this.onExecutionStartEmitter.event;
   }
 
-  protected registerExecution(execution: TExecution, request?: ExecutionRequest): void {
-    if (this.executionCount > 0 && (request?.singleton || execution.snapshot.options.singleton)) {
+  protected registerExecution(execution: TExecution, options?: ExecutionOptions): void {
+    if (this.executionCount > 0 && (options?.singleton || execution.snapshot.options.singleton)) {
       throw new SingletonMacroAlreadyRunningError(
         execution.snapshot.macroId,
         execution.snapshot.macroName,

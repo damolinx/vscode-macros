@@ -8,7 +8,7 @@ import {
   UnregistrationResult,
   UriConfigurationManager,
 } from '../configuration/uriConfigurationManager';
-import { createUriFromId } from '../id';
+import { getUriFromId } from '../id';
 import { MacroId } from './macroId';
 
 export const StartupSupportedTargets = [
@@ -66,9 +66,7 @@ export class StartupManager implements vscode.Disposable {
     ...macroIds: MacroId[]
   ): Promise<RegistrationResult[]> {
     // TODO: this will fire N configurationchanged events which is not ideal
-    return Promise.all(
-      macroIds.map((id) => this.configuration.register(createUriFromId(id), target)),
-    );
+    return Promise.all(macroIds.map((id) => this.configuration.register(getUriFromId(id), target)));
   }
 
   public async unregister(
@@ -78,11 +76,11 @@ export class StartupManager implements vscode.Disposable {
     // TODO: this will fire N configurationchanged events which is not ideal
     if (target !== undefined) {
       return Promise.all(
-        macroIds.map((id) => this.configuration.unregister(createUriFromId(id), target)),
+        macroIds.map((id) => this.configuration.unregister(getUriFromId(id), target)),
       );
     }
     const results = await Promise.all(
-      macroIds.map((id) => this.configuration.unregisterAll(createUriFromId(id))),
+      macroIds.map((id) => this.configuration.unregisterAll(getUriFromId(id))),
     );
     return results.flat();
   }

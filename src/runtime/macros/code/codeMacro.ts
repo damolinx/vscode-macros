@@ -7,14 +7,12 @@ import { getCodeMacroId, CodeMacroId } from './codeMacroId';
 import { CodeSnapshot } from './codeSnapshot';
 
 export class CodeMacro extends Macro<CodeMacroId> {
-  private _name?: string;
   private snapshot?: CodeSnapshot;
 
   declare public readonly languageId: MacroLanguageId;
 
-  public override get name(): string {
-    this._name ??= uriBasename(this.uri, resolveMacroFileExtension(this.uri) ?? true);
-    return this._name;
+  constructor(id: CodeMacroId, uri: vscode.Uri, languageId: MacroLanguageId) {
+    super(id, uri, uriBasename(uri, resolveMacroFileExtension(uri) ?? true), languageId);
   }
 
   public override async getSnapshot(): Promise<CodeSnapshot> {

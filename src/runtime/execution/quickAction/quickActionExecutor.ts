@@ -1,6 +1,6 @@
 import { Context } from '../../../context';
 import { QuickActionMacro } from '../../macros/quickAction/quickActionMacro';
-import { QuickActionId } from '../../macros/quickAction/quickActionMacroId';
+import { QuickActionMacroId } from '../../macros/quickAction/quickActionMacroId';
 import { QuickActionSnapshot } from '../../macros/quickAction/quickActionSnapshot';
 import { SourceId } from '../../sources/sourceId';
 import { SandboxRunner } from '../code/sandboxRunner';
@@ -9,8 +9,8 @@ import { getExecutionIdFromUri } from '../executionId';
 import { ExecutionOptions } from '../executionOptions';
 import { ExecutionRequest, Executor } from '../executor';
 
-export class QuickActionExecutor extends Executor<QuickActionId> {
-  constructor(context: Context, macroId: QuickActionId, sourceId: SourceId) {
+export class QuickActionExecutor extends Executor<QuickActionMacroId> {
+  constructor(context: Context, macroId: QuickActionMacroId, sourceId: SourceId) {
     super(context, macroId, sourceId, new SandboxRunner(context));
   }
 

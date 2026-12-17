@@ -54,9 +54,7 @@ export async function executeMacro(
   const executor = context.executions.ensureExecutor(macro);
   try {
     await executor.execute(
-      {
-        startup: options?.startup,
-      },
+      options,
       executor instanceof JavaScriptExecutor
         ? (error, { snapshot }) => showMacroErrorMessage(executor, snapshot as CodeSnapshot, error)
         : undefined,

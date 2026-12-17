@@ -4,7 +4,10 @@ import { MacroId } from '../macros/macroId';
 import { MacroLanguageId } from '../macros/macroLanguage';
 import { QuickActionConfigurationManager } from '../macros/quickAction/quickActionConfigurationManager';
 import { QuickActionMacro } from '../macros/quickAction/quickActionMacro';
-import { getQuickActionId, QuickActionId } from '../macros/quickAction/quickActionMacroId';
+import {
+  getQuickActionMacroId,
+  QuickActionMacroId,
+} from '../macros/quickAction/quickActionMacroId';
 import { Source } from './source';
 
 export const QUICK_ACTION_CONFIGURATION_KEY = 'macros.quickActions';
@@ -35,8 +38,8 @@ export class QuickActionSource extends Source<MacroId, QuickActionMacro> {
     return this.configuration.configurationKey;
   }
 
-  public override createMacroId(uri: vscode.Uri): QuickActionId | undefined {
-    return this.owns(uri) ? getQuickActionId(uri) : undefined;
+  public override createMacroId(uri: vscode.Uri): QuickActionMacroId | undefined {
+    return this.owns(uri) ? getQuickActionMacroId(uri) : undefined;
   }
 
   public override get name(): string {

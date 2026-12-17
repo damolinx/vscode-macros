@@ -2,12 +2,12 @@ import * as vscode from 'vscode';
 
 export type Id<T extends string> = string & { readonly __brand: T };
 
-export function createIdFromUri<TId extends Id<string>>(uri: vscode.Uri): TId {
-  return normalizeUri(uri).toString(true) as TId;
+export function getUriFromId<TId extends Id<string>>(id: TId): vscode.Uri {
+  return vscode.Uri.parse(id, true);
 }
 
-export function createUriFromId<TId extends Id<string>>(id: TId): vscode.Uri {
-  return vscode.Uri.parse(id, true);
+export function getIdFromUri<TId extends Id<string>>(uri: vscode.Uri): TId {
+  return normalizeUri(uri).toString(true) as TId;
 }
 
 function normalizeUri(uri: vscode.Uri): vscode.Uri {

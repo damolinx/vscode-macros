@@ -3,11 +3,11 @@ import { Context } from '../../context';
 import { UriConfigurationManager } from '../configuration/uriConfigurationManager';
 import { Macro } from '../macros/macro';
 import { MacroId } from '../macros/macroId';
+import { QuickActionSource } from './quickActionSource';
 import { Source } from './source';
 import { SourceId } from './sourceId';
 import { UntitledSource } from './untitledSource';
 import { UriSource } from './uriSource';
-import { QuickActionSource } from './quickActionSource';
 
 export interface SourceFilter {
   readonly excludeQuickActions?: boolean;

@@ -6,10 +6,8 @@ export function getQuickActionCommandId(macro: QuickActionMacro): string | undef
     return;
   }
 
-  const id = configuration === true ? macro.name : (configuration.id ?? macro.name);
-
+  const id = configuration === true || !configuration.id ? macro.name : configuration.id;
   const segment = id
-    .trim()
     .toLowerCase()
     .replace(/[^a-z0-9._-]+/g, '-')
     .replace(/^-+|-+$/g, '');

@@ -1,6 +1,6 @@
-export type QuickActionDefinitions = Record<string, QuickAction>;
+export type QuickActionDefinitions = Record<string, QuickActionDefinition>;
 
-export interface QuickAction {
+export interface QuickActionDefinition {
   readonly commands?: readonly QuickActionCommand[];
   readonly createCommand?: boolean | { readonly id?: string };
   readonly description?: string;

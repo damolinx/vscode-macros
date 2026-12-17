@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { ProviderValue } from '../../common/providerValue';
 import { Context } from '../../context';
-import { createUriFromId } from '../id';
+import { getUriFromId } from '../id';
 import { CodeMacro } from '../macros/code/codeMacro';
 import { CodeMacroId, getCodeMacroId } from '../macros/code/codeMacroId';
 import { MacroLanguageId } from '../macros/macroLanguage';
@@ -29,7 +29,7 @@ export class UnownedSource extends Source<CodeMacroId, CodeMacro> {
   }
 
   public override getMacroById(id: CodeMacroId): ProviderValue<CodeMacro> {
-    const uri = createUriFromId(id);
+    const uri = getUriFromId(id);
     const language = resolveMacroLanguageFor(uri);
     if (!language) {
       return;

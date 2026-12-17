@@ -3,19 +3,19 @@ import { ExecuteCommand } from '../../../api/executeCommands';
 import { ExecutionOptions } from '../../execution/executionOptions';
 import { MacroValidationError } from '../../execution/macroValidationError';
 import { MacroSnapshot } from '../macroSnapshot';
-import { QuickAction } from './quickActionDefinitions';
-import { QuickActionId } from './quickActionMacroId';
+import { QuickActionDefinition } from './quickActionDefinitions';
+import { QuickActionMacroId } from './quickActionMacroId';
 
-export class QuickActionSnapshot extends MacroSnapshot<QuickActionId> {
+export class QuickActionSnapshot extends MacroSnapshot<QuickActionMacroId> {
   private _executableCode?: string | Error;
   public readonly content: string;
   public readonly options: ExecutionOptions;
 
   constructor(
-    macroId: QuickActionId,
+    macroId: QuickActionMacroId,
     macroUri: vscode.Uri,
     macroName: string,
-    public readonly quickAction: QuickAction,
+    public readonly quickAction: QuickActionDefinition,
   ) {
     super(macroId, macroUri, macroName);
     this.content = '';
