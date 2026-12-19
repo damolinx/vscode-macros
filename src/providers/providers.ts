@@ -5,6 +5,7 @@ import { registerFillCodeLensProvider } from './fillCodeLensProvider';
 import { registerMacroCodeLensProvider } from './macroCodeLensProvider';
 import { registerMacroOptionsCompletionProvider } from './macroOptionsCompletionProvider';
 import { registerMacroSnapshotContentProvider } from './macroSnapshotContentProvider';
+import { registerQuickActionCommandCompletionProvider } from './quickActionCommandCompletionProvider';
 
 export function registerProviders(context: Context): void {
   registerDTSCodeActionProvider(context);
@@ -13,4 +14,5 @@ export function registerProviders(context: Context): void {
   registerMacroCodeLensProvider(context);
   registerMacroOptionsCompletionProvider(context);
   registerMacroSnapshotContentProvider(context);
+  registerQuickActionCommandCompletionProvider(context);
 }

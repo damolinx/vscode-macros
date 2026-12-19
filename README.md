@@ -112,11 +112,13 @@ main()
 
 ### Quick Actions
 
-#### Creating a Macro
+#### Creating a Quick Action
 
 * **Option 1**: From the [**Macros**](#macros-view) view, use the **New Quick Action** action available on every **Quick Actions** node.
   * Quick actions are saved under the `macros.quickActions` setting: **Quick Actions (User)** targets user settings, **Quick Actions (Workspace)** targets workspace settings (this is only available when a workspace is open).
   * Workspace Folder settings are not currently supported for quick actions.
+
+To enable keyboard shortcuts for a Quick Action, add `"createCommand": true` to its definition in settings.json. See [Keybinding a Macro](#keybinding-a-macro) for details.
 
 #### Writing a Quick Action
 
@@ -426,7 +428,7 @@ JavaScript and TypeScript macro files get [IntelliSense](https://code.visualstud
 
 > ⚠️ Untitled documents will not show proper IntelliSense until saved to disk, because a `global.d.ts` file is needed to describe the global context. This is visible in TypeScript editors, which will incorrectly report several missing references.
 
-There is custom autocomplete for command IDs provided to `vscode.commands.executeCommand`, as well as for `@macros` [options](#macro-options).
+The extension provides custom autocompletion for VS Code command IDs in `vscode.commands.executeCommand`, `macros.commands.executeCommands`, and Quick Action definitions in `settings.json`, as well as for `@macros` [options](#macro-options).
 
 [↑ Back to top](#table-of-contents)
 

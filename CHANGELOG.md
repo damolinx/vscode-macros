@@ -1,7 +1,9 @@
 # Changelog
 
-## 0.8.2
+## 0.8.3
+- Add VS Code command ID autocompletion when editing Quick Actions in `settings.json`.
 
+## 0.8.2
 - Quick Actions updates:
   - Support keyboard shortcuts via generated VS Code commands (`createCommand`).
   - Support simplified command definitions when no arguments are required.

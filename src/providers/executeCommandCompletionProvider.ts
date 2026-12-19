@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import { Lazy } from '../common/lazy';
 import { Context } from '../context';
 import { FeatureMacroDocumentSelector } from '../runtime/macros/macroSelectors';
+import { CommandMetadata, loadCommandMetadata } from './commandMetadata';
 
 export const EXECUTE_COMMAND_CHARACTERS: readonly string[] = ['(', '"', "'", '`'];
 
@@ -17,12 +18,6 @@ export function registerExecuteCommandCompletionProvider(context: Context): void
   );
 }
 
-interface CommandMetadata {
-  command: string;
-  extensionName?: string;
-  title?: string;
-}
-
 /**
  * Provide autocompletion for `executeCommand`.
  */
@@ -33,12 +28,14 @@ export class ExecuteCommandCompletionProvider
   private readonly disposables: vscode.Disposable[];
 
   constructor() {
-    this.commandMetadata = new Lazy(() => this.loadCommandMetadata());
+    this.commandMetadata = new Lazy(() => loadCommandMetadata());
     this.disposables = [vscode.extensions.onDidChange(() => this.commandMetadata.reset())];
   }
 
-  dispose(): void {
-    vscode.Disposable.from(...this.disposables).dispose();
+  public dispose(): void {
+    for (const disposable of this.disposables) {
+      disposable.dispose();
+    }
   }
 
   async provideCompletionItems(
@@ -74,24 +71,5 @@ export class ExecuteCommandCompletionProvider
       }
       return item;
     });
-  }
-
-  private async loadCommandMetadata(): Promise<readonly CommandMetadata[]> {
-    const cmd2Metadata = new Map<string, CommandMetadata>();
-    for (const { packageJSON } of vscode.extensions.all) {
-      const cmds: CommandMetadata[] = packageJSON?.contributes?.commands;
-      if (cmds) {
-        const extensionName: string | undefined = packageJSON.displayName ?? packageJSON.name;
-        cmds.forEach((m) => cmd2Metadata.set(m.command, { ...m, extensionName }));
-      }
-    }
-
-    const cmdMetadata: CommandMetadata[] = [];
-    for (const command of await vscode.commands.getCommands(true)) {
-      const metadata = cmd2Metadata.get(command);
-      cmdMetadata.push(metadata ?? { command });
-    }
-
-    return Object.freeze(cmdMetadata);
   }
 }
