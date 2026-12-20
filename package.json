@@ -73,18 +73,6 @@
     ],
     "commands": [
       {
-        "command": "macros.addKeyboardShortcut",
-        "title": "Add Keyboard Shortcut…",
-        "category": "Macros",
-        "icon": "$(keyboard)"
-      },
-      {
-        "command": "macros.copyCommandId",
-        "title": "Copy Command ID",
-        "category": "Macros",
-        "icon": "$(copy)"
-      },
-      {
         "command": "macros.debug",
         "title": "Debug Macro",
         "category": "Macros",
@@ -98,10 +86,22 @@
         "enablement": "!inDebugMode && !macros:inDebugMode && resourceScheme != untitled && macros:supportedFeatureExt",
         "icon": "$(debug-alt)"
       },
+            {
+        "command": "macros.explorer.addKeyboardShortcut",
+        "title": "Add Keyboard Shortcut…",
+        "category": "Macros",
+        "icon": "$(keyboard)"
+      },
       {
         "command": "macros.explorer.close",
         "title": "Close",
         "category": "Macros"
+      },
+      {
+        "command": "macros.explorer.copyCommandId",
+        "title": "Copy Command ID",
+        "category": "Macros",
+        "icon": "$(copy)"
       },
       {
         "command": "macros.explorer.copy",
@@ -437,15 +437,15 @@
     "menus": {
       "commandPalette": [
         {
-          "command": "macros.addKeyboardShortcut",
-          "when": "false"
-        },
-        {
-          "command": "macros.copyCommandId",
+          "command": "macros.explorer.addKeyboardShortcut",
           "when": "false"
         },
         {
           "command": "macros.explorer.close",
+          "when": "false"
+        },
+        {
+          "command": "macros.explorer.copyCommandId",
           "when": "false"
         },
         {
@@ -531,24 +531,24 @@
       ],
       "view/item/context": [
         {
-          "command": "macros.addKeyboardShortcut",
-          "when": "view == macros.explorer && viewItem =~ /\\bmacro\\b/ && viewItem =~ /\\bkeybindable\\b/",
-          "group": "4_keyboard@1"
-        },
-        {
-          "command": "macros.copyCommandId",
-          "when": "view == macros.explorer && viewItem =~ /\\bmacro\\b/ && viewItem =~ /\\bquickaction\\b/ && viewItem =~ /\\bkeybindable\\b/",
-          "group": "4_keyboard@2"
-        },
-        {
           "command": "macros.debug",
           "when": "view == macros.explorer && viewItem =~ /\\bmacro\\b/ && viewItem =~ /\\bfilesystem\\b/",
           "group": "1_execution@5"
         },
         {
+          "command": "macros.explorer.addKeyboardShortcut",
+          "when": "view == macros.explorer && viewItem =~ /\\bmacro\\b/ && viewItem =~ /\\bkeybindable\\b/",
+          "group": "4_keyboard@1"
+        },
+        {
           "command": "macros.explorer.copy",
           "when": "view == macros.explorer && viewItem =~ /\\bmacro\\b/ && viewItem =~ /\\bfilesystem\\b/",
           "group": "5_copy@1"
+        },
+        {
+          "command": "macros.explorer.copyCommandId",
+          "when": "view == macros.explorer && viewItem =~ /\\bmacro\\b/ && viewItem =~ /\\bquickaction\\b/ && viewItem =~ /\\bkeybindable\\b/",
+          "group": "4_keyboard@2"
         },
         {
           "command": "macros.explorer.copyPath",

@@ -2,22 +2,17 @@ import { Context } from '../../../context';
 import { QuickActionMacro } from '../../../runtime/macros/quickAction/quickActionMacro';
 import { ExplorerTreeNode } from '../../../views/explorer/nodes/explorerTreeNode';
 import { MacroTreeNode } from '../../../views/explorer/nodes/macroTreeNode';
-import { getExplorerTreeSelectedNode } from '../../../views/views';
 import { openMacro } from '../../openMacro';
 import { openQuickAction } from '../../quickActions/openQuickAction';
+import { resolveExplorerTreeNode } from './utils';
 
 export async function openExplorerTreeMacro(
   context: Context,
   node?: ExplorerTreeNode,
 ): Promise<void> {
-  const targetNode = node ?? getExplorerTreeSelectedNode();
+  const targetNode = resolveExplorerTreeNode(node, (n) => n instanceof MacroTreeNode);
   if (!targetNode) {
     context.log.info('Open: Nothing to open');
-    return;
-  }
-
-  if (!(targetNode instanceof MacroTreeNode)) {
-    context.log.info('Open: Selected node cannot be opened.');
     return;
   }
 

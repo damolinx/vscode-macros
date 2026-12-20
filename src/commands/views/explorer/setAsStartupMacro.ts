@@ -1,11 +1,13 @@
 import * as vscode from 'vscode';
 import { isFileSystemBacked } from '../../../common/uri';
 import { Context } from '../../../context';
+import { ExplorerTreeNode } from '../../../views/explorer/nodes/explorerTreeNode';
 import { MacroTreeNode } from '../../../views/explorer/nodes/macroTreeNode';
-import { getExplorerTree, getExplorerTreeSelectedNode } from '../../../views/views';
+import { getExplorerTree } from '../../../views/views';
+import { resolveExplorerTreeNode } from './utils';
 
-export async function setAsStartupMacro(context: Context, node?: MacroTreeNode): Promise<void> {
-  const targetNode = node ?? getExplorerTreeSelectedNode((n) => n instanceof MacroTreeNode);
+export async function setAsStartupMacro(context: Context, node?: ExplorerTreeNode): Promise<void> {
+  const targetNode = resolveExplorerTreeNode(node, (n) => n instanceof MacroTreeNode);
   if (!targetNode || !isFileSystemBacked(targetNode.uri)) {
     context.log.info('SetAsStartupMacro: Nothing to set');
     return;

@@ -1,11 +1,12 @@
 import * as vscode from 'vscode';
 import { showTextDocument } from '../../../common/vscodeEx';
 import { Context } from '../../../context';
+import { ExplorerTreeNode } from '../../../views/explorer/nodes/explorerTreeNode';
 import { MacroTreeNode } from '../../../views/explorer/nodes/macroTreeNode';
-import { getExplorerTreeSelectedNode } from '../../../views/views';
+import { resolveExplorerTreeNode } from './utils';
 
-export async function closeEditor({ log }: Context, node?: MacroTreeNode): Promise<void> {
-  const targetNode = node ?? getExplorerTreeSelectedNode((n) => n instanceof MacroTreeNode);
+export async function closeEditor({ log }: Context, node?: ExplorerTreeNode): Promise<void> {
+  const targetNode = resolveExplorerTreeNode(node, (n) => n instanceof MacroTreeNode);
   if (!targetNode) {
     log.info('Close: Nothing to close');
     return;

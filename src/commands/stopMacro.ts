@@ -1,45 +1,50 @@
 import { formatDisplayUri } from '../common/format';
-import { resolveUri, UriLocator } from '../common/uri';
 import { Context } from '../context';
 import { Execution } from '../runtime/execution/execution';
-import { ExecutionId } from '../runtime/execution/executionId';
 import { ExecutionTreeNode } from '../views/explorer/nodes/executionTreeNode';
+import { ExplorerTreeNode } from '../views/explorer/nodes/explorerTreeNode';
+import { MacroTreeNode } from '../views/explorer/nodes/macroTreeNode';
+import { StartupMacroTreeNode } from '../views/startup/nodes/startupMacroTreeNode';
+import { StartupTreeNode } from '../views/startup/nodes/startupTreeNode';
+import { showRunningMacros } from './showRunningMacros';
 
 export async function stopMacro(
-  { log, sources, executions }: Context,
-  executionOrLocator: Execution | ExecutionTreeNode | UriLocator,
+  context: Context,
+  node?: StartupTreeNode | ExplorerTreeNode,
 ): Promise<void> {
-  let canceledExecutionIds: ExecutionId[] | undefined;
-  let logLocator: string;
-
-  const execution =
-    executionOrLocator instanceof ExecutionTreeNode
-      ? executionOrLocator.execution
-      : executionOrLocator instanceof Execution
-        ? executionOrLocator
+  const executionOrUri =
+    node instanceof StartupMacroTreeNode || node instanceof MacroTreeNode
+      ? node.uri
+      : node instanceof ExecutionTreeNode
+        ? node.execution
         : undefined;
-
-  if (execution) {
-    execution.cancel();
-    canceledExecutionIds = [execution.id];
-    logLocator = execution.id;
-  } else {
-    const resolvedUri = resolveUri(executionOrLocator as UriLocator);
-    logLocator = formatDisplayUri(resolvedUri);
-
-    const uri = resolvedUri;
-    const macro = await sources.getMacroFor(uri);
-    if (macro) {
-      const executor = executions.getExecutor(macro.id);
-      if (executor) {
-        canceledExecutionIds = executor.cancelAll().map(({ id }) => id);
-      }
-    }
+  if (!executionOrUri) {
+    context.log.info('Stop: No execution selected');
+    return showRunningMacros(context);
   }
 
-  if (!canceledExecutionIds?.length) {
-    log.info('Stop: No executions to cancel', logLocator);
-  } else {
-    log.info('Stop: Cancellation requested —', ...canceledExecutionIds);
+  if (executionOrUri instanceof Execution) {
+    return stopExecution(context, executionOrUri);
   }
+
+  const logLocator = formatDisplayUri(executionOrUri);
+  const macro = await context.sources.getMacroFor(executionOrUri);
+  if (!macro) {
+    context.log.info('Stop: No executions associated with macro ', logLocator);
+    return;
+  }
+
+  const executor = context.executions.getExecutor(macro.id);
+  if (!executor?.executionCount) {
+    context.log.info('Stop: No executions associated with macro ', logLocator);
+    return;
+  }
+
+  const canceledExecutionIds = executor.cancelAll().map(({ id }) => id);
+  context.log.info('Stop: Cancellation requested', ...canceledExecutionIds);
+}
+
+export function stopExecution({ log }: Context, execution: Execution): void {
+  execution.cancel();
+  log.info('Stop: Cancellation requested', execution.id);
 }

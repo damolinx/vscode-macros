@@ -4,17 +4,19 @@ import { isFileSystemBacked } from '../../../common/uri';
 import { Context } from '../../../context';
 import { Macro } from '../../../runtime/macros/macro';
 import { UriSource } from '../../../runtime/sources/uriSource';
+import { ExplorerTreeNode } from '../../../views/explorer/nodes/explorerTreeNode';
 import { MacroTreeNode } from '../../../views/explorer/nodes/macroTreeNode';
 import { SourceTreeNode } from '../../../views/explorer/nodes/sourceTreeNode';
-import { getExplorerTreeSelectedNode } from '../../../views/views';
+import { resolveExplorerTreeNode } from './utils';
 
 export async function deleteMacroOrSource(
   context: Context,
-  node?: MacroTreeNode | SourceTreeNode,
+  node?: ExplorerTreeNode,
 ): Promise<void> {
-  const targetNode =
-    node ??
-    getExplorerTreeSelectedNode((n) => n instanceof MacroTreeNode || n instanceof SourceTreeNode);
+  const targetNode = resolveExplorerTreeNode(
+    node,
+    (n) => n instanceof MacroTreeNode || n instanceof SourceTreeNode,
+  );
   if (!targetNode || !isFileSystemBacked(targetNode.uri)) {
     context.log.info('Delete: Nothing to delete');
     return;

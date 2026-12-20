@@ -1,13 +1,12 @@
 import * as vscode from 'vscode';
 import { Context } from '../../../context';
 import { StartupMacroTreeNode } from '../../../views/startup/nodes/startupMacroTreeNode';
-import { getExplorerTree, getStartupTreeSelectedNode } from '../../../views/views';
+import { StartupTreeNode } from '../../../views/startup/nodes/startupTreeNode';
+import { getExplorerTree } from '../../../views/views';
+import { resolveStartupTreeNode } from './utils';
 
-export async function removeStartupMacro(
-  context: Context,
-  node?: StartupMacroTreeNode,
-): Promise<void> {
-  const targetNode = node ?? getStartupTreeSelectedNode((n) => n instanceof StartupMacroTreeNode);
+export async function removeStartupMacro(context: Context, node?: StartupTreeNode): Promise<void> {
+  const targetNode = resolveStartupTreeNode(node, (n) => n instanceof StartupMacroTreeNode);
   if (!targetNode) {
     context.log.info('RemoveStartupMacro: No startup macro selected');
     return;

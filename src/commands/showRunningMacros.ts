@@ -5,7 +5,7 @@ import { Context } from '../context';
 import { Execution } from '../runtime/execution/execution';
 import { getExecutionIdDisplayName, getExecutionIdName } from '../runtime/execution/executionId';
 import { showSnapshot } from './showSnapshot';
-import { stopMacro } from './stopMacro';
+import { stopExecution } from './stopMacro';
 
 export async function showRunningMacros(context: Context): Promise<void> {
   const {
@@ -19,7 +19,7 @@ export async function showRunningMacros(context: Context): Promise<void> {
   return new Promise<void>((resolve) => {
     const quickPick = createMacroQuickPick();
     quickPick.onDidAccept(() => {
-      quickPick.selectedItems.forEach(({ execution }) => stopMacro(context, execution!));
+      quickPick.selectedItems.forEach(({ execution }) => stopExecution(context, execution!));
       quickPick.hide();
       resolve();
     });
@@ -61,7 +61,7 @@ export async function showRunningMacros(context: Context): Promise<void> {
     quickPick.onDidTriggerItemButton(async (e) => {
       switch (e.button) {
         case openButton:
-          await showSnapshot(e.item.execution!);
+          await showSnapshot(context, e.item.execution!);
           break;
       }
     });

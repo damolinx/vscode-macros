@@ -2,6 +2,7 @@
 
 ## 0.8.3
 - Add VS Code command ID autocompletion when editing Quick Actions in `settings.json`.
+- Improved tree command selection and fallback handling. 
 
 ## 0.8.2
 - Quick Actions updates:

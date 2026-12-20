@@ -1,13 +1,14 @@
 import { Context } from '../../../context';
 import { StartupMacroTreeNode } from '../../../views/startup/nodes/startupMacroTreeNode';
-import { getStartupTreeSelectedNode } from '../../../views/views';
+import { StartupTreeNode } from '../../../views/startup/nodes/startupTreeNode';
 import { revealInExplorer } from '../revealInExplorer';
+import { resolveStartupTreeNode } from './utils';
 
 export async function revealStartupMacroInExplorer(
   context: Context,
-  node?: StartupMacroTreeNode,
+  node?: StartupTreeNode,
 ): Promise<void> {
-  const targetNode = node ?? getStartupTreeSelectedNode((n) => n instanceof StartupMacroTreeNode);
+  const targetNode = resolveStartupTreeNode(node, (n) => n instanceof StartupMacroTreeNode);
   if (!targetNode) {
     context.log.info('RevealInExplorer: Nothing to reveal');
     return;

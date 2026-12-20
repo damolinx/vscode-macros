@@ -3,14 +3,12 @@ import { formatDisplayUri } from '../../../common/format';
 import { showMacroQuickPick } from '../../../common/ui/dialogs';
 import { Context } from '../../../context';
 import { StartupConfigurationTreeNode } from '../../../views/startup/nodes/startupConfigurationTreeNode';
-import { getExplorerTree, getStartupTreeSelectedNode } from '../../../views/views';
+import { StartupTreeNode } from '../../../views/startup/nodes/startupTreeNode';
+import { getExplorerTree } from '../../../views/views';
+import { resolveStartupTreeNode } from './utils';
 
-export async function addStartupMacro(
-  context: Context,
-  node?: StartupConfigurationTreeNode,
-): Promise<void> {
-  const targetNode =
-    node ?? getStartupTreeSelectedNode((n) => n instanceof StartupConfigurationTreeNode);
+export async function addStartupMacro(context: Context, node?: StartupTreeNode): Promise<void> {
+  const targetNode = resolveStartupTreeNode(node, (n) => n instanceof StartupConfigurationTreeNode);
   if (!targetNode) {
     context.log.info('AddStartupMacro: No startup configuration selected');
     return;

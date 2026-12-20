@@ -4,14 +4,15 @@ import { exists } from '../../../common/fsEx';
 import { isFileSystemBacked, parentUri, uriBasename } from '../../../common/uri';
 import { Context } from '../../../context';
 import { isMacroFile } from '../../../runtime/macros/macroLanguages';
+import { ExplorerTreeNode } from '../../../views/explorer/nodes/explorerTreeNode';
 import { MacroTreeNode } from '../../../views/explorer/nodes/macroTreeNode';
-import { getExplorerTreeSelectedNode } from '../../../views/views';
+import { resolveExplorerTreeNode } from './utils';
 
 export async function renameFile(
   { executions, log, sources }: Context,
-  node?: MacroTreeNode,
+  node?: ExplorerTreeNode,
 ): Promise<void> {
-  const targetNode = node ?? getExplorerTreeSelectedNode((n) => n instanceof MacroTreeNode);
+  const targetNode = resolveExplorerTreeNode(node, (n) => n instanceof MacroTreeNode);
   if (!targetNode || !isFileSystemBacked(targetNode.uri)) {
     log.info('Rename: Nothing to rename');
     return;

@@ -4,17 +4,16 @@ import { exists } from '../../../common/fsEx';
 import { isFileSystemBacked } from '../../../common/uri';
 import { revealUriInOS } from '../../../common/vscodeEx';
 import { Context } from '../../../context';
+import { ExplorerTreeNode } from '../../../views/explorer/nodes/explorerTreeNode';
 import { MacroTreeNode } from '../../../views/explorer/nodes/macroTreeNode';
 import { SourceTreeNode } from '../../../views/explorer/nodes/sourceTreeNode';
-import { getExplorerTreeSelectedNode } from '../../../views/views';
+import { resolveExplorerTreeNode } from './utils';
 
-export async function revealInOS(
-  { log }: Context,
-  node?: MacroTreeNode | SourceTreeNode,
-): Promise<void> {
-  const targetNode =
-    node ??
-    getExplorerTreeSelectedNode((n) => n instanceof MacroTreeNode || n instanceof SourceTreeNode);
+export async function revealInOS({ log }: Context, node?: ExplorerTreeNode): Promise<void> {
+  const targetNode = resolveExplorerTreeNode(
+    node,
+    (n) => n instanceof MacroTreeNode || n instanceof SourceTreeNode,
+  );
   if (!targetNode || !isFileSystemBacked(targetNode.uri)) {
     log.info('RevealInOS: Nothing to reveal');
     return;
