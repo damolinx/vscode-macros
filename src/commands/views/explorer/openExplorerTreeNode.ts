@@ -3,7 +3,7 @@ import { QuickActionMacro } from '../../../runtime/macros/quickAction/quickActio
 import { ExplorerTreeNode } from '../../../views/explorer/nodes/explorerTreeNode';
 import { MacroTreeNode } from '../../../views/explorer/nodes/macroTreeNode';
 import { openMacro } from '../../openMacro';
-import { openQuickAction } from '../../quickActions/openQuickAction';
+import { openQuickAction } from '../../openQuickAction';
 import { resolveExplorerTreeNode } from './utils';
 
 export async function openExplorerTreeMacro(

@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { Context } from '../../context';
+import { Context } from '../context';
 
 export async function createRepl(
   context: Context,

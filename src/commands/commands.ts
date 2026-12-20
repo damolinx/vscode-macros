@@ -6,34 +6,20 @@ import { ExplorerTreeNode } from '../views/explorer/nodes/explorerTreeNode';
 import { StartupTreeNode } from '../views/startup/nodes/startupTreeNode';
 import { addSource } from './addSource';
 import { createMacro, updateEditor } from './createMacro';
+import { createRepl } from './createRepl';
 import { debugActiveEditor, debugMacro } from './debugMacro';
 import { openMacro } from './openMacro';
+import { openQuickActionSettings } from './openQuickActionSettings';
 import { openSettings } from './openSettings';
-import { openQuickActionSettings } from './quickActions/openQuickActionSettings';
-import { createRepl } from './repl/createRepl';
 import { restartMacro } from './restartMacro';
 import { runActiveEditor, runMacro } from './runMacro';
 import { setupSourceDirectory } from './setupSourceDirectory';
 import { showRunningMacros } from './showRunningMacros';
 import { showSnapshot } from './showSnapshot';
 import { stopMacro } from './stopMacro';
-import { addKeyboardShortcut } from './views/explorer/addKeyboardShortcut';
-import { closeEditor } from './views/explorer/closeEditor';
-import { copyCommandId } from './views/explorer/copyCommandId';
-import { copyFile, pasteFile } from './views/explorer/copyPasteFile';
-import { copyPath } from './views/explorer/copyPath';
-import { deleteMacroOrSource } from './views/explorer/deleteMacroOrSource';
-import { openExplorerTreeMacro } from './views/explorer/openExplorerTreeNode';
-import { renameFile } from './views/explorer/renameFile';
-import { revealInOS } from './views/explorer/revealInOS';
-import { saveUntitledFile } from './views/explorer/saveUntitledFile';
-import { setAsStartupMacro } from './views/explorer/setAsStartupMacro';
-import { unsetAsStartupMacro } from './views/explorer/unsetAsStartupMacro';
+import { registerExplorerCommands } from './views/explorer/commands';
 import { revealInExplorer } from './views/revealInExplorer';
-import { addStartupMacro } from './views/startup/addStartupMacro';
-import { openStartupSettings } from './views/startup/openStartupSettings';
-import { removeStartupMacro } from './views/startup/removeStartupMacro';
-import { revealStartupMacroInExplorer } from './views/startup/revealInExplorer';
+import { registerStartupCommands } from './views/startup/commands';
 
 export function registerCommands(context: Context): void {
   const {
@@ -83,50 +69,5 @@ function registerQuickActionCommands(context: Context): void {
   } = vscode;
   context.disposables.push(
     cr('macros.new.quickAction', (_node?: ExplorerTreeNode) => openQuickActionSettings(context)),
-  );
-}
-
-function registerExplorerCommands(context: Context): void {
-  const {
-    commands: { registerCommand: cr },
-  } = vscode;
-  context.disposables.push(
-    cr('macros.explorer.addKeyboardShortcut', (node?: ExplorerTreeNode) =>
-      addKeyboardShortcut(context, node),
-    ),
-    cr('macros.explorer.close', (node?: ExplorerTreeNode) => closeEditor(context, node)),
-    cr('macros.explorer.copyCommandId', (node?: ExplorerTreeNode) => copyCommandId(context, node)),
-    cr('macros.explorer.copy', (node?: ExplorerTreeNode) => copyFile(context, node)),
-    cr('macros.explorer.copyPath', (node?: ExplorerTreeNode) => copyPath(context, node)),
-    cr('macros.explorer.delete', (node?: ExplorerTreeNode) => deleteMacroOrSource(context, node)),
-    cr('macros.explorer.open', (node?: ExplorerTreeNode) => openExplorerTreeMacro(context, node)),
-    cr('macros.explorer.paste', (node?: ExplorerTreeNode) => pasteFile(context, node)),
-    cr('macros.explorer.refresh', () => context.sources.refresh()),
-    cr('macros.explorer.rename', (node?: ExplorerTreeNode) => renameFile(context, node)),
-    cr('macros.explorer.revealInExplorer', (node?: ExplorerTreeNode) => revealInOS(context, node)),
-    cr('macros.explorer.revealInFinder', (node?: ExplorerTreeNode) => revealInOS(context, node)),
-    cr('macros.explorer.revealInFiles', (node?: ExplorerTreeNode) => revealInOS(context, node)),
-    cr('macros.explorer.save', (node?: ExplorerTreeNode) => saveUntitledFile(context, node)),
-    cr('macros.explorer.setAsStartupMacro', (node?: ExplorerTreeNode) =>
-      setAsStartupMacro(context, node),
-    ),
-    cr('macros.explorer.unsetAsStartupMacro', (node?: ExplorerTreeNode) =>
-      unsetAsStartupMacro(context, node),
-    ),
-  );
-}
-
-function registerStartupCommands(context: Context): void {
-  const {
-    commands: { registerCommand: cr },
-  } = vscode;
-  context.disposables.push(
-    cr('macros.startup.addMacro', (node?: StartupTreeNode) => addStartupMacro(context, node)),
-    cr('macros.startup.removeMacro', (node?: StartupTreeNode) => removeStartupMacro(context, node)),
-    cr('macros.startup.refresh', () => context.startupMacros.refresh()),
-    cr('macros.startup.revealInMacrosView', (node?: StartupTreeNode) =>
-      revealStartupMacroInExplorer(context, node),
-    ),
-    cr('macros.startup.settings', (node?: StartupTreeNode) => openStartupSettings(context, node)),
   );
 }

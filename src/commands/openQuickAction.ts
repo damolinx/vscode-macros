@@ -1,8 +1,8 @@
 import * as vscode from 'vscode';
 import { findNodeAtLocation, parseTree } from 'jsonc-parser';
-import { getSettingJsonPath } from '../../common/settingsDocument';
-import { Context } from '../../context';
-import { QUICK_ACTION_CONFIGURATION_KEY } from '../../runtime/sources/quickActionSource';
+import { getSettingJsonPath } from '../common/settingsDocument';
+import { Context } from '../context';
+import { QUICK_ACTION_CONFIGURATION_KEY } from '../runtime/sources/quickActionSource';
 
 export async function openQuickAction(
   _context: Context,
