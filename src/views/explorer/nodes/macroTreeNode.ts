@@ -54,8 +54,8 @@ export class MacroTreeNode implements TreeNode {
   }
 
   public resolveTreeItem(item: vscode.TreeItem): ProviderValue<vscode.TreeItem> {
+    item.command ??= { arguments: [this], command: 'macros.explorer.open', title: 'Open' };
     if (!this.uri.scheme.startsWith('macro-')) {
-      item.command ??= { arguments: [this.uri], command: 'vscode.open', title: 'Open' };
       item.tooltip ??= formatDisplayUri(this.uri);
     } else if (this.macro instanceof QuickActionMacro) {
       const count = this.macro.quickAction.commands?.length;
@@ -66,11 +66,6 @@ export class MacroTreeNode implements TreeNode {
           ? '1 command'
           : `${count} commands`;
       item.tooltip ??= `${label} (${commandLabel})`;
-      item.command ??= {
-        arguments: [this.macro.configurationTarget, this.macro.name],
-        command: '_macros.explorer.quickAction.open',
-        title: 'Open Settings',
-      };
     } else {
       item.tooltip ??= this.macro.name;
     }

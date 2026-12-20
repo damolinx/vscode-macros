@@ -119,6 +119,11 @@
         "category": "Macros"
       },
       {
+      "command": "macros.explorer.open",
+        "title": "Open Selected Macro",
+        "category": "Macros"
+      },
+      {
         "command": "macros.explorer.paste",
         "title": "Paste",
         "category": "Macros",
@@ -453,6 +458,10 @@
         },
         {
           "command": "macros.explorer.delete",
+          "when": "false"
+        },
+        {
+          "command": "macros.explorer.open",
           "when": "false"
         },
         {

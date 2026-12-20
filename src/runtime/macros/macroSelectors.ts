@@ -13,13 +13,12 @@ function buildDocumentSelector(
   const selector: vscode.DocumentFilter[] = [];
 
   for (const language of languages) {
-    selector.push({ scheme: 'untitled', language: language.id });
-
     let extensions = language.extensions;
+
     if (featureOnly) {
-      extensions = extensions
-        .filter((ext) => ext.startsWith('.macro.'))
-        .map((ext) => ext.substring(1));
+      extensions = extensions.filter((ext) => ext.startsWith('.macro.'));
+    } else {
+      selector.push({ scheme: 'untitled', language: language.id });
     }
 
     if (extensions.length > 0) {

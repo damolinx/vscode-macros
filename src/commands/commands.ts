@@ -3,6 +3,7 @@ import { UriLocator } from '../common/uri';
 import { Context } from '../context';
 import { Execution } from '../runtime/execution/execution';
 import { ExecutionTreeNode } from '../views/explorer/nodes/executionTreeNode';
+import { ExplorerTreeNode } from '../views/explorer/nodes/explorerTreeNode';
 import { MacroTreeNode } from '../views/explorer/nodes/macroTreeNode';
 import { SourceTreeNode } from '../views/explorer/nodes/sourceTreeNode';
 import { StartupConfigurationTreeNode } from '../views/startup/nodes/startupConfigurationTreeNode';
@@ -14,7 +15,6 @@ import { createMacro, updateEditor } from './createMacro';
 import { debugActiveEditor, debugMacro } from './debugMacro';
 import { openMacro } from './openMacro';
 import { openSettings } from './openSettings';
-import { openQuickAction } from './quickActions/openQuickAction';
 import { openQuickActionSettings } from './quickActions/openQuickActionSettings';
 import { createRepl } from './repl/createRepl';
 import { restartMacro } from './restartMacro';
@@ -27,6 +27,7 @@ import { closeEditor } from './views/explorer/closeEditor';
 import { copyFile, pasteFile } from './views/explorer/copyPasteFile';
 import { copyPath } from './views/explorer/copyPath';
 import { deleteMacroOrSource } from './views/explorer/deleteMacroOrSource';
+import { openExplorerTreeMacro } from './views/explorer/openExplorerTreeNode';
 import { renameFile } from './views/explorer/renameFile';
 import { revealInOS } from './views/explorer/revealInOS';
 import { saveUntitledFile } from './views/explorer/saveUntitledFile';
@@ -90,9 +91,6 @@ function registerQuickActionCommands(context: Context): void {
     commands: { registerCommand: cr },
   } = vscode;
   context.disposables.push(
-    cr('_macros.explorer.quickAction.open', (target: vscode.ConfigurationTarget, name: string) =>
-      openQuickAction(context, name, target),
-    ),
     cr('macros.new.quickAction', (_node?: SourceTreeNode) => openQuickActionSettings(context)),
   );
 }
@@ -110,6 +108,7 @@ function registerExplorerCommands(context: Context): void {
     cr('macros.explorer.delete', (node?: MacroTreeNode | SourceTreeNode) =>
       deleteMacroOrSource(context, node),
     ),
+    cr('macros.explorer.open', (node?: ExplorerTreeNode) => openExplorerTreeMacro(context, node)),
     cr('macros.explorer.paste', (node?: MacroTreeNode | SourceTreeNode) =>
       pasteFile(context, node),
     ),
