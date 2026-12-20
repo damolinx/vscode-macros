@@ -1,4 +1,6 @@
 import * as vscode from 'vscode';
+import { findNodeAtLocation, parseTree } from 'jsonc-parser';
+import { getSettingJsonPath } from '../../common/settingsDocument';
 import { Context } from '../../context';
 import { QUICK_ACTION_CONFIGURATION_KEY } from '../../runtime/sources/quickActionSource';
 
@@ -27,24 +29,40 @@ export async function openQuickAction(
       throw new Error(`Unsupported ConfigurationTarget: ${target}`);
   }
 
-  await revealSettingInActiveEditor(name);
+  revealQuickActionInActiveEditor(name);
 }
 
-async function revealSettingInActiveEditor(quickActionName: string): Promise<void> {
+function revealQuickActionInActiveEditor(quickActionName: string): void {
   const editor = vscode.window.activeTextEditor;
   if (!editor) {
     return;
   }
 
-  const text = editor.document.getText();
-  const startOffset = editor.document.offsetAt(editor.selection.active);
-  const offset = text.indexOf(`"${quickActionName}"`, startOffset);
-  if (offset < 0) {
+  const jsonPath = getSettingJsonPath(
+    editor.document,
+    QUICK_ACTION_CONFIGURATION_KEY,
+    quickActionName,
+  );
+  if (!jsonPath) {
+    return;
+  }
+
+  const root = parseTree(editor.document.getText());
+  if (!root) {
+    return;
+  }
+
+  const node = findNodeAtLocation(root, jsonPath);
+  if (!node?.parent) {
+    return;
+  }
+
+  const offset = node.parent.children?.[0]?.offset;
+  if (offset === undefined) {
     return;
   }
 
   const position = editor.document.positionAt(offset);
-
   editor.selection = new vscode.Selection(position, position);
   editor.revealRange(new vscode.Range(position, position), vscode.TextEditorRevealType.InCenter);
 }

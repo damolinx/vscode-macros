@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { findNodeAtOffset, getNodePath, parseTree } from 'jsonc-parser';
 import { Lazy } from '../common/lazy';
+import { SettingsDocumentSelector } from '../common/settingsDocument';
 import { Context } from '../context';
 import { CommandMetadata, loadCommandMetadata } from './commandMetadata';
 
@@ -9,11 +10,7 @@ export function registerQuickActionCommandCompletionProvider(context: Context): 
 
   context.disposables.push(
     provider,
-    vscode.languages.registerCompletionItemProvider(
-      { language: 'jsonc', pattern: '**/settings.json' },
-      provider,
-      '"',
-    ),
+    vscode.languages.registerCompletionItemProvider(SettingsDocumentSelector, provider, '"'),
   );
 }
 
