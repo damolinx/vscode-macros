@@ -19,6 +19,11 @@ async function main() {
     keepNames: true,
     sourcemap: !production,
     sourcesContent: false,
+
+    alias: {
+      // Needed until jsonc-parser 4 removes the UMD build.
+      'jsonc-parser': 'jsonc-parser/lib/esm/main.js',
+    },
   });
 }
 
