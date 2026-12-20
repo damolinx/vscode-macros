@@ -863,6 +863,7 @@
     ]
   },
   "scripts": {
+    "audit": "npm audit --omit=dev",
     "compile": "npm run ts:check-types && npm run ts:compile",
     "lint": "eslint \"src/**/*.ts\" --fix",
     "lint-res": "eslint \"resources/**/*.{js,ts}\" --fix",
@@ -871,7 +872,7 @@
     "ts:compile": "tsc -p ./",
     "ts:watch": "tsc -w -p ./",
     "vsce-package": "vsce package",
-    "vscode:prepublish": "npm run ts:check-types && node esbuild.mjs --production",
+    "vscode:prepublish": "npm run audit && npm run ts:check-types && node esbuild.mjs --production",
     "watch": "npm run ts:watch"
   },
   "dependencies": {
@@ -904,7 +905,6 @@
     "diff": "^8.0.3",
     "glob": "^14.0.6",
     "js-yaml": "^4.1.1",
-    "minimatch": ">=11.0.8",
     "serialize-javascript": "^7.0.2",
     "uuid": "^14.0.0"
   }
