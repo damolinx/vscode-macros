@@ -60,8 +60,10 @@ declare global {
        * @param cmds Commands to execute. Each command may be specified as either:
        * - a string command ID
        * - a `[id, ...args]` tuple providing the command ID and its arguments.
-       * @returns A promise resolving to an array of results, one per command. If 
+       * @returns A promise resolving to an array of results, one per command. If
        * execution is cancelled, collected results are returned.
+       * @deprecated Since 0.8.3. Use Quick Actions for declarative command sequences or
+       * `vscode.commands.executeCommand()` in code macros. Scheduled for removal in 0.9.0.
        */
       executeCommands(...cmds: (string | [id: string, ...args: any[]])[]): Promise<any[]>;
     };

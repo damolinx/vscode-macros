@@ -1,8 +1,9 @@
 # Changelog
 
 ## 0.8.3
-- Add VS Code command ID autocompletion when editing Quick Actions in `settings.json`.
-- Improved tree command selection and fallback handling. 
+- Add VS Code command ID autocompletion when editing Quick Actions in settings files.
+- Improve tree command selection and fallback handling.
+- Deprecate `macros.commands.executeCommands` in favor of Quick Actions and removed its starter template.
 
 ## 0.8.2
 - Quick Actions updates:
