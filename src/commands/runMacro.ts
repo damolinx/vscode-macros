@@ -12,7 +12,7 @@ import { activeMacroEditor } from './utils';
 export async function runMacro(
   context: Context,
   locator?: UriLocator,
-  options?: { ignoreDiagnosticErrors?: true; startup?: true },
+  options?: { debug?: true; ignoreDiagnosticErrors?: true; startup?: true },
 ): Promise<void> {
   const uri = locator
     ? resolveUri(locator)
@@ -49,7 +49,7 @@ export async function runMacro(
 export async function executeMacro(
   context: Context,
   macro: Macro,
-  options?: { startup?: true },
+  options?: { debug?: true; startup?: true },
 ): Promise<void> {
   const executor = context.executions.ensureExecutor(macro);
   try {

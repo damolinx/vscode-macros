@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { loadRenderers } from './api/window/renderers';
 import { registerCommands } from './commands/commands';
+import { initializeDebugAttach } from './commands/debugMacro';
 import { Context } from './context';
 import { registerContextValueHandlers } from './contextValues';
 import { registerContributions } from './contributions/contributions';
@@ -20,6 +21,11 @@ export async function activate(extensionContext: vscode.ExtensionContext): Promi
 
   await loadRenderers(context);
 
-  // DO NOT await, macros might be long running or blocking
-  runStartupMacros(context);
+  // Do not run startup macros in a dedicated debugging instance.
+  if (await initializeDebugAttach(context)) {
+    context.log.info('Running as a macro debugging instance. Skipping startup macros.');
+  } else {
+    // Do not await; startup macros may be long-running or blocking.
+    void runStartupMacros(context);
+  }
 }

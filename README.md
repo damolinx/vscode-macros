@@ -4,7 +4,7 @@ This extension provides tools for automating and extending VS Code without build
 
 For traditional macro scenarios, create [**Quick Actions**](#quick-actions), reusable automations that execute sequences of existing VS Code commands and can be defined directly in User or Workspace settings.
 
-For more advanced automation, write [**JavaScript or TypeScript macros**](#writing-macro-code). Macros run within the extension host and have access to VS Code extensibility APIs and selected Node.js APIs, enabling custom logic, external integrations, and custom user interfaces.
+For more advanced automation, write [**JavaScript or TypeScript macros**](#writing-macro-code). Macros run within the extension host and have access to VS Code extensibility APIs and selected Node.js APIs, enabling custom logic, external integrations, and custom user interfaces. These macros can also be debugged from a VS Code environment, with support for breakpoints, variable inspection, and step-by-step execution.
 
 <p align=center>
   <img width="600" alt="VS Code with Macros and Startup Macros tree views, a Macro REPL Terminal and a macro editor open" src="https://github.com/user-attachments/assets/f075d80b-a21f-4201-b7c7-1ce3b2bf7707" />
@@ -107,6 +107,8 @@ async function main() {
 // No await — return the Promise so the macro engine can run it
 main()
 ```
+
+To troubleshoot script macros, use **Macros: Debug Macro** to run them with debugger support. See [Debugging a Macro](#debugging-a-macro) for details.
 
 [↑ Back to top](#table-of-contents)
 
@@ -313,6 +315,8 @@ Startup macros let you customize your environment immediately when it is launche
 
 Startup macros are configured through the `macros.startupMacros` setting at the Global, Workspace, or Workspace Folder level. The setting is additive across scopes, but it deduplicates entries, so each startup macro is run only once.
 
+Startup macros are not executed in dedicated debugging instances launched by Macros.
+
 ### Running a Macro on Startup
 
 You can configure startup macros in several ways, depending on whether you prefer using settings directly or managing them through the UI:
@@ -393,8 +397,8 @@ Some useful commands:
 
 | Command | Description |
 |--------|-------------|
-| **Debug Active File as Macro** | Debug the current editor as a macro (the document will be saved before running). |
-| **Debug Macro** | Select a macro file to debug. |
+| **Debug Active File as Macro** | Debug the current editor as a macro in its existing VS Code environment (the document is saved before running). |
+| **Debug Macro** | Select a macro to debug in its existing VS Code environment. |
 
 #### Development
 
@@ -508,7 +512,7 @@ Views such as sidebars and panels cannot be created dynamically; they must be de
 
 [↑ Back to top](#table-of-contents)
 
-## Available View IDs
+### Available View IDs
 
 The following views are statically registered and available for use:
 
@@ -592,16 +596,17 @@ GitHub URLs containing matching `*/blob/*` are automatically converted to their 
 
 ## Debugging a Macro
 
-### Debugger
-This follows the [debugging workflow for extensions](https://code.visualstudio.com/api/get-started/your-first-extension#debugging-the-extension): the VS Code instance to debug from launches a second **Extension Development Host** instance, it is on the latter where your run the macro but on the former where the debugger exists. The **Macros: Debug Macro** command sets up this workflow.
+Use the **Macros: Debug Macro** command to debug JavaScript or TypeScript macros in their current VS Code environment.
 
-There are a few things to keep in mind:
+If debugging is already enabled for the current VS Code instance, the macro runs immediately. Otherwise, Macros launches a separate VS Code instance, attaches its debugger to the original instance, and prompts you to run the macro when ready.
 
-* You cannot open a given workspace more than once, even from different IDE instances. This means you might need to close and reopen the workspace for your macro scenario in the **Extension Development Host** instance.
+The macro always executes in the original VS Code instance, preserving its workspace, open editors, and extension state. The dedicated debugger window uses a separate, persistent VS Code profile stored in `${userHome}/.vscode-macros-debugger`. Its settings and sign-in state are preserved across debugging sessions. This folder can be deleted when the debugger is not running to reset the profile.
 
-* The macro you start with **Debug Macro** is not run automatically in the new instance, unless it is a startup macro, because the execution / repro context is unknown.
+### Breakpoints
 
-Debugging support currently relies on the standard VS Code extension debugging workflow. More streamlined macro debugging is being investigated for a future release.
+Set breakpoints in the macro's source file before running it. When a separate debugging instance is launched, the macro file is opened automatically.
+
+TypeScript debugging relies on source maps, which may occasionally cause breakpoint or source-location inconsistencies. When reusing an existing debugger, setting `"resolveSourceMapLocations": null` in the debug configuration may help. Reload the debugger's VS Code window after changing this setting. Alternatively, use a `debugger;` statement to pause execution directly, although this may open the generated JavaScript rather than the original TypeScript source.
 
 [↑ Back to top](#table-of-contents)
 

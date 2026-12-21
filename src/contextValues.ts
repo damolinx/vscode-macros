@@ -1,6 +1,5 @@
 import * as vscode from 'vscode';
-// import { MACROS_EXT_DEBUG_VAR } from './commands/debugMacro';
-import { MACROS_EXT_DEBUG_VAR } from './commands/debugMacro';
+import { MACROS_DEBUG_ATTACH } from './commands/debugMacro';
 import { areUriEqual } from './common/uri';
 import { Context } from './context';
 import { isFeatureMacroFile, isMacroLanguage } from './runtime/macros/macroLanguages';
@@ -13,9 +12,9 @@ export function registerContextValueHandlers(context: Context): void {
 
 async function registerInDebugMode(context: Context): Promise<void> {
   const contextKey = 'macros:inDebugMode';
-  const inDebugMode = process.env[MACROS_EXT_DEBUG_VAR]?.trim();
+  const inDebugMode = process.env[MACROS_DEBUG_ATTACH]?.trim();
   if (inDebugMode) {
-    context.log.warn('Running macros in Debug Mode');
+    context.log.info('Running in Debug Mode');
     await setContextValue(contextKey, inDebugMode);
   }
 }

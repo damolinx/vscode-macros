@@ -16,11 +16,11 @@ export class SandboxRunner<TExecution extends Execution = Execution> extends Run
     const options: vm.RunningScriptOptions = {
       filename: getExecutionSourceName(execution),
     };
-    const code = execution.snapshot.executableCode;
+    const { executableCode } = execution.snapshot;
 
     const runPromise = this.shouldShareExecutionContext(execution)
-      ? this.executeInSharedContext(code, context, options)
-      : vm.runInNewContext(code, context, options);
+      ? this.executeInSharedContext(executableCode, context, options)
+      : vm.runInNewContext(executableCode, context, options);
 
     const result = await runPromise;
     return result;

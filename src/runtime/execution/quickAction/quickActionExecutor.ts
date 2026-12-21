@@ -6,7 +6,6 @@ import { SourceId } from '../../sources/sourceId';
 import { SandboxRunner } from '../code/sandboxRunner';
 import { Execution } from '../execution';
 import { getExecutionIdFromUri } from '../executionId';
-import { ExecutionOptions } from '../executionOptions';
 import { ExecutionRequest, Executor } from '../executor';
 
 export class QuickActionExecutor extends Executor<QuickActionMacroId> {
@@ -16,7 +15,7 @@ export class QuickActionExecutor extends Executor<QuickActionMacroId> {
 
   protected override async createExecution(
     executionIndex: number,
-    request?: ExecutionRequest<ExecutionOptions> | undefined,
+    request?: ExecutionRequest,
   ): Promise<Execution<QuickActionSnapshot>> {
     const macro = await this.context.sources.getMacroById(this.macroId);
     if (!macro) {
@@ -26,10 +25,9 @@ export class QuickActionExecutor extends Executor<QuickActionMacroId> {
       throw new Error(`Expected QuickActionMacro but got ${macro.constructor.name}.`);
     }
 
-    const startup = request?.startup === true;
     const snapshot = macro.getSnapshot();
-    const executionId = getExecutionIdFromUri(macro.uri, executionIndex, startup);
-    const execution = new Execution(executionId, snapshot, startup);
+    const executionId = getExecutionIdFromUri(macro.uri, executionIndex, request?.startup);
+    const execution = new Execution(executionId, snapshot, request);
     return execution;
   }
 }

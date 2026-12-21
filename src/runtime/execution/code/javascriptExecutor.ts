@@ -25,10 +25,9 @@ export class JavaScriptExecutor extends Executor<CodeMacroId> {
       throw new Error(`Expected CodeMacro but got ${macro.constructor.name}.`);
     }
 
-    const startup = request?.startup === true;
     const snapshot = await macro.getSnapshot();
-    const executionId = getExecutionIdFromUri(snapshot.macroUri, executionIndex, startup);
-    const execution = new Execution(executionId, snapshot, startup);
+    const executionId = getExecutionIdFromUri(snapshot.macroUri, executionIndex, request?.startup);
+    const execution = new Execution(executionId, snapshot, request);
     return execution;
   }
 

@@ -23,7 +23,7 @@ export class CodeSnapshot extends MacroSnapshot<CodeMacroId> {
     this.content = document.getText();
     this.executableCodeCache = new Lazy(() => {
       if (this.macroLanguageId !== 'typescript') {
-        return this.content.trimEnd();
+        return this.content;
       }
       try {
         return transpileOrThrow(this.content, this.macroUri);
@@ -36,7 +36,7 @@ export class CodeSnapshot extends MacroSnapshot<CodeMacroId> {
 
   /**
    * Gets executable representation of {@link content}.
-   * - For JavaScript, this is the code itself, end-trimmed.
+   * - For JavaScript, this is the code itself.
    * - For TypeScript, this is the transpiled version. Transpilation result is
    *   cached, and a failed result will end on error every time.
    */

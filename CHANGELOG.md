@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.8.3
+- Rework macro debugging to execute in the current VS Code session, preserving its workspace and extension state.
 - Add VS Code command ID autocompletion when editing Quick Actions in settings files.
 - Improve tree command selection and fallback handling.
 - Deprecate `macros.commands.executeCommands` in favor of Quick Actions and removed its starter template.

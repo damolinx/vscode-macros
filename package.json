@@ -2,7 +2,7 @@
   "name": "damolinx-macros",
   "displayName": "Macros for VS Code",
   "description": "Automation tools for VS Code, from simple command sequences to JavaScript and TypeScript macros.",
-  "version": "0.8.2",
+  "version": "0.999.16",
   "publisher": "damolinx",
   "icon": "resources/images/icon.png",
   "repository": {

@@ -1,6 +1,5 @@
 import * as vscode from 'vscode';
 import * as ts from 'typescript';
-import { uriBasename } from '../../../../common/uri';
 import { TranspilationError } from './transpilationError';
 
 export type TranspileResult =
@@ -10,11 +9,12 @@ export function transpile(input: string, uri?: vscode.Uri): TranspileResult {
   const { diagnostics, outputText } = ts.transpileModule(input, {
     compilerOptions: {
       inlineSourceMap: true,
+      inlineSources: true,
       module: ts.ModuleKind.CommonJS,
       removeComments: true,
       target: ts.ScriptTarget.ES2025,
     },
-    fileName: uri && uriBasename(uri),
+    fileName: uri?.fsPath,
     reportDiagnostics: true,
   });
 

@@ -7,14 +7,18 @@ export class Execution<TSnapshot extends MacroSnapshot = MacroSnapshot>
 {
   private _startedOn?: number;
   private readonly cts: vscode.CancellationTokenSource;
+  public readonly debug?: true;
+  public readonly startup?: true;
   public readonly macroDisposables: vscode.Disposable[];
 
   public constructor(
     public readonly id: ExecutionId,
     public readonly snapshot: TSnapshot,
-    public readonly startup: boolean,
+    { debug, startup }: { debug?: true; startup?: true } = {},
   ) {
     this.cts = new vscode.CancellationTokenSource();
+    this.debug = debug;
+    this.startup = startup;
     this.macroDisposables = [];
   }
 

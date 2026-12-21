@@ -9,6 +9,7 @@ import { Runner } from './runner';
 import { SingletonMacroAlreadyRunningError } from './singletonMacroAlreadyRunningError';
 
 export interface ExecutionRequest<TOptions extends ExecutionOptions = ExecutionOptions> {
+  debug?: true;
   options?: TOptions;
   startup?: true;
 }

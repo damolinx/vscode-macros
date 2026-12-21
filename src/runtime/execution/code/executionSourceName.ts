@@ -4,13 +4,21 @@ import { getExecutionIdDisplayName } from '../executionId';
 
 export function getExecutionSourceName({
   id,
+  debug,
   snapshot: { macroUri, macroLanguageId },
 }: Execution): string {
+  if (debug) {
+    return macroLanguageId === 'typescript'
+      ? macroUri.fsPath.replace(/\.ts$/, '.js')
+      : macroUri.fsPath;
+  }
+
   const parentName = uriBasename(parentUri(macroUri));
   const filename =
     macroLanguageId === 'typescript'
       ? `[${getExecutionIdDisplayName(id)}] ${parentName}/${uriBasename(macroUri, true)}.js`
       : `${parentName}/${uriBasename(macroUri)}`;
+
   return filename;
 }
 
