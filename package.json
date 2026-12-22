@@ -88,7 +88,7 @@
       },
             {
         "command": "macros.explorer.addKeyboardShortcut",
-        "title": "Add Keyboard Shortcut…",
+        "title": "Add Keyboard Shortcut …",
         "category": "Macros",
         "icon": "$(keyboard)"
       },
@@ -137,7 +137,7 @@
       },
       {
         "command": "macros.explorer.rename",
-        "title": "Rename…",
+        "title": "Rename …",
         "category": "Macros"
       },
       {
@@ -202,13 +202,13 @@
       },
       {
         "command": "macros.new.source",
-        "title": "Add Folder…",
+        "title": "Add Folder …",
         "category": "Macros",
         "icon": "$(new-folder)"
       },
       {
         "command": "macros.open",
-        "title": "Open Macro…",
+        "title": "Open Macro …",
         "category": "Macros"
       },
       {
@@ -270,7 +270,7 @@
       },
       {
         "command": "macros.startup.addMacro",
-        "title": "Add Startup Macro…",
+        "title": "Add Startup Macro …",
         "category": "Macros",
         "icon": "$(add)"
       },

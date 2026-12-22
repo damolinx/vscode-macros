@@ -314,9 +314,9 @@ The virtual **Temporary** library is used to manage all *untitled* documents. Ma
 
 ### Adding a Library
 
-* **Option 1**: From [Macros view](#macros-view) title bar, use the **Add Folder…** action.
+* **Option 1**: From [Macros view](#macros-view) title bar, use the **Add Folder …** action.
 
-* **Option 2**: From the [Command Palette](https://code.visualstudio.com/docs/getstarted/userinterface#_command-palette), use the **Macros: Add Folder…** command.
+* **Option 2**: From the [Command Palette](https://code.visualstudio.com/docs/getstarted/userinterface#_command-palette), use the **Macros: Add Folder …** command.
 
 * **Option 3**: Edit the `macros.sourceDirectories` setting. You can use the **Macros: Source Directories** entry in the [Settings Editor](https://code.visualstudio.com/docs/configure/settings).
 
@@ -435,7 +435,7 @@ Some useful commands:
 | Command | Description |
 |--------|-------------|
 | **Fill File with Template** | Initialize an existing file with example macro content. |
-| **Open Macro…** | Open a macro file by selecting from a dropdown. |
+| **Open Macro …** | Open a macro file by selecting from a dropdown. |
 | **New Macro** | Create a new file pre-filled with example macro content. |
 | **Show Running Macros** | View and manage currently running macros. |
 
