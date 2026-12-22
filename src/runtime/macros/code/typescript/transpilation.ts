@@ -22,7 +22,7 @@ export function transpile(input: string, uri?: vscode.Uri): TranspileResult {
 
   function stripTranspilerPrologue(outputText: string): string {
     return outputText
-      .replace(/^"use strict";\s*/, '')
+      .replace(/^"use strict";/, '')
       .replace(
         /Object\.defineProperty\s*\(\s*exports\s*,\s*"__esModule"\s*,\s*{\s*value:\s*true\s*}\s*\);?/g,
         '',
