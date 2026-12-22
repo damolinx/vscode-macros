@@ -18,6 +18,7 @@ export async function addStartupMacro(context: Context, node?: StartupTreeNode):
     hideConfigure: true,
     hideOpenPerItem: true,
     sourceFilter: {
+      excludeQuickActions: true,
       excludeUntitled: true,
     },
   });

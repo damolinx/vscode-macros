@@ -171,11 +171,7 @@ function createMacroQuickPickItems(
 }
 
 async function getMacros(context: Context, filter?: SourceFilter): Promise<GroupedMacros> {
-  const macros = await context.sources.getMacrosWithSources({
-    ...filter,
-    excludeQuickActions: true, // TODO: need a protocol handler
-  });
-
+  const macros = await context.sources.getMacrosWithSources(filter);
   const grouped: GroupedMacros = {};
   for (const { macro, source } of macros) {
     (grouped[source.id] ??= { source, macros: [] }).macros.push(macro);

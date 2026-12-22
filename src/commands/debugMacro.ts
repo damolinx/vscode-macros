@@ -70,6 +70,9 @@ export async function debugMacro(context: Context, locator?: UriLocator): Promis
     : await showMacroUriQuickPick(context, {
         activeId: context.mruMacro?.id,
         placeHolder: 'Select a macro to debug',
+        sourceFilter: {
+          excludeQuickActions: true,
+        },
       });
   if (!uri) {
     return false;

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.8.4
+- Improve macro selection dialogs with Quick Action support.
+
 ## 0.8.3
 - Rework macro debugging to execute in the current VS Code session, preserving its workspace and extension state.
 - Add VS Code command ID autocompletion when editing Quick Actions in settings files.

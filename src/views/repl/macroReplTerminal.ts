@@ -71,6 +71,9 @@ export class MacroReplTerminal implements vscode.Pseudoterminal, vscode.Disposab
             hideConfigure: true,
             hideOpenPerItem: true,
             placeHolder: 'Select a macro to load',
+            sourceFilter: {
+              excludeQuickActions: true,
+            },
           }),
         saveHistory: (content: string, languageId: string) =>
           createTextDocument({

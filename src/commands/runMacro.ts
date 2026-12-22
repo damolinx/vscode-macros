@@ -1,12 +1,13 @@
 import * as vscode from 'vscode';
 import { showMacroErrorMessage } from '../common/ui/errors';
-import { showMacroUriQuickPick } from '../common/ui/macroQuickPick';
+import { showMacroQuickPick } from '../common/ui/macroQuickPick';
 import { isUntitled, resolveUri, UriLocator } from '../common/uri';
 import { Context } from '../context';
 import { JavaScriptExecutor } from '../runtime/execution/code/javascriptExecutor';
 import { SingletonMacroAlreadyRunningError } from '../runtime/execution/singletonMacroAlreadyRunningError';
 import { CodeSnapshot } from '../runtime/macros/code/codeSnapshot';
 import { Macro } from '../runtime/macros/macro';
+import { QuickActionMacro } from '../runtime/macros/quickAction/quickActionMacro';
 import { activeMacroEditor } from './utils';
 
 export async function runMacro(
@@ -14,18 +15,27 @@ export async function runMacro(
   locator?: UriLocator,
   options?: { debug?: true; ignoreDiagnosticErrors?: true; startup?: true },
 ): Promise<void> {
-  const uri = locator
-    ? resolveUri(locator)
-    : await showMacroUriQuickPick(context, {
+  const macro = locator
+    ? await context.sources.getMacroFor(resolveUri(locator))
+    : await showMacroQuickPick(context, {
         activeId: context.mruMacro?.id,
         placeHolder: 'Select a macro to run',
       });
-  if (!uri) {
+
+  if (!macro) {
+    if (locator) {
+      throw new Error('BUG: Inconsistent source<>URL selection');
+    }
     return;
   }
 
-  if (!options?.ignoreDiagnosticErrors && hasDiagnosticErrors(uri)) {
+  if (
+    !(macro instanceof QuickActionMacro) &&
+    !options?.ignoreDiagnosticErrors &&
+    hasDiagnosticErrors(macro.uri)
+  ) {
     const yesOption: vscode.MessageItem = { title: 'Run Anyway' };
+
     if (
       (await vscode.window.showWarningMessage(
         'This macro contains errors. Do you still want to run it?',
@@ -36,11 +46,6 @@ export async function runMacro(
     ) {
       return;
     }
-  }
-
-  const macro = await context.sources.getMacroFor(uri);
-  if (!macro) {
-    throw new Error('BUG: Inconsistent source<>URL selection');
   }
 
   await executeMacro(context, macro, options);
