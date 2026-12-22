@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import * as fs from 'fs';
 import { Configuration } from './configuration';
 import { ExecutionManager } from './runtime/execution/executionManager';
 import { MacroId } from './runtime/macros/macroId';
@@ -33,5 +34,18 @@ export class Context {
 
   public get isRemote(): boolean {
     return Boolean(vscode.env.remoteName);
+  }
+
+  /**
+   * Read file from packaged `resources/` files.
+   */
+  public async readResource(...pathSegments: string[]): Promise<string> {
+    const uri = vscode.Uri.joinPath(
+      this.extensionContext.extensionUri,
+      'resources',
+      ...pathSegments,
+    );
+    const content = await fs.promises.readFile(uri.fsPath, 'utf8');
+    return content;
   }
 }

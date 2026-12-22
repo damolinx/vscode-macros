@@ -1,6 +1,5 @@
 import * as vscode from 'vscode';
 import { LazyDisposable } from '../common/lazy';
-import { readFile } from '../common/resources';
 import { showSourceQuickPick } from '../common/ui/sourceQuickPick';
 import { parentUri, resolveUri, UriLocator } from '../common/uri';
 import { Context } from '../context';
@@ -103,7 +102,7 @@ export async function setupSourceDirectory(
         (d) => d.getText(),
         () => '',
       ),
-      readFile(context.extensionContext, source),
+      context.readResource(source),
     ]);
     if (currentContents === newContents) {
       return false;

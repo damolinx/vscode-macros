@@ -1,4 +1,3 @@
-import { readFile } from '../../common/resources';
 import { Context } from '../../context';
 import { isElement } from './elements/elementNode';
 import { RenderableNode } from './node';
@@ -18,16 +17,16 @@ export const SUPPORTED_RENDERERS: readonly string[] = [
 
 export const RendererScripts = new Map<string, Script>();
 
-export async function loadRenderers({ extensionContext, log }: Context): Promise<void> {
+export async function loadRenderers(context: Context): Promise<void> {
   const start = performance.now();
   await Promise.all(
     SUPPORTED_RENDERERS.map(async (kind) => {
       const path = `${MACRO_RENDERERS_DIR_RESOURCE}/${kind}.js`;
-      const code = await readFile(extensionContext, path);
+      const code = await context.readResource(path);
       RendererScripts.set(kind, new Script(code as CodeStr, false));
     }),
   );
-  log.debug(`Loaded UI component renderers in ${(performance.now() - start).toFixed(1)}ms`);
+  context.log.debug(`Loaded UI component renderers in ${(performance.now() - start).toFixed(1)}ms`);
 }
 
 export function resolveRenderers(renderableNodes: RenderableNode[]): ScriptNode[] {
