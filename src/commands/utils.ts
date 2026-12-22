@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { MacroFilter } from '../common/ui/dialogs';
+import { MacroFilter } from '../common/ui/macroOpenDialog';
 import { saveTextEditor } from '../common/vscodeEx';
 
 export async function activeMacroEditor(

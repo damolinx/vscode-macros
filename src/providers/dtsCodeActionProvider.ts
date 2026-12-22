@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 import { get } from 'https';
 import { formatDisplayUri } from '../common/format';
 import { exists } from '../common/fsEx';
-import { MacroFilter } from '../common/ui/dialogs';
+import { MacroFilter } from '../common/ui/macroOpenDialog';
 import { isUntitled, parentUri, resolveUri, uriBasename, UriLocator } from '../common/uri';
 import { revealUriInOS, saveTextEditor } from '../common/vscodeEx';
 import { Context } from '../context';

@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { formatDisplayUri } from '../../../common/format';
-import { showMacroQuickPick } from '../../../common/ui/dialogs';
+import { showMacroQuickPick } from '../../../common/ui/macroQuickPick';
 import { Context } from '../../../context';
 import { StartupConfigurationTreeNode } from '../../../views/startup/nodes/startupConfigurationTreeNode';
 import { StartupTreeNode } from '../../../views/startup/nodes/startupTreeNode';
@@ -14,24 +14,24 @@ export async function addStartupMacro(context: Context, node?: StartupTreeNode):
     return;
   }
 
-  const uri = await showMacroQuickPick(context.sources, {
+  const macro = await showMacroQuickPick(context, {
     hideConfigure: true,
     hideOpenPerItem: true,
-    hideUntitled: true,
+    sourceFilter: {
+      excludeUntitled: true,
+    },
   });
-  if (!uri) {
+  if (!macro) {
     return;
   }
 
-  const macroId = context.sources.getMacroIdFor(uri);
-  if (!macroId) {
-    const displayUri = formatDisplayUri(uri);
+  if (!macro.id) {
+    const displayUri = formatDisplayUri(macro.uri);
     context.log.debug(`AddStartupMacro: No MacroId could be resolved for '${displayUri}'`);
     throw new Error(`Unable to add startup macro '${displayUri}'`);
   }
 
-  const result = await context.startupMacros.register(targetNode.configurationTarget, macroId);
-
+  const result = await context.startupMacros.register(targetNode.configurationTarget, macro.id);
   let message: string;
   if (result[0].added) {
     // Update explorer so node actions refresh

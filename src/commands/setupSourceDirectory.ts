@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { LazyDisposable } from '../common/lazy';
 import { readFile } from '../common/resources';
-import { selectSourceDirectory } from '../common/ui/selectMacroFile';
+import { showSourceQuickPick } from '../common/ui/sourceQuickPick';
 import { parentUri, resolveUri, UriLocator } from '../common/uri';
 import { Context } from '../context';
 import { isFeatureMacroFile } from '../runtime/macros/macroLanguages';
@@ -63,7 +63,7 @@ export async function setupSourceDirectory(
   locator?: UriLocator,
   suppressNotifications?: true,
 ): Promise<void> {
-  const uri = locator ? resolveUri(locator) : await selectSourceDirectory(context.sources);
+  const uri = locator ? resolveUri(locator) : await showSourceQuickPick(context);
   if (!uri) {
     return;
   }

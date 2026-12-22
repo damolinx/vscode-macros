@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { exists } from '../common/fsEx';
-import { createGroupedQuickPickItems } from '../common/ui/ui';
+import { createGroupedQuickPickItems } from '../common/ui/groupedQuickPickItems';
 import { areUriEqual, isUntitled, resolveUri, UriLocator } from '../common/uri';
 import { showTextDocument } from '../common/vscodeEx';
 import { Context } from '../context';

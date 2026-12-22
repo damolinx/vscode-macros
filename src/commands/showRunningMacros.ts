@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { formatStartTimestampLabel } from '../common/format';
-import { createGroupedQuickPickItems } from '../common/ui/ui';
+import { createGroupedQuickPickItems } from '../common/ui/groupedQuickPickItems';
 import { Context } from '../context';
 import { Execution } from '../runtime/execution/execution';
 import { getExecutionIdDisplayName, getExecutionIdName } from '../runtime/execution/executionId';

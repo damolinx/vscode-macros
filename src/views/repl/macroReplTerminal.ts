@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { showMacroQuickPick } from '../../common/ui/dialogs';
+import { showMacroUriQuickPick } from '../../common/ui/macroQuickPick';
 import { createTextDocument } from '../../common/vscodeEx';
 import { Context } from '../../context';
 import { ExecutionId } from '../../runtime/execution/executionId';
@@ -67,7 +67,7 @@ export class MacroReplTerminal implements vscode.Pseudoterminal, vscode.Disposab
       },
       actions: {
         loadMacro: () =>
-          showMacroQuickPick(this.context.sources, {
+          showMacroUriQuickPick(this.context, {
             hideConfigure: true,
             hideOpenPerItem: true,
             placeHolder: 'Select a macro to load',

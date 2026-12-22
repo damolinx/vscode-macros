@@ -74,12 +74,24 @@ export abstract class SourceManager implements vscode.Disposable {
   }
 
   public async getMacros(filter?: SourceFilter): Promise<Macro[]> {
-    const macros: Macro[] = [];
-    for (const source of this.iterateSources(filter)) {
-      macros.push(...(await source.getMacros()));
-    }
+    const sources = [...this.iterateSources(filter)];
+    const macros = await Promise.all(sources.map((source) => Promise.resolve(source.getMacros())));
+    return macros.flat();
+  }
 
-    return macros;
+  public async getMacrosWithSources(
+    filter?: SourceFilter,
+  ): Promise<{ macro: Macro; source: Source }[]> {
+    const sources = [...this.iterateSources(filter)];
+
+    const results = await Promise.all(
+      sources.map(async (source) => {
+        const macros = await source.getMacros();
+        return macros.map((macro) => ({ macro, source }));
+      }),
+    );
+
+    return results.flat();
   }
 
   public async getMacroById<TMacroId extends MacroId>(id: TMacroId): Promise<Macro | undefined> {

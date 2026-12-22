@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
-import { showMacroQuickPick } from '../common/ui/dialogs';
 import { showMacroErrorMessage } from '../common/ui/errors';
+import { showMacroUriQuickPick } from '../common/ui/macroQuickPick';
 import { isUntitled, resolveUri, UriLocator } from '../common/uri';
 import { Context } from '../context';
 import { JavaScriptExecutor } from '../runtime/execution/code/javascriptExecutor';
@@ -16,8 +16,8 @@ export async function runMacro(
 ): Promise<void> {
   const uri = locator
     ? resolveUri(locator)
-    : await showMacroQuickPick(context.sources, {
-        activeUri: context.mruMacro?.uri,
+    : await showMacroUriQuickPick(context, {
+        activeId: context.mruMacro?.id,
         placeHolder: 'Select a macro to run',
       });
   if (!uri) {

@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 import * as inspector from 'node:inspector';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { showMacroQuickPick } from '../common/ui/dialogs';
+import { showMacroUriQuickPick } from '../common/ui/macroQuickPick';
 import { isFileUri, resolveUri, UriLocator } from '../common/uri';
 import { Context } from '../context';
 import { runMacro } from './runMacro';
@@ -67,8 +67,8 @@ export async function debugActiveEditor(context: Context): Promise<boolean | und
 export async function debugMacro(context: Context, locator?: UriLocator): Promise<boolean> {
   const uri = locator
     ? resolveUri(locator)
-    : await showMacroQuickPick(context.sources, {
-        activeUri: context.mruMacro?.uri,
+    : await showMacroUriQuickPick(context, {
+        activeId: context.mruMacro?.id,
         placeHolder: 'Select a macro to debug',
       });
   if (!uri) {
@@ -81,7 +81,6 @@ export async function debugMacro(context: Context, locator?: UriLocator): Promis
   }
 
   let inspectorInfo: ReturnType<typeof ensureInspector>;
-
   try {
     inspectorInfo = ensureInspector(context);
   } catch (error) {
