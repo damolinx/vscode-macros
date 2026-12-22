@@ -1,16 +1,16 @@
 # Macros for VS Code
 
-This extension provides tools for automating and extending VS Code without building a full extension.
+Build custom tools, automate workflows, and tailor VS Code to your needs, all without creating a full extension.
 
-For traditional macro scenarios, create [**Quick Actions**](#quick-actions), reusable automations that execute sequences of existing VS Code commands and can be defined directly in User or Workspace settings.
+  • [**Traditional automation**](#quick-actions): Combine existing VS Code commands into reusable workflows, configured directly in User or Workspace settings.
 
-For more advanced automation, write [**JavaScript or TypeScript macros**](#writing-macro-code). Macros run within the extension host and have access to VS Code extensibility APIs and selected Node.js APIs, enabling custom logic, external integrations, and custom user interfaces. These macros can also be debugged from a VS Code environment, with support for breakpoints, variable inspection, and step-by-step execution.
+  • [**Advanced scripting**](#writing-macro-code): Write custom logic, build UIs, and integrate external tools using **JavaScript** or **TypeScript** in a sandboxed environment with access to VS Code extensibility and Node.js APIs—complete with full debugging support (breakpoints, variable inspection, and step-by-step execution).
 
 <p align=center>
   <img width="600" alt="VS Code with Macros and Startup Macros tree views, a Macro REPL Terminal and a macro editor open" src="https://github.com/user-attachments/assets/f075d80b-a21f-4201-b7c7-1ce3b2bf7707" />
 </p>
 
-> ⚠️ **Workspace Trust** - Macros are unavailable in [untrusted workspaces](https://code.visualstudio.com/docs/editing/workspaces/workspace-trust).
+> ⚠️ **Workspace Trust**: For security, macros are disabled in [untrusted workspaces](https://code.visualstudio.com/docs/editing/workspaces/workspace-trust).
 
 ## Table of Contents
 * [Getting Started](#getting-started)
@@ -18,6 +18,7 @@ For more advanced automation, write [**JavaScript or TypeScript macros**](#writi
   * [Quick Actions](#quick-actions)
   * [Running a Macro](#running-a-macro)
   * [Stopping a Macro](#stopping-a-macro)
+  * [Debugging a Macro](#debugging-a-macro)
   * [Keybinding a Macro](#keybinding-a-macro)
 * [Macro Libraries](#macro-libraries)
   * [Adding a Library](#adding-a-library)
@@ -42,7 +43,6 @@ For more advanced automation, write [**JavaScript or TypeScript macros**](#writi
   * [Predefined Views and View Container](#predefined-views-and-view-container)
   * [`@macro` Options](#macro-options)
   * [Download Definition Files](#download-definition-files)
-  * [Debugging a Macro](#debugging-a-macro)
   * [UI DSL](#ui-dsl)
 
 ## Getting Started
@@ -211,6 +211,30 @@ If a macro does not respond to a cancellation request, it will just continue run
 
 [↑ Back to top](#table-of-contents)
 
+### Debugging a Macro
+
+Use the **Macros: Debug Macro** command to debug JavaScript or TypeScript macros in their current VS Code environment.
+
+If debugging is already enabled for the current VS Code instance, the macro runs immediately. Otherwise, Macros launches a separate VS Code instance, attaches its debugger to the original instance, and prompts you to run the macro when ready.
+
+The macro always executes in the original VS Code instance, preserving its workspace, open editors, and extension state. The dedicated debugger window uses a separate, persistent VS Code profile stored in `${userHome}/.vscode-macros-debugger`. Its settings and sign-in state are preserved across debugging sessions. This folder can be deleted when the debugger is not running to reset the profile.
+
+#### Breakpoints
+
+Set breakpoints in the macro's source file before running it. When a separate debugging instance is launched, the macro file is opened automatically.
+
+TypeScript debugging relies on source maps, which may occasionally cause breakpoint or source-location inconsistencies. When reusing an existing debugger, setting `"resolveSourceMapLocations": null` in the debug configuration may help. Reload the debugger's VS Code window after changing this setting. Alternatively, use a `debugger;` statement to pause execution directly, although this may open the generated JavaScript rather than the original TypeScript source.
+
+#### Logs
+The [`macros.log` API](#macros-api) writes messages directly to the **Macros** output channel. Every log entry is prefixed with the run-id specific to the instance of your macro you are logging from.
+* Use the [Developer: Set Log Level...](https://code.visualstudio.com/updates/v1_73#_setting-log-level-per-output-channel) command to control the granularity of logs for the **Macros** extension. This is a global setting for the extension and all macro instances.
+* Use the **Output: Show Output Channels...** command to bring the **Macros** output channel into view, if needed.
+
+#### REPL
+The [Macro REPL](#macro-repl) is a great way to verify your logic step-by-step, or to verify the current context as the extension sees it.
+
+[↑ Back to top](#table-of-contents)
+
 ### Keybinding a Macro
 
 Macros can be bound to keyboard shortcuts in two different ways depending on how they are defined.
@@ -360,7 +384,6 @@ The **Macros: Focus on Macros View** command opens the view and brings it into f
 
 [↑ Back to top](#table-of-contents)
 
-
 ### Macro REPL
 
 The REPL is one of the more powerful tools offered by the extension. It lets you evaluate JavaScript or TypeScript code interactively, in a context set up just like any macro, without resorting to disconnected experiences like the **Developer Tools** console.
@@ -451,6 +474,8 @@ Long-running macros should therefore:
 * Avoid blocking the event loop for extended periods.
 
 [Macro lifecycle options](#macro-options) such as `@macro:persistent`, `@macro:retained`, and `@macro:singleton` build on this execution model.
+
+[↑ Back to top](#table-of-contents)
 
 ## Available Code References
 
@@ -594,34 +619,6 @@ GitHub URLs containing matching `*/blob/*` are automatically converted to their 
 
 [↑ Back to top](#table-of-contents)
 
-## Debugging a Macro
-
-Use the **Macros: Debug Macro** command to debug JavaScript or TypeScript macros in their current VS Code environment.
-
-If debugging is already enabled for the current VS Code instance, the macro runs immediately. Otherwise, Macros launches a separate VS Code instance, attaches its debugger to the original instance, and prompts you to run the macro when ready.
-
-The macro always executes in the original VS Code instance, preserving its workspace, open editors, and extension state. The dedicated debugger window uses a separate, persistent VS Code profile stored in `${userHome}/.vscode-macros-debugger`. Its settings and sign-in state are preserved across debugging sessions. This folder can be deleted when the debugger is not running to reset the profile.
-
-### Breakpoints
-
-Set breakpoints in the macro's source file before running it. When a separate debugging instance is launched, the macro file is opened automatically.
-
-TypeScript debugging relies on source maps, which may occasionally cause breakpoint or source-location inconsistencies. When reusing an existing debugger, setting `"resolveSourceMapLocations": null` in the debug configuration may help. Reload the debugger's VS Code window after changing this setting. Alternatively, use a `debugger;` statement to pause execution directly, although this may open the generated JavaScript rather than the original TypeScript source.
-
-[↑ Back to top](#table-of-contents)
-
-### Logs
-The [`macros.log` API](#macros-api) writes messages directly to the **Macros** output channel. Every log entry is prefixed with the run-id specific to the instance of your macro you are logging from.
-* Use the [Developer: Set Log Level...](https://code.visualstudio.com/updates/v1_73#_setting-log-level-per-output-channel) command to control the granularity of logs for the **Macros** extension. This is a global setting for the extension and all macro instances.
-* Use the **Output: Show Output Channels...** command to bring the **Macros** output channel into view, if needed.
-
-[↑ Back to top](#table-of-contents)
-
-### REPL
-The [Macro REPL](#macro-repl) is a great way to verify your logic step-by-step, or to verify the current context as the extension sees it.
-
-[↑ Back to top](#table-of-contents)
-
 ## UI DSL
 
 > ⚠️ Experimental
@@ -631,6 +628,60 @@ The UI DSL provides a declarative way to build UI for VS Code webviews. Instead 
 
 The use case for the DSL is the same as for the macros: quickly generate a tool with minimal effort. Some flexibility is sacrificed in favor of simplicity.
 
+**Example**: Search-like sidebar
+
+<p align=center>
+<img width="307" height="169" alt="image" src="https://github.com/user-attachments/assets/b33974d2-79b0-4a3a-946f-f40d7cc6aa8c" />
+</p>
+
+```javascript
+// All console.log land in the `Developer Tools` console.
+// Explore `macro.log` object to send them back as a message.
+function createHtml() {
+  const { ui } = macros.window;
+  const root = ui
+    .root(
+      { progress: true },
+      ui.container(
+        { mode: 'fixed' },
+        ui.input(
+          { id: 'search', placeholder: 'Search' },
+          ui.onHandle('input', function({ value }) {
+            console.log('Input changed:', value);
+          }),
+        ),
+        ui.button(
+          { id: 'searchButton', label: 'Search' },
+          ui.onHandle('click', function() {
+            console.log('Search clicked');
+            macro.progress.show();
+          }),
+        ),
+      ),
+      ui.tree({
+          id: 'exampleTree',
+          remove: true,
+          initialItems: [
+            {
+              id: 'root',
+              label: 'Root',
+              children: [{ id: 'child1', label: 'Child 1' }],
+            },
+          ],
+        },
+        ui.onHandle('activate', function({ node }) {
+          console.log('Node activated:', node);
+        }),
+      ),
+    );
+
+  const html = root.toHtml();
+  // Logging the generated HTML for reference
+  macros.log.debug(html);
+  macros.log.show();
+  return html;
+}
+```
 [↑ Back to top](#table-of-contents)
 
 ### Node Types
@@ -721,7 +772,7 @@ The use case for the DSL is the same as for the macros: quickly generate a tool 
   - `remove`: node has been removed
   - `select`: node has been selected
 
-  TreeNode:
+  `TreeNode`:
   - `label: string`: required display name
   - `action?: { handlerName: string }`
   - `children?: TreeNode[]`: whether the node has or can have children. Use `[]` to ensure node renders as parent
@@ -732,7 +783,7 @@ The use case for the DSL is the same as for the macros: quickly generate a tool 
   - `removable?: false`: when set to `false`, this node will not show a remove button even if the tree options include `remove: true`
   - `selectable?: false`: when set to `false`, this node cannot be selected or activated, and is skipped by keyboard navigation
 
-  Tree API: The following API is available from the tree element in the Webview side:
+  `Tree`: the following API is available from the tree element in the Webview side:
     - `addNodes(id: string, nodes: TreeNode[]): boolean`: Add nodes under `id` node
     - `expandNode(id: string, select = false): boolean`: Expand the node and all its ancestors
     - `findNode(id: string): TreeNode | null`: Search for a node by `id`
@@ -793,58 +844,4 @@ VS Code's execution model for a Webview means you must use the **Developer Tools
 UI DSL webviews automatically catch script errors and send them as a `macro:error` message, which your macro can surface (e.g., via a dialog or log entry). You can also enable `logRelay` so `macro.log.*` calls emit a
 `macro:log` message that your macro can record or display as needed.
 
-### Example: Search-like sidebar
-
-<p align=center>
-<img width="307" height="169" alt="image" src="https://github.com/user-attachments/assets/b33974d2-79b0-4a3a-946f-f40d7cc6aa8c" />
-</p>
-
-```javascript
-// All console.log land in the `Developer Tools` console.
-// Explore `macro.log` object to send them back as a message.
-function createHtml() {
-  const { ui } = macros.window;
-  const root = ui
-    .root(
-      { progress: true },
-      ui.container(
-        { mode: 'fixed' },
-        ui.input(
-          { id: 'search', placeholder: 'Search' },
-          ui.onHandle('input', function({ value }) {
-            console.log('Input changed:', value);
-          }),
-        ),
-        ui.button(
-          { id: 'searchButton', label: 'Search' },
-          ui.onHandle('click', function() {
-            console.log('Search clicked');
-            macro.progress.show();
-          }),
-        ),
-      ),
-      ui.tree({
-          id: 'exampleTree',
-          remove: true,
-          initialItems: [
-            {
-              id: 'root',
-              label: 'Root',
-              children: [{ id: 'child1', label: 'Child 1' }],
-            },
-          ],
-        },
-        ui.onHandle('activate', function({ node }) {
-          console.log('Node activated:', node);
-        }),
-      ),
-    );
-
-  const html = root.toHtml();
-  // Logging the generated HTML for reference
-  macros.log.debug(html);
-  macros.log.show();
-  return html;
-}
-```
 [↑ Back to top](#table-of-contents)
