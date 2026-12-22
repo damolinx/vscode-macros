@@ -7,7 +7,7 @@ Build custom tools, automate workflows, and tailor VS Code to your needs, all wi
   • [**Advanced scripting**](#writing-macro-code): Write custom logic, build UIs, and integrate external tools using **JavaScript** or **TypeScript** in a sandboxed environment with access to VS Code extensibility and Node.js APIs—complete with full debugging support (breakpoints, variable inspection, and step-by-step execution).
 
 <p align=center>
-  <img width="600" alt="VS Code with Macros and Startup Macros tree views, a Macro REPL Terminal and a macro editor open" src="https://github.com/user-attachments/assets/f075d80b-a21f-4201-b7c7-1ce3b2bf7707" />
+  <img width="600" alt="VS Code with Macros and Startup Macros tree views, a Macro REPL Terminal and a macro editor open" src="./docs/images/macros.gif" />
 </p>
 
 > ⚠️ **Workspace Trust**: For security, macros are disabled in [untrusted workspaces](https://code.visualstudio.com/docs/editing/workspaces/workspace-trust).
