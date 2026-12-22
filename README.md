@@ -61,11 +61,11 @@ Choose the approach that best fits your scenario, then follow the corresponding 
 
 * **Option 1**: From the [Command Palette](https://code.visualstudio.com/docs/getstarted/userinterface#_command-palette), use the **Macros: New Macro** command.
   * This option follows the `macros.templateDefaultLanguage` setting (defaults to JavaScript) but you can use  **Macros: New JavaScript Macro** or **Macros: New TypeScript Macro** instead.
-  * Select a target template for inital content.
+  * Select a target template for initial content.
 
 * **Option 2**: From the [**Macros**](#macros-view) view, use the **New Macro** action available on every macro folder node.
   * You might not have registered any folder yet, check [Adding a Library](#adding-a-library).
-  * Select a target template for inital content.
+  * Select a target template for initial content.
 
 * **Option 3**: Create a new *untitled* document, for example, using the **Create: New File...** or by double-clicking an empty area in the editor bar and set the editor language to JavaScript or TypeScript.
   * Use the **Macros: Fill File with Template** command, or the **Fill with Snippet** CodeLens to insert template content.
@@ -193,7 +193,7 @@ For script macros specifically,
 * **Option 3**: Editors for `*.macro.{js|ts}` or any script saved in a [macro library](#macro-libraries) show a **Run Active Editor as Macro** button in the editor title bar.
 
    <p align=center>
-      <img width="600" alt=""Macro editor showing the Debug Macro button" src="https://github.com/user-attachments/assets/78acb656-8c1c-4939-823f-72fbd84c13ea" />
+      <img width="600" alt="Macro editor showing the Debug Macro button" src="https://github.com/user-attachments/assets/78acb656-8c1c-4939-823f-72fbd84c13ea" />
    </p>
    
 [↑ Back to top](#table-of-contents)
@@ -354,7 +354,7 @@ You can configure startup macros in several ways, depending on whether you prefe
 
 Startup macro paths may include tokens like `${workspaceFolder}` or `${userHome}` for dynamic path resolution. Any paths that do not resolve to existing files are ignored. For more details, check the **Macros** logs.
 
-### Startup Macros view
+### Startup Macros View
 
 The **Startup Macros** [view](https://code.visualstudio.com/docs/getstarted/userinterface#_views) gives you a dedicated place to manage [startup macros](#running-a-macro-on-startup). It exposes all configuration locations where startup macros may be defined, making it easy to understand why a macro is being executed. You can add or remove items directly from each location using context actions or by simply dragging and dropping a macro file into the desired section.
 
@@ -482,8 +482,8 @@ Long-running macros should therefore:
 The following references are available from the global context of your macro:
 * `vscode`: symbol that provides access to the [VS Code APIs](https://code.visualstudio.com/api/references/vscode-api).
 * `macros`: symbol that provides access to this extension's API (see [Macros API](#macros-api)).
-* `require`: method that allows load [Node.js libraries](https://nodejs.org/api/all.html). Version is same as your installed IDE (see `About` option).
-* Other: `atob`, `btoa`, `clearInterval`, `clearTimeout`, `crypto`, `fetch`, `global`, `require`, `setInterval`, `setTimeout`, `structuredClone`.
+* `require`: method that allows loading [Node.js libraries](https://nodejs.org/api/all.html). Version is same as your installed IDE (see `About` option).
+* Other: `atob`, `btoa`, `clearInterval`, `clearTimeout`, `crypto`, `fetch`, `global`, `setInterval`, `setTimeout`, `structuredClone`.
 
 [↑ Back to top](#table-of-contents)
 
