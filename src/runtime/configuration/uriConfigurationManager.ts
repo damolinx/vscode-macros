@@ -130,9 +130,10 @@ export class UriConfigurationManager extends ConfigurationManager<string[], vsco
     const { tokenizedSource } = tokenizeUri(uri);
     const targetValue = tokenizedSource ?? source;
 
-    const updatedValues = configuredValues.filter(
-      (value) => value !== source && value !== tokenizedSource,
-    );
+    const updatedValues = configuredValues.filter((value) => {
+      const normalized = normalizePathSeparators(value);
+      return normalized !== source && normalized !== tokenizedSource;
+    });
     if (updatedValues.length === configuredValues.length) {
       return {
         removed: false,

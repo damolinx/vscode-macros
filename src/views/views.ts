@@ -30,7 +30,6 @@ export function getExplorerTreeSelectedNode<T extends ExplorerTreeNode>(
   filter?: (node: ExplorerTreeNode) => node is T,
 ): ExplorerTreeNode | T | undefined {
   const selection = explorerTree?.selection;
-
   return selection && filter ? selection.find(filter) : selection?.[0];
 }
 
