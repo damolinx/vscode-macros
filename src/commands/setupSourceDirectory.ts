@@ -3,7 +3,6 @@ import { LazyDisposable } from '../common/lazy';
 import { showSourceQuickPick } from '../common/ui/sourceQuickPick';
 import { parentUri, resolveUri, UriLocator } from '../common/uri';
 import { Context } from '../context';
-import { isFeatureMacroFile } from '../runtime/macros/macroLanguages';
 
 export const AUTO_VERIFY_SETTING = 'macros.sourceDirectoriesVerification';
 export const GLOBALS_RESOURCE = 'api/global.d.ts';
@@ -14,18 +13,15 @@ export function registerSourceDirectoryVerifier(context: Context): void {
   const onDidChangeActiveTextEditorDisposable = new LazyDisposable(() =>
     vscode.window.onDidChangeActiveTextEditor(async (editor) => {
       const uri = editor?.document.uri;
-      if (
-        uri?.scheme !== 'file' ||
-        verifiedPaths.has(uri.toString()) ||
-        !isFeatureMacroFile(uri) ||
-        !context.sources.getSourceFor(uri)
-      ) {
+      if (uri?.scheme !== 'file') {
         return;
       }
-      verifiedPaths.add(uri.fsPath);
 
       const parent = parentUri(uri);
-      if (verifiedPaths.has(parent.fsPath)) {
+      if (
+        verifiedPaths.has(parent.fsPath) ||
+        !context.sources.getSourceFor(uri, { excludeNonCanonical: true })
+      ) {
         return;
       }
       verifiedPaths.add(parent.fsPath);
@@ -86,12 +82,14 @@ export async function setupSourceDirectory(
   }
 
   const result = await vscode.workspace.applyEdit(edit);
-  if (!suppressNotifications) {
-    if (result) {
-      context.log.info('Updated development files to the latest version —', uri.fsPath);
+  if (result) {
+    context.log.info('Updated development files to the latest version —', uri.fsPath);
+    if (!suppressNotifications) {
       vscode.window.showInformationMessage('Updated files to the latest version.');
-    } else {
-      context.log.error('Failed to update development files —', uri.fsPath);
+    }
+  } else {
+    context.log.error('Failed to update development files —', uri.fsPath);
+    if (!suppressNotifications) {
       vscode.window.showErrorMessage(`Could not update ${uri.fsPath}`);
     }
   }

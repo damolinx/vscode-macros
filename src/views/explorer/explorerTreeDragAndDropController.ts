@@ -48,7 +48,7 @@ export class ExplorerTreeDragAndDropController extends TreeDragAndDropController
     if (target instanceof SourceTreeNode) {
       source = target.source;
     } else if (target instanceof MacroTreeNode) {
-      source = this.context.sources.getSourceFor(target.uri);
+      source = this.context.sources.getSourceFor(target.uri, { excludeNonCanonical: true });
     }
     if (!source) {
       this.context.log.trace('ExplorerTreeDragAndDrop: No source for drop target');

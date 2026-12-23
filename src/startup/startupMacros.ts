@@ -32,7 +32,7 @@ export async function runStartupMacros(context: Context): Promise<void> {
     return;
   }
 
-  context.log.info(`Startup: Executing ${startupMacros.length} resolved macro(s)`);
+  context.log.info(`Startup: Executing ${startupMacros.length} macro(s)`);
   await Promise.allSettled(startupMacros.map((macro) => executeStartupMacro(context, macro)));
 }
 

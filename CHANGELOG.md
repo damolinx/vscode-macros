@@ -5,6 +5,7 @@
 - Add **Debug** action to error notifications.
 - Improve macro file isolation to prevent duplicate declarations in TypeScript.
 - Fix: Actions intended only for `.macro.` files incorrectly appear on all supported-language files.
+- Fix: Automatic verification of macro development files was not registered during extension activation.
 
 ## 0.8.3
 - Rework macro debugging to debug the current VS Code instance from a separate debugger window.
