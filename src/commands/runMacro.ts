@@ -61,7 +61,7 @@ export async function executeMacro(
   macro: Macro,
   options?: { debug?: true; startup?: true },
 ): Promise<void> {
-  const executor = context.executions.ensureExecutor(macro);
+  const executor = await context.executions.ensureExecutor(macro);
   try {
     await executor.execute(
       options,

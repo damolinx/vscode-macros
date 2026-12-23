@@ -15,7 +15,7 @@ export async function restartMacro(
     return;
   }
 
-  const executor = context.executions.ensureExecutor(macro);
+  const executor = await context.executions.ensureExecutor(macro);
   if (executor.executionCount) {
     const executionEndHandler = executor.onExecutionEnd(() => {
       executionEndHandler.dispose();

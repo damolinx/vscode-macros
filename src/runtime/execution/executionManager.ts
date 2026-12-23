@@ -91,10 +91,10 @@ export class ExecutionManager implements vscode.Disposable {
     return false;
   }
 
-  public ensureExecutor(macro: Macro): Executor {
+  public async ensureExecutor(macro: Macro): Promise<Executor> {
     let registration = this.executorsById.get(macro.id);
     if (!registration) {
-      const source = this.context.sources.getSourceForMacroId(macro.id);
+      const source = await this.context.sources.getSourceForMacroId(macro.id);
       if (!source) {
         throw new Error(`Could not resolve source for macro '${macro.id}'.`);
       }

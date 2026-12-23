@@ -36,8 +36,8 @@ export async function runStartupMacros(context: Context): Promise<void> {
   await Promise.allSettled(startupMacros.map((macro) => executeStartupMacro(context, macro)));
 }
 
-function executeStartupMacro(context: Context, macro: Macro): Promise<void> {
-  const executor = context.executions.ensureExecutor(macro);
+async function executeStartupMacro(context: Context, macro: Macro): Promise<void> {
+  const executor = await context.executions.ensureExecutor(macro);
   return executor.execute({ startup: true }, (error) =>
     context.log.error('Startup: Execution failed', formatDisplayUri(macro.uri), error),
   );

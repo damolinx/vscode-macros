@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 import { MACROS_DEBUG_ATTACH } from './commands/debugMacro';
 import { areUriEqual } from './common/uri';
 import { Context } from './context';
-import { isFeatureMacroFile, isMacroLanguage } from './runtime/macros/macroLanguages';
+import { resolveMacroFile } from './runtime/macros/macroLanguages';
 
 export function registerContextValueHandlers(context: Context): void {
   registerInDebugMode(context);
@@ -49,14 +49,17 @@ async function registerSupported(context: Context): Promise<void> {
   );
 
   async function setSupportedFromEditor(editor?: vscode.TextEditor): Promise<void> {
-    const supportedLangId = !!editor && isMacroLanguage(editor.document.languageId);
+    const fileInfo = editor && resolveMacroFile(editor.document.uri);
+    const supportedLangId = !!fileInfo;
     const supportedFeatureExt =
       supportedLangId &&
-      (isFeatureMacroFile(editor.document.uri) ||
-        !!context.sources.getSourceFor(editor.document.uri));
+      (fileInfo.featureMacro ||
+        !!context.sources.getSourceFor(editor.document.uri, { onlyCanonical: true }));
 
-    await setContextValue(supportedExtKey, supportedFeatureExt);
-    await setContextValue(supportedLangKey, supportedLangId);
+    await Promise.all([
+      setContextValue(supportedExtKey, supportedFeatureExt),
+      setContextValue(supportedLangKey, supportedLangId),
+    ]);
   }
 }
 

@@ -74,7 +74,7 @@ export abstract class SourceManager implements vscode.Disposable {
   }
 
   public async getMacros(filter?: SourceFilter): Promise<Macro[]> {
-    const sources = [...this.iterateSources(filter)];
+    const sources = this.getSources(filter);
     const macros = await Promise.all(sources.map((source) => Promise.resolve(source.getMacros())));
     return macros.flat();
   }
@@ -82,8 +82,7 @@ export abstract class SourceManager implements vscode.Disposable {
   public async getMacrosWithSources(
     filter?: SourceFilter,
   ): Promise<{ macro: Macro; source: Source }[]> {
-    const sources = [...this.iterateSources(filter)];
-
+    const sources = this.getSources(filter);
     const results = await Promise.all(
       sources.map(async (source) => {
         const macros = await source.getMacros();
@@ -94,25 +93,26 @@ export abstract class SourceManager implements vscode.Disposable {
     return results.flat();
   }
 
-  public async getMacroById<TMacroId extends MacroId>(id: TMacroId): Promise<Macro | undefined> {
-    for (const canonical of [true, false]) {
-      for (const source of this.iterateSources({ onlyCanonical: canonical })) {
-        const macro = await source.getMacroById(id);
-        if (macro) {
-          return macro;
-        }
+  public async getMacroById<TMacroId extends MacroId>(
+    id: TMacroId,
+    filter?: SourceFilter,
+  ): Promise<Macro | undefined> {
+    for (const source of this.getSources(filter)) {
+      const macro = await source.getMacroById(id);
+      if (macro) {
+        return macro;
       }
     }
     return;
   }
 
-  public async getMacroFor(uri: vscode.Uri): Promise<Macro | undefined> {
-    const result = await this.resolveFor(uri);
+  public async getMacroFor(uri: vscode.Uri, filter?: SourceFilter): Promise<Macro | undefined> {
+    const result = await this.resolveFor(uri, filter);
     return result?.macro;
   }
 
-  public getMacroIdFor(uri: vscode.Uri): MacroId | undefined {
-    const source = this.getSourceFor(uri);
+  public getMacroIdFor(uri: vscode.Uri, filter?: SourceFilter): MacroId | undefined {
+    const source = this.getSourceFor(uri, filter);
     return source?.createMacroId(uri);
   }
 
@@ -120,8 +120,9 @@ export abstract class SourceManager implements vscode.Disposable {
     return this.onDidChangeSourcesEmitter.event;
   }
 
-  private iterateSources(filter?: SourceFilter): Iterable<Source> {
-    let sources = this.sourcesById.values().map(({ source }) => source);
+  public getSources(filter?: SourceFilter): readonly Source[] {
+    let sources = [...this.sourcesById.values()].map(({ source }) => source);
+
     if (filter?.onlyCanonical) {
       sources = sources.filter((source) => source.canonical);
     }
@@ -132,46 +133,37 @@ export abstract class SourceManager implements vscode.Disposable {
       sources = sources.filter((source) => !(source instanceof UntitledSource));
     }
 
-    return sources;
-  }
-
-  public getSources(filter?: SourceFilter): readonly Source[] {
-    return [...this.iterateSources(filter)];
+    return sources.sort((a, b) => Number(b.canonical) - Number(a.canonical));
   }
 
   public getSource(id: SourceId): Source | undefined {
     return this.sourcesById.get(id)?.source;
   }
 
-  public getSourceFor(uri: vscode.Uri): Source | undefined {
-    for (const canonical of [true, false]) {
-      for (const source of this.iterateSources({ onlyCanonical: canonical })) {
-        if (source.owns(uri)) {
-          return source;
-        }
+  public getSourceFor(uri: vscode.Uri, filter?: SourceFilter): Source | undefined {
+    return this.getSources(filter).find((source) => source.owns(uri));
+  }
+
+  public async getSourceForMacroId(
+    id: MacroId,
+    filter?: SourceFilter,
+  ): Promise<Source | undefined> {
+    for (const source of this.getSources(filter)) {
+      if (await source.getMacroById(id)) {
+        return source;
       }
     }
     return;
   }
 
-  public getSourceForMacroId(id: MacroId): Source | undefined {
-    for (const canonical of [true, false]) {
-      for (const source of this.iterateSources({ onlyCanonical: canonical })) {
-        if (source.getMacroById(id)) {
-          return source;
-        }
-      }
-    }
-    return;
-  }
-
-  public async resolveFor(uri: vscode.Uri): Promise<SourceResolution | undefined> {
-    for (const canonical of [true, false]) {
-      for (const source of this.iterateSources({ onlyCanonical: canonical })) {
-        const macro = await source.getMacroFor(uri);
-        if (macro) {
-          return { source, macro };
-        }
+  public async resolveFor(
+    uri: vscode.Uri,
+    filter?: SourceFilter,
+  ): Promise<SourceResolution | undefined> {
+    for (const source of this.getSources(filter)) {
+      const macro = await source.getMacroFor(uri);
+      if (macro) {
+        return { source, macro };
       }
     }
 
