@@ -73,8 +73,7 @@ Choose the approach that best fits your scenario, then follow the corresponding 
 #### Writing Macro Code
 Script macros are standalone scripts whose global context is pre‑initialized with the [VS Code API](https://code.visualstudio.com/api/references/vscode-api), basic Node.js globals, and a few macro‑specific APIs (see [Development](#development)):
 
-  * Top‑level `export`, `await`, and `return` statements are in general not allowed.
-    * The one exception is defining a global empty `export {}` in JavaScript files to prevent the TypeScript Language Server from assuming all macro files are in the same global scope. This does not create a real module.
+  * Top‑level `export`, `await`, and `return` statements are generally not allowed.
   
   * The final expression is the macro's result. 
     * This is **fundamental for async** work: return a `Promise` so the execution engine can track there is pending work. This is not enough to terminate a macro, as Node.js sandboxes cannot be forcefully terminated, so respect cancellation requests via the provided [`__cancellationToken`](#special-variables).
