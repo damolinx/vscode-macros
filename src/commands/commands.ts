@@ -7,12 +7,12 @@ import { StartupTreeNode } from '../views/startup/nodes/startupTreeNode';
 import { addSource } from './addSource';
 import { createMacro, updateEditor } from './createMacro';
 import { createRepl } from './createRepl';
-import { debugActiveEditor, debugMacro } from './debugMacro';
+import { debugActiveEditor, debugMacro, DebugMacroOptions } from './debugMacro';
 import { openMacro } from './openMacro';
 import { openQuickActionSettings } from './openQuickActionSettings';
 import { openSettings } from './openSettings';
 import { restartMacro } from './restartMacro';
-import { runActiveEditor, runMacro } from './runMacro';
+import { runActiveEditor, runMacro, RunMacroOptions } from './runMacro';
 import { setupSourceDirectory } from './setupSourceDirectory';
 import { showRunningMacros } from './showRunningMacros';
 import { showSnapshot } from './showSnapshot';
@@ -42,12 +42,22 @@ export function registerCommands(context: Context): void {
     cr('macros.sourceDirectories.setup', (uri: vscode.Uri) => setupSourceDirectory(context, uri)),
 
     // Run / Debug
-    cr('macros.debug', (locator?: UriLocator) => debugMacro(context, locator)),
-    cr('macros.debug.activeEditor', () => debugActiveEditor(context)),
-    cr('macros.restart', (locator: UriLocator) => restartMacro(context, locator)),
-    cr('macros.run', (locator?: UriLocator, ...args: any[]) => runMacro(context, locator, ...args)),
-    cr('macros.run.activeEditor', () => runActiveEditor(context)),
-    cr('macros.run.mru', (...args: any[]) => runMacro(context, context.mruMacro, ...args)),
+    cr('macros.debug', (locator?: UriLocator, options?: DebugMacroOptions) =>
+      debugMacro(context, locator, options),
+    ),
+    cr('macros.debug.activeEditor', (options?: DebugMacroOptions) =>
+      debugActiveEditor(context, options),
+    ),
+    cr('macros.restart', (locator: UriLocator, options?: RunMacroOptions) =>
+      restartMacro(context, locator, options),
+    ),
+    cr('macros.run', (locator?: UriLocator, options?: RunMacroOptions) =>
+      runMacro(context, locator, options),
+    ),
+    cr('macros.run.activeEditor', (options?: RunMacroOptions) => runActiveEditor(context, options)),
+    cr('macros.run.mru', (options?: RunMacroOptions) =>
+      runMacro(context, context.mruMacro, options),
+    ),
     cr('macros.run.show', () => showRunningMacros(context)),
     cr('macros.showSnapshot', (executionOrNode?: Execution | ExplorerTreeNode) =>
       showSnapshot(context, executionOrNode),

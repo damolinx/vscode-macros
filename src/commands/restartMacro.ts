@@ -1,12 +1,12 @@
 import { formatDisplayUri } from '../common/format';
 import { resolveUri, UriLocator } from '../common/uri';
 import { Context } from '../context';
-import { runMacro } from './runMacro';
+import { runMacro, RunMacroOptions } from './runMacro';
 
 export async function restartMacro(
   context: Context,
   locator: UriLocator,
-  options?: { ignoreDiagnosticErrors?: true; startup?: true },
+  options?: RunMacroOptions,
 ): Promise<void> {
   const uri = resolveUri(locator);
   const macro = await context.sources.getMacroFor(uri);

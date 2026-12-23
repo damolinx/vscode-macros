@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { showMacroErrorMessage } from '../common/ui/errors';
+import { showMacroErrorNotification } from '../common/ui/macroErrorNotification';
 import { showMacroQuickPick } from '../common/ui/macroQuickPick';
 import { isUntitled, resolveUri, UriLocator } from '../common/uri';
 import { Context } from '../context';
@@ -10,10 +10,16 @@ import { Macro } from '../runtime/macros/macro';
 import { QuickActionMacro } from '../runtime/macros/quickAction/quickActionMacro';
 import { activeMacroEditor } from './utils';
 
+export interface RunMacroOptions {
+  debug?: true;
+  ignoreDiagnosticErrors?: true;
+  startup?: true;
+}
+
 export async function runMacro(
   context: Context,
   locator?: UriLocator,
-  options?: { debug?: true; ignoreDiagnosticErrors?: true; startup?: true },
+  options?: RunMacroOptions,
 ): Promise<void> {
   const macro = locator
     ? await context.sources.getMacroFor(resolveUri(locator))
@@ -34,8 +40,7 @@ export async function runMacro(
     !options?.ignoreDiagnosticErrors &&
     hasDiagnosticErrors(macro.uri)
   ) {
-    const yesOption: vscode.MessageItem = { title: 'Run Anyway' };
-
+    const yesOption: vscode.MessageItem = { title: 'Run' };
     if (
       (await vscode.window.showWarningMessage(
         'This macro contains errors. Do you still want to run it?',
@@ -61,7 +66,8 @@ export async function executeMacro(
     await executor.execute(
       options,
       executor instanceof JavaScriptExecutor
-        ? (error, { snapshot }) => showMacroErrorMessage(executor, snapshot as CodeSnapshot, error)
+        ? (error, { snapshot }) =>
+            showMacroErrorNotification(executor, snapshot as CodeSnapshot, error)
         : undefined,
     );
   } catch (error) {
@@ -94,9 +100,9 @@ function hasDiagnosticErrors(uri: vscode.Uri) {
   return diagnostics.some(({ severity }) => severity === vscode.DiagnosticSeverity.Error);
 }
 
-export async function runActiveEditor(context: Context) {
+export async function runActiveEditor(context: Context, options?: RunMacroOptions) {
   const editor = await activeMacroEditor(false);
   if (editor) {
-    await runMacro(context, editor.document.uri);
+    await runMacro(context, editor.document.uri, options);
   }
 }

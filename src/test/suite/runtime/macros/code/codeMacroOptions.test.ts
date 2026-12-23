@@ -1,6 +1,6 @@
 import * as assert from 'assert';
 import { basename } from 'path';
-import { parseCodeMacroOptions } from '../../../runtime/macros/code/codeMacroOptions';
+import { parseCodeMacroOptions } from '../../../../../runtime/macros/code/codeMacroOptions';
 
 suite(`Suite: ${basename(__filename, '.test.js')}`, () => {
   test('should return default options when file is empty', () => {

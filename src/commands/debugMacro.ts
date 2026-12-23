@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { showMacroUriQuickPick } from '../common/ui/macroQuickPick';
 import { isFileUri, resolveUri, UriLocator } from '../common/uri';
 import { Context } from '../context';
-import { runMacro } from './runMacro';
+import { runMacro, RunMacroOptions } from './runMacro';
 import { activeMacroEditor } from './utils';
 
 export const MACROS_DEBUG_ATTACH = 'MACROS_DEBUG_ATTACH';
@@ -15,6 +15,8 @@ interface DebugAttachRequest {
   macro: string;
   port: number;
 }
+
+export type DebugMacroOptions = Omit<RunMacroOptions, 'debug'>;
 
 export async function initializeDebugAttach(context: Context): Promise<boolean> {
   const value = process.env[MACROS_DEBUG_ATTACH];
@@ -55,16 +57,23 @@ export async function initializeDebugAttach(context: Context): Promise<boolean> 
   return started;
 }
 
-export async function debugActiveEditor(context: Context): Promise<boolean | undefined> {
+export async function debugActiveEditor(
+  context: Context,
+  options?: DebugMacroOptions,
+): Promise<boolean | undefined> {
   const editor = await activeMacroEditor(true);
   if (!editor) {
     return;
   }
 
-  return debugMacro(context, editor.document.uri);
+  return debugMacro(context, editor.document.uri, options);
 }
 
-export async function debugMacro(context: Context, locator?: UriLocator): Promise<boolean> {
+export async function debugMacro(
+  context: Context,
+  locator?: UriLocator,
+  options?: DebugMacroOptions,
+): Promise<boolean> {
   const uri = locator
     ? resolveUri(locator)
     : await showMacroUriQuickPick(context, {
@@ -110,11 +119,7 @@ export async function debugMacro(context: Context, locator?: UriLocator): Promis
       );
     }
 
-    await runMacro(context, uri, {
-      debug: true,
-      ignoreDiagnosticErrors: true,
-    });
-
+    await runMacro(context, uri, { ...options, debug: true });
     return true;
   } finally {
     if (ownsInspector) {

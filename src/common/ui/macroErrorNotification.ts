@@ -1,9 +1,10 @@
 import * as vscode from 'vscode';
+import * as inspector from 'node:inspector';
 import { JavaScriptExecutor } from '../../runtime/execution/code/javascriptExecutor';
 import { CodeSnapshot } from '../../runtime/macros/code/codeSnapshot';
 import { TranspilationError } from '../../runtime/macros/code/typescript/transpilationError';
 import { cleanError } from '../errors';
-import { uriBasename } from '../uri';
+import { areUriEqual } from '../uri';
 import { showTextDocument } from '../vscodeEx';
 
 interface ErrorLocation {
@@ -11,7 +12,7 @@ interface ErrorLocation {
   range?: vscode.Range;
 }
 
-export function showMacroErrorMessage(
+export function showMacroErrorNotification(
   executor: JavaScriptExecutor,
   snapshot: CodeSnapshot,
   error: Error | string,
@@ -31,18 +32,55 @@ export function showMacroErrorMessage(
       message = displayError.message;
       if (displayError.stack) {
         filteredStack = displayError.stack;
-        errorLocation = findErrorLocation(snapshot, filteredStack, snapshot.macroLanguageId);
+        errorLocation = findErrorLocation(snapshot, filteredStack);
       }
     }
   }
 
+  message = message.trim();
   return showErrorMessage(
     executor,
     snapshot,
-    `Macro Error — ${message}`,
+    `Macro failed: ${message || '(no message)'}`,
     filteredStack,
     errorLocation,
   );
+}
+
+export function findErrorLocation(
+  { macroUri }: CodeSnapshot,
+  stack: string,
+): ErrorLocation | undefined {
+  const firstMatch =
+    /at\s+(?:[^(]*\()? *(?<prefix>.+?):(?<line>\d+)(:(?<offset>\d+))?(?:\)|$)/m.exec(stack);
+  if (!firstMatch) {
+    return;
+  }
+
+  const { prefix, line, offset } = firstMatch.groups!;
+  const position = new vscode.Position(Number(line) - 1, offset ? Number(offset) - 1 : 0);
+  const range = new vscode.Range(position, position);
+
+  const isFilePath =
+    /^[a-zA-Z]:[\\/]/.test(prefix) || prefix.startsWith('/') || prefix.startsWith('\\\\');
+
+  const isUri = /^[a-zA-Z][a-zA-Z\d+.-]*:/.test(prefix) && !isFilePath;
+
+  if (!isFilePath && !isUri) {
+    const relativePath = prefix.replace(/\\/g, '/');
+    if (macroUri.path === relativePath || macroUri.path.endsWith(`/${relativePath}`)) {
+      return { uri: macroUri, range };
+    }
+
+    return;
+  }
+
+  try {
+    const uri = isFilePath ? vscode.Uri.file(prefix) : vscode.Uri.parse(prefix, true);
+    return { uri: areUriEqual(uri, macroUri) ? macroUri : uri, range };
+  } catch {
+    return;
+  }
 }
 
 function findTranspilationErrorLocation(
@@ -62,43 +100,6 @@ function findTranspilationErrorLocation(
   return location;
 }
 
-function findErrorLocation(
-  snapshot: CodeSnapshot,
-  stack: string,
-  languageId: string,
-): ErrorLocation | undefined {
-  let location: ErrorLocation | undefined;
-
-  const regex =
-    languageId === 'typescript'
-      ? /at\s+(?<prefix>.+?):(?<line>\d+)(:(?<offset>\d+))?(?:\)|$)/m
-      : /(?<prefix>.+?):(?<line>\d+)(:(?<offset>\d+))?(?:\)|$)/m;
-
-  const firstMatch = stack.match(regex);
-  if (firstMatch) {
-    const { prefix, line, offset } = firstMatch.groups!;
-    const position = new vscode.Position(parseInt(line) - 1, offset ? parseInt(offset) - 1 : 0);
-    if (prefix.endsWith(uriBasename(snapshot.macroUri))) {
-      location = {
-        uri: snapshot.macroUri,
-        range: new vscode.Range(position, position),
-      };
-    } else {
-      try {
-        const parsedUri = vscode.Uri.parse(prefix, true);
-        location = {
-          uri: parsedUri,
-          range: new vscode.Range(position, position),
-        };
-      } catch {
-        // eslint-disable no-empty
-      }
-    }
-  }
-
-  return location;
-}
-
 async function showErrorMessage(
   executor: JavaScriptExecutor,
   snapshot: CodeSnapshot,
@@ -107,32 +108,42 @@ async function showErrorMessage(
   errorLocation?: ErrorLocation,
   modal = false,
 ): Promise<void> {
-  const actions: { title: string; execute: () => Thenable<any> | void }[] = [
+  const actions: { title: string; run: () => Thenable<unknown> | void }[] = [
     errorLocation
       ? {
           title: 'Go to Error Location',
-          execute: () => showTextDocument(errorLocation.uri, { selection: errorLocation?.range }),
+          run: () => showTextDocument(errorLocation.uri, { selection: errorLocation.range }),
         }
       : {
           title: 'Open Macro',
-          execute: () => showTextDocument(snapshot.macroUri),
+          run: () => showTextDocument(snapshot.macroUri),
         },
   ];
 
   if (!snapshot.options.singleton || executor.executionCount === 0) {
     actions.push({
       title: 'Retry',
-      execute: () =>
+      run: () =>
         vscode.commands.executeCommand('macros.run', snapshot.macroUri, {
           ignoreDiagnosticErrors: true,
         }),
     });
+
+    if (!inspector.url()) {
+      actions.push({
+        title: 'Debug',
+        run: () =>
+          vscode.commands.executeCommand('macros.debug', snapshot.macroUri, {
+            ignoreDiagnosticErrors: true,
+          }),
+      });
+    }
   }
 
   if (snapshot.options.persistent || executor.hasPersistentContext) {
     actions.push({
       title: 'Reset Context',
-      execute: () => executor.resetPersistentContext(),
+      run: () => executor.resetPersistentContext(),
     });
   }
 
@@ -144,14 +155,13 @@ async function showErrorMessage(
     } else {
       actions.push({
         title: 'Details',
-        execute: () =>
-          showErrorMessage(executor, snapshot, 'Macro Error', stack, errorLocation, true),
+        run: () => showErrorMessage(executor, snapshot, 'Macro Error', stack, errorLocation, true),
       });
     }
   }
 
   const action = await vscode.window.showErrorMessage(message, options, ...actions);
   if (action) {
-    await action.execute();
+    await action.run();
   }
 }
