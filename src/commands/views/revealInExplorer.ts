@@ -17,9 +17,12 @@ export async function revealInExplorer(context: Context, locator?: UriLocator): 
     return;
   }
 
-  const result = await context.sources.resolveFor(targetUri);
+  const result = await context.sources.resolveFor(targetUri, { onlyCanonical: true });
   if (!result) {
-    context.log.warn('RevealInExplorer: Unable to resolve URI as macro.', targetUri);
+    context.log.warn('RevealInExplorer: Unable to resolve source for URI.', targetUri);
+    await vscode.window.showWarningMessage(
+      'Macro is not listed in the Macros view. It may have been renamed or removed.',
+    );
     return;
   }
 
