@@ -5,7 +5,7 @@ import { isFileSystemBacked } from '../uri';
 
 export async function showSourceQuickPick(context: Context): Promise<vscode.Uri | undefined> {
   const sources = context.sources
-    .getSources({ onlyCanonical: true })
+    .getSources({ excludeNonCanonical: true })
     .filter((source) => isFileSystemBacked(source.uri));
 
   if (!sources.length) {

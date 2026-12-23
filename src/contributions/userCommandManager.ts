@@ -39,7 +39,7 @@ export class UserCommandManager implements vscode.Disposable {
 
   private getSources(): readonly QuickActionSource[] {
     return this.context.sources
-      .getSources({ onlyCanonical: true, excludeUntitled: true })
+      .getSources({ excludeNonCanonical: true, excludeUntitled: true })
       .filter((source): source is QuickActionSource => source instanceof QuickActionSource);
   }
 

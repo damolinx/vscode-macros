@@ -20,7 +20,7 @@ export async function addStartupMacro(context: Context, node?: StartupTreeNode):
     sourceFilter: {
       excludeQuickActions: true,
       excludeUntitled: true,
-      onlyCanonical: true,
+      excludeNonCanonical: true,
     },
   });
   if (!macro) {

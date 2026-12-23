@@ -54,7 +54,7 @@ async function registerSupported(context: Context): Promise<void> {
     const supportedFeatureExt =
       supportedLangId &&
       (fileInfo.featureMacro ||
-        !!context.sources.getSourceFor(editor.document.uri, { onlyCanonical: true }));
+        !!context.sources.getSourceFor(editor.document.uri, { excludeNonCanonical: true }));
 
     await Promise.all([
       setContextValue(supportedExtKey, supportedFeatureExt),

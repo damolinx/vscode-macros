@@ -26,7 +26,7 @@ export async function runMacro(
     : await showMacroQuickPick(context, {
         activeId: context.mruMacro?.id,
         placeHolder: 'Select a macro to run',
-        sourceFilter: { onlyCanonical: true },
+        sourceFilter: { excludeNonCanonical: true },
       });
 
   if (!macro) {

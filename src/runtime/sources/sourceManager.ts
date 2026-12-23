@@ -10,9 +10,9 @@ import { UntitledSource } from './untitledSource';
 import { UriSource } from './uriSource';
 
 export interface SourceFilter {
+  readonly excludeNonCanonical?: boolean;
   readonly excludeQuickActions?: boolean;
   readonly excludeUntitled?: boolean;
-  readonly onlyCanonical?: boolean;
 }
 
 export class SourceRegistration implements vscode.Disposable {
@@ -123,7 +123,7 @@ export abstract class SourceManager implements vscode.Disposable {
   public getSources(filter?: SourceFilter): readonly Source[] {
     let sources = [...this.sourcesById.values()].map(({ source }) => source);
 
-    if (filter?.onlyCanonical) {
+    if (filter?.excludeNonCanonical) {
       sources = sources.filter((source) => source.canonical);
     }
     if (filter?.excludeQuickActions) {

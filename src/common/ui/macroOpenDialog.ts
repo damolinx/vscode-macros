@@ -27,5 +27,5 @@ export async function showMacroOpenDialog(
   options?: Omit<vscode.OpenDialogOptions, 'canSelectMany'>,
 ): Promise<Macro | undefined> {
   const uri = await showMacroFileOpenDialog(options);
-  return uri && (await context.sources.getMacroFor(uri, { onlyCanonical: true }));
+  return uri && (await context.sources.getMacroFor(uri, { excludeNonCanonical: true }));
 }

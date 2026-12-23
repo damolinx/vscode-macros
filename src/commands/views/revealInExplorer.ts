@@ -17,7 +17,7 @@ export async function revealInExplorer(context: Context, locator?: UriLocator): 
     return;
   }
 
-  const result = await context.sources.resolveFor(targetUri, { onlyCanonical: true });
+  const result = await context.sources.resolveFor(targetUri, { excludeNonCanonical: true });
   if (!result) {
     context.log.warn('RevealInExplorer: Unable to resolve source for URI.', targetUri);
     await vscode.window.showWarningMessage(

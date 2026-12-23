@@ -19,7 +19,7 @@ export async function openMacro(
         : await showMacroQuickPick(context, {
             hideOpenPerItem: true,
             placeHolder: 'Select a macro to open',
-            sourceFilter: { onlyCanonical: true },
+            sourceFilter: { excludeNonCanonical: true },
           });
 
   if (!macro) {

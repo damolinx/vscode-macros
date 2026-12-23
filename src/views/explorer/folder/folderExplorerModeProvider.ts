@@ -33,7 +33,7 @@ export class FolderExplorerModeProvider implements ExplorerModeProvider {
 
   public async getChildren(node?: ExplorerTreeNode): Promise<ExplorerTreeNode[] | undefined> {
     if (!node) {
-      return [...this.context.sources.getSources({ onlyCanonical: true })]
+      return [...this.context.sources.getSources({ excludeNonCanonical: true })]
         .sort((a, b) => this.compareSources(a, b))
         .map((source) => new SourceTreeNode(source));
     }
