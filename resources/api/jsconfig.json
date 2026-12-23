@@ -1,6 +1,7 @@
 {
   "compilerOptions": {
     "module": "CommonJS",
+    "moduleDetection": "force", 
     "target": "ES2023",
     "allowJs": true,
     "checkJs": true,

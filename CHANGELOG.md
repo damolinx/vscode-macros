@@ -1,17 +1,19 @@
 # Changelog
 
 ## 0.8.4
-- Improve macro selection dialogs with Quick Action support.
+- Add Quick Action support to macro selection dialogs.
+- Add **Debug** action to error notifications.
+- Improve macro file isolation to prevent duplicate declarations in TypeScript.
 
 ## 0.8.3
-- Rework macro debugging to execute in the current VS Code session, preserving its workspace and extension state.
-- Add VS Code command ID autocompletion when editing Quick Actions in settings files.
+- Rework macro debugging to debug the current VS Code instance from a separate debugger window.
+- Add command ID autocompletion when editing Quick Actions in settings files.
 - Improve tree command selection and fallback handling.
-- Deprecate `macros.commands.executeCommands` in favor of Quick Actions and removed its starter template.
+- Deprecate `macros.commands.executeCommands` in favor of Quick Actions and remove its starter template.
 
 ## 0.8.2
 - Quick Actions updates:
-  - Support keyboard shortcuts via generated VS Code commands (`createCommand`).
+  - Support keyboard shortcuts via generated VS Code commands using `createCommand`.
   - Support simplified command definitions when no arguments are required.
   - Support delays between commands (`delay`).
   - Support repeated command execution (`repeat`).
@@ -22,7 +24,7 @@
 - Fix: Extension could fail to load after installation due to a packaging issue.
 
 ## 0.8.0
-- Introduce  **Quick Actions**, reusable automations defined in User or Workspace settings that execute sequences of VS Code commands without requiring JavaScript or TypeScript code.
+- Introduce **Quick Actions**, reusable automations defined in User or Workspace settings that execute sequences of VS Code commands without requiring JavaScript or TypeScript code.
 - Major internal architecture cleanup and modernization focused on improving maintainability, consistency, and future extensibility.
   - Startup macros, execution snapshots, source management, and explorer infrastructure were refactored and consolidated.
   - Several internal view IDs, command IDs, and extension APIs were renamed, moved, or removed as part of the cleanup.
@@ -33,7 +35,7 @@
 
 ## 0.7.17
 - Improve handling of history in **Macro REPL**.
-- Fix: Stop forcing the **Macros Explorer** into view as a side effect of tree expansion.
+- Fix: Stop forcing the **Macro Explorer** into view as a side effect of tree expansion.
 
 ## 0.7.16
 - Macro REPL persists command history between VS Code sessions and shares it across all REPL instances.
@@ -53,7 +55,7 @@
     - Nodes gain `activatable` option to disable activation events on selection.
   - Error and Log relays always write to `console` to help with debugging.
 - Fix: **Restart Macro** stops but does not start macro.
-- Fix: **Debug Actve Editor as Macro** command enablement is incorrect.
+- Fix: **Debug Active Editor as Macro** command enablement is incorrect.
 
 ## 0.7.12
 - Externalize `typescript` dependency to reduce `extension.js` from 1.1MB to 133KB.
@@ -83,13 +85,13 @@
     - Nodes gain `selectable` option to disallow selection.
 
 ## 0.7.8
-- Fix: **Refresh Macro Explorer** reloads libraries from source rather that simply refreshing the treeview to address issues around unrealiable FS watches in some scenarios.
+- Fix: **Refresh Macro Explorer** reloads libraries from source rather than simply refreshing the treeview to address issues around unreliable FS watches in some scenarios.
 - Fix: **Delete** a macro fails on remote with error mentioning `useTrash` is not supported.
 - UI DSL:
   - `macros.window.ui.tree`:
     - Update rendering and CSS.
 
-.## 0.7.7
+## 0.7.7
 - UI DSL:
   - `macros.window.ui.tree`:
     - Improve API docs.
@@ -146,7 +148,7 @@
 
 ## 0.7.0
 - New UI DSL for building webviews with clear, typed primitives:
-  - Supported components include button, event handdler, input, layout container, tree.
+  - Supported components include button, event handler, input, layout container, tree.
   - DSL is experimental and therefore **unstable**.
 - Reduce bundled TypeScript dependency from ~24 MB to ~8 MB by excluding tsserver and other non‑runtime assets.
 - Fix: A macro with error diagnostics cause a run-confirmation on all macros.
@@ -242,7 +244,7 @@
 - **Macro Explorer** view:
   - Update **Temporary** library icon.
   - Improve naming logic for copy/paste conflicts.
-- `untitled:` documents no longer prompt for run confirmation on TS 2034 or TS 2037 erros.
+- `untitled:` documents no longer prompt for run confirmation on TS 2034 or TS 2037 errors.
 - Update README.
 
 ## 0.5.18
@@ -268,8 +270,8 @@
 - **@macros** chat agent can run the code it generates when asked to.
 - Add **Template Default Language** setting to determine whether to create JavaScript or TypeScript macros by default.
 - TypeScript:
-  - Improvements to code transpilation, e.g. reducd code size by removing comments.
-  - Fix: Stracktraces for transpiled code show a non-existent JS file location instead of the TS file (i.e. sourcemap not used).
+  - Improvements to code transpilation, e.g. reduced code size by removing comments.
+  - Fix: Stack traces for transpiled code show a non-existent JS file location instead of the TS file (i.e. sourcemap not used).
 - Run ID updates:
   - Prefix with library name to prevent collisions across libraries.
   - **Macro Explorer** shows only run index as macro and library info can be inferred from tree (IDs are for user reference only).
@@ -285,7 +287,7 @@
 
 ## 0.5.12
 - **Run** and **Debug** buttons show for all `.macro.` files, or any file under a known source directory.
-- File extensions not displayed in **Macros Explorer** view to simplify it.
+- File extensions not displayed in **Macro Explorer** view to simplify it.
 - Improve error UX:
   - **Retry** no longer asks for confirmation when error diagnostics are present.
   - Full error traces logged to the **Macros** output channel.
@@ -345,7 +347,7 @@
 ## 0.5.2
 - Tokenized library paths are now cross-platform, e.g. `${userHome}/macros` resolves correctly on both Windows and Linux when using WSL.
 - **Macro Explorer** view:
-  - Add **Refresh Macro Explorer** action to workaround so edge cases on FS events.
+  - Add **Refresh Macro Explorer** action to work around edge cases with filesystem events.
   - Macro nodes support **Rename…** action.
   - Keybindings for **Rename…** and **Delete**.
   - Run nodes support **View** action.
@@ -374,7 +376,6 @@
   - Support `typescript` documents and `.macro.ts` and `.ts` files.
   - Add REPL support via `.ts` and `.tsv` commands.
   - Leverage the `transpileModule` API for fast transpilation (MVP).
-  - TypeScript-specific templates, when using **Macros: Fill File with Template** on `typescript` documents.
   - Provide TypeScript-specific templates when using **Macros: Fill File with Template** on `typescript` documents.
 - **Macro Explorer** view:
   - Icon theming consistent with `vs-seti`.
