@@ -1,8 +1,8 @@
 {
   "name": "damolinx-macros",
   "displayName": "Macros for VS Code",
-  "description": "Automation tools for VS Code, from simple command sequences to JavaScript and TypeScript macros.",
-  "version": "0.8.3",
+  "description": "Automation tools for VS Code, from simple command sequences to JavaScript and TypeScript macros—with AI-assisted authoring.",
+  "version": "0.8.4",
   "publisher": "damolinx",
   "icon": "resources/images/icon.png",
   "repository": {
@@ -19,8 +19,12 @@
     "Other"
   ],
   "keywords": [
+    "agent",
+    "ai",
     "automation",
     "commands",
+    "copilot",
+    "cursor",
     "javascript",
     "macro",
     "macros",
@@ -86,7 +90,7 @@
         "enablement": "!inDebugMode && !macros:inDebugMode && resourceScheme != untitled && macros:supportedFeatureExt",
         "icon": "$(debug-alt)"
       },
-            {
+      {
         "command": "macros.explorer.addKeyboardShortcut",
         "title": "Add Keyboard Shortcut …",
         "category": "Macros",
@@ -119,7 +123,7 @@
         "category": "Macros"
       },
       {
-      "command": "macros.explorer.open",
+        "command": "macros.explorer.open",
         "title": "Open Selected Macro",
         "category": "Macros"
       },
@@ -347,7 +351,7 @@
                   "type": "string",
                   "description": "Optional description shown in the Macros view."
                 },
-               "commands": {
+                "commands": {
                   "type": "array",
                   "description": "Commands executed in sequence.",
                   "items": {
@@ -868,6 +872,46 @@
         "key": "Ctrl+S",
         "mac": "Cmd+S",
         "when": "focusedView == macros.explorer && !inputFocus"
+      }
+    ],
+    "chatSkills": [
+      {
+        "path": "./resources/skills/create-macro/SKILL.md"
+      }
+    ],
+    "languageModelTools": [
+      {
+        "name": "macros_writeMacro",
+        "toolReferenceName": "writeMacro",
+        "canBeReferencedInPrompt": true,
+        "displayName": "Write Macro Content",
+        "userDescription": "Writes or updates macro code in an open or new macro editor.",
+        "icon": "$(code)",
+        "modelDescription": "Writes or replaces the JavaScript or TypeScript code in the target macro editor (including untitled macro buffers), or creates a new macro document if no URI is provided.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "content": {
+              "type": "string",
+              "description": "The complete, runnable JavaScript or TypeScript macro code."
+            },
+            "languageId": {
+              "type": "string",
+              "enum": [
+                "javascript",
+                "typescript"
+              ],
+              "description": "Optional target language ('javascript' or 'typescript') when creating a new macro document without a URI. Ignored when updating an existing URI."
+            },
+            "uri": {
+              "type": "string",
+              "description": "Optional URI of the target macro document to update. If omitted, a new untitled macro document is created."
+            }
+          },
+          "required": [
+            "content"
+          ]
+        }
       }
     ]
   },

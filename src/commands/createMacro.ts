@@ -13,46 +13,52 @@ import {
 import { loadTemplates } from '../templates/templates';
 import { activeMacroEditor } from './utils';
 
+interface ContentOptions {
+  content?: string;
+  useAgent?: boolean;
+}
+
+interface CreateMacroOptions extends ContentOptions {
+  documentOptions?: vscode.TextDocumentShowOptions;
+  languageId?: MacroLanguageId;
+}
+
 export async function createMacro(
   context: Context,
   locator?: UriLocator,
-  options?: vscode.TextDocumentShowOptions & {
-    content?: string;
-    languageId?: MacroLanguageId;
-  },
+  { content, documentOptions, languageId, useAgent }: CreateMacroOptions = {},
 ): Promise<vscode.TextDocument | undefined> {
-  const languageId =
-    options?.languageId ??
-    vscode.workspace
-      .getConfiguration()
-      .get('macros.templateDefaultLanguage', PreferredMacroLanguage.id);
+  languageId ??= context.configuration.value('templateDefaultLanguage', PreferredMacroLanguage.id);
 
-  let content = options?.content;
   if (content === undefined) {
-    content = await getTemplateContent(context, languageId);
-    if (content == undefined) {
+    const result = await getTemplateContent(context, languageId);
+    if (!result) {
       return;
     }
+    content = result.content;
+    useAgent = result.useAgent;
   }
 
   let uri: vscode.Uri | undefined;
   if (locator !== undefined) {
     const parentUri = resolveUri(locator);
-    if (!isUntitled(parentUri)) {
-      uri = await createUntitledUri(parentUri, languageId);
-    }
+    uri = isUntitled(parentUri) ? undefined : await createUntitledUri(parentUri, languageId);
   }
 
   let document: vscode.TextDocument;
   if (uri) {
     document = await vscode.workspace.openTextDocument(uri);
-    const editor = await vscode.window.showTextDocument(document, options);
+    const editor = await vscode.window.showTextDocument(document, documentOptions);
     if (content) {
       await editor.edit((editBuilder) => editBuilder.insert(new vscode.Position(0, 0), content));
     }
   } else {
     document = await vscode.workspace.openTextDocument({ content, language: languageId });
-    await vscode.window.showTextDocument(document, options);
+    await vscode.window.showTextDocument(document, documentOptions);
+  }
+
+  if (useAgent) {
+    void launchAgent(context, document);
   }
   return document;
 }
@@ -60,22 +66,20 @@ export async function createMacro(
 export async function updateEditor(
   context: Context,
   locator?: UriLocator,
-  defaultContent?: string,
+  { content, useAgent }: ContentOptions = {},
 ): Promise<void> {
   const editor = await (locator ? showTextDocument(resolveUri(locator)) : activeMacroEditor(false));
-  if (!editor) {
+  if (!editor || !isMacroLanguage(editor.document.languageId)) {
     return;
   }
 
-  let content = defaultContent;
   if (content === undefined) {
-    const { languageId } = editor.document;
-    if (isMacroLanguage(languageId)) {
-      content = await getTemplateContent(context, languageId);
+    const result = await getTemplateContent(context, editor.document.languageId);
+    if (!result) {
+      return;
     }
-  }
-  if (content === undefined) {
-    return;
+    content = result.content;
+    useAgent = result.useAgent;
   }
 
   await editor.edit((editBuilder) =>
@@ -87,6 +91,10 @@ export async function updateEditor(
       content,
     ),
   );
+
+  if (useAgent) {
+    void launchAgent(context, editor.document);
+  }
 }
 
 async function createUntitledUri(
@@ -111,16 +119,30 @@ async function createUntitledUri(
 async function getTemplateContent(
   context: Context,
   languageId: MacroLanguageId,
-): Promise<string | undefined> {
+): Promise<{ content: string; useAgent?: boolean } | undefined> {
   const templates = await loadTemplates(context, languageId);
-  const items = createGroupedQuickPickItems(templates, {
-    groupBy: (template) => template.category ?? '',
-    itemBuilder: ({ description, label, load }) => ({
-      detail: description,
-      label,
-      load,
-    }),
-  });
+  const items: (vscode.QuickPickItem & { load?: () => Promise<string>; useAgent?: boolean })[] =
+    createGroupedQuickPickItems(templates, {
+      groupBy: (template) => template.category ?? '',
+      itemBuilder: ({ description, label, load }) => ({
+        detail: description,
+        label,
+        load,
+      }),
+    });
+
+  if (await getAgentChatCmd()) {
+    items.unshift(
+      {
+        label: '$(sparkle) Create with Agent...',
+        detail: 'Work with a Chat Agent to author your macro',
+        alwaysShow: true,
+        useAgent: true,
+        load: async () => '',
+      },
+      { label: '', kind: vscode.QuickPickItemKind.Separator },
+    );
+  }
 
   const { name } = resolveMacroLanguage(languageId);
   const selectedItem = await vscode.window.showQuickPick(items, {
@@ -128,10 +150,53 @@ async function getTemplateContent(
     matchOnDetail: true,
     placeHolder: `Select a ${name} template`,
   });
-  if (!selectedItem) {
+  if (!selectedItem?.load) {
     return;
   }
 
-  const content = await selectedItem.load();
-  return content;
+  return {
+    content: await selectedItem.load(),
+    useAgent: selectedItem.useAgent,
+  };
+}
+
+const AGENT_CHAT_COMMANDS = [
+  // VS Code 1.125+ native Agent mode + bundled chatSkill
+  'workbench.action.chat.openagent',
+  // Cursor: open Agent Composer with the active macro editor already focused
+  'composer.newAgentChat',
+] as const;
+type AgentChatCmdId = (typeof AGENT_CHAT_COMMANDS)[number];
+
+let cachedAgentCmdId: AgentChatCmdId | undefined;
+async function getAgentChatCmd(): Promise<AgentChatCmdId | undefined> {
+  if (cachedAgentCmdId === undefined) {
+    const commands = new Set(await vscode.commands.getCommands(true));
+    cachedAgentCmdId = AGENT_CHAT_COMMANDS.find((cmdId) => commands.has(cmdId));
+  }
+  return cachedAgentCmdId;
+}
+
+async function launchAgent(context: Context, document: vscode.TextDocument): Promise<void> {
+  const cmdId = await getAgentChatCmd();
+  try {
+    switch (cmdId) {
+      case 'workbench.action.chat.openagent':
+        await vscode.commands.executeCommand(cmdId, {
+          query: '/create-macro Populate the attached macro file to: ',
+          attachFiles: [document.uri],
+          isPartialQuery: true,
+        });
+        break;
+      case 'composer.newAgentChat':
+        await vscode.commands.executeCommand(cmdId);
+        break;
+      default:
+        context.log.error('LaunchAgent: Could not find a known cmdId to launch agent chat');
+        await vscode.window.showErrorMessage('Could not find how to launch agent chat');
+        break;
+    }
+  } catch (error: unknown) {
+    context.log.error('LaunchAgent: failed to start agent chat', error);
+  }
 }

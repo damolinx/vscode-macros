@@ -14,6 +14,7 @@ export class Configuration {
    *
    * When the setting is not defined, {@param defaultValue} is returned.
    */
+  public value<T>(section: string, defaultValue: T, scope?: vscode.ConfigurationScope): T;
   public value<T>(
     section: string,
     defaultValue?: T,

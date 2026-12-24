@@ -2,9 +2,11 @@
 
 Build custom tools, automate workflows, and tailor VS Code to your needs, all without creating a full extension.
 
-  • [**Traditional automation**](#quick-actions): Combine existing VS Code commands into reusable workflows, configured directly in User or Workspace settings.
+  * [**Traditional automation**](#quick-actions): Combine existing VS Code commands into reusable workflows, configured directly in User or Workspace settings.
 
-  • [**Advanced scripting**](#writing-macro-code): Write custom logic, build UIs, and integrate external tools using **JavaScript** or **TypeScript** in a sandboxed environment with access to VS Code extensibility and Node.js APIs—complete with full debugging support (breakpoints, variable inspection, and step-by-step execution).
+  * [**Advanced scripting**](#writing-macro-code): Write custom logic, build UIs, and integrate external tools using **JavaScript** or **TypeScript** in a sandboxed environment with access to VS Code extensibility and Node.js APIs—complete with full debugging support (breakpoints, variable inspection, and step-by-step execution).
+
+  * [**AI-assisted authoring**](#ai-assistance): Generate and refine macros using chat agents in VS Code and Cursor, powered by a bundled agent skill and language model tool.
 
 <p align=center>
   <img width="600" alt="VS Code with Macros and Startup Macros tree views, a Macro REPL Terminal and a macro editor open" src="./docs/images/macros.gif" />
@@ -26,6 +28,9 @@ Build custom tools, automate workflows, and tailor VS Code to your needs, all wi
 * [Startup Macros](#startup-macros)
   * [Running a Macro on Startup](#running-a-macro-on-startup)
   * [Startup Macros View](#startup-macros-view)
+* [AI Assistance](#ai-assistance)
+  * [Creating a Macro with an Agent](#creating-a-macro-with-an-agent)
+  * [Agent Skill & Tool](#agent-skill--tool)
 * [User Interface](#user-interface)
   * [Macros View](#macros-view)
   * [Macro REPL](#macro-repl)
@@ -61,14 +66,14 @@ Choose the approach that best fits your scenario, then follow the corresponding 
 
 * **Option 1**: From the [Command Palette](https://code.visualstudio.com/docs/getstarted/userinterface#_command-palette), use the **Macros: New Macro** command.
   * This option follows the `macros.templateDefaultLanguage` setting (defaults to JavaScript) but you can use  **Macros: New JavaScript Macro** or **Macros: New TypeScript Macro** instead.
-  * Select a target template for initial content.
 
 * **Option 2**: From the [**Macros**](#macros-view) view, use the **New Macro** action available on every macro folder node.
-  * You might not have registered any folder yet, check [Adding a Library](#adding-a-library).
-  * Select a target template for initial content.
+  * Check [Adding a Library](#adding-a-library) if you have registered any library yet. 
 
 * **Option 3**: Create a new *untitled* document, for example, using the **Create: New File...** or by double-clicking an empty area in the editor bar and set the editor language to JavaScript or TypeScript.
   * Use the **Macros: Fill File with Template** command, or the **Fill with Snippet** CodeLens to insert template content.
+
+Select a target template for initial content, or choose **Create with Agent...** to author the macro with an AI chat agent (see [AI Assistance](#ai-assistance)).
 
 #### Writing Macro Code
 Script macros are standalone scripts whose global context is pre‑initialized with the [VS Code API](https://code.visualstudio.com/api/references/vscode-api), basic Node.js globals, and a few macro‑specific APIs (see [Development](#development)):
@@ -358,6 +363,28 @@ Startup macro paths may include tokens like `${workspaceFolder}` or `${userHome}
 The **Startup Macros** [view](https://code.visualstudio.com/docs/getstarted/userinterface#_views) gives you a dedicated place to manage [startup macros](#running-a-macro-on-startup). It exposes all configuration locations where startup macros may be defined, making it easy to understand why a macro is being executed. You can add or remove items directly from each location using context actions or by simply dragging and dropping a macro file into the desired section.
 
 The **Macros: Focus on Startup Macros** command opens the view and brings it into focus.
+
+[↑ Back to top](#table-of-contents)
+
+## AI Assistance
+
+The extension integrates with AI chat agents in **VS Code** and **Cursor** to help you generate, update, and scaffold macros directly in your editor.
+
+### Creating a Macro with an Agent
+
+When creating a macro (via **Macros: New Macro** or the **New Macro** button in the **Macros** view) or initializing an existing file (via **Macros: Fill File with Template** or the **Fill with Snippet** CodeLens), select **Create with Agent...** from the template list:
+
+* **VS Code**: Opens Chat in Agent mode with the new macro file attached and pre-populates the prompt with `/create-macro Populate the attached macro file to: `, ready for you to describe what you want the macro to do.
+* **Cursor**: Opens a new Agent Composer session with the macro editor focused.
+
+> **Important**: The **Create with Agent...** option appears automatically when your editor supports an agent chat command.
+
+### Agent Skill & Tool
+
+To ensure AI agents produce valid, runnable macros, the extension bundles a built-in skill and a language model tool:
+
+* **`create-macro` agent skill**: Automatically provides agents with context to write [script macros](#script-macros). You can also invoke it directly in chat with `/create-macro`.
+* **Write Macro** content tool: Allows agents to write or replace JavaScript/TypeScript code directly in an open macro editor (including untitled buffers), or create a new untitled macro document if no target URI is specified. You can reference it explicitly in any prompt using `#writeMacro`.
 
 [↑ Back to top](#table-of-contents)
 

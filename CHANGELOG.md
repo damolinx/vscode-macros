@@ -1,6 +1,10 @@
 # Changelog
 
 ## 0.8.4
+- Add support to author and update script macros using chat agents:
+  - Add **Create with Agent...** option to macro template selection dialogs.
+  - Bundle the `create-macro` agent skill (`/create-macro`) with full context on macro APIs, execution rules, and UI DSL.
+  - Register the **Write Macro Content** (`#writeMacro`) language model tool to create or update macro files directly from agent chats.
 - Add Quick Action support to macro selection dialogs.
 - Add **Debug** action to error notifications.
 - Improve macro file isolation to prevent duplicate declarations in TypeScript.
