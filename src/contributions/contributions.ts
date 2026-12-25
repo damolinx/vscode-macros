@@ -1,6 +1,6 @@
 import { Context } from '../context';
-import { registerMacroContentTool } from './writeMacroContentTool';
 import { UserCommandManager } from './userCommandManager';
+import { registerMacroContentTool } from './writeMacroContentTool';
 
 export function registerContributions(context: Context): void {
   registerMacroContentTool(context);

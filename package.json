@@ -321,6 +321,25 @@
             "description": "Set a breakpoint on the macro file being debugged, if none is defined.",
             "default": true
           },
+          "macros.preferredAgent": {
+            "type": "string",
+            "default": "auto",
+            "enum": [
+              "auto",
+              "vscode",
+              "cursor",
+              "claude",
+              "codex"
+            ],
+            "enumItemLabels": [
+              "Auto (Ask if multiple are available)",
+              "VS Code Chat",
+              "Cursor Agent",
+              "Claude Code",
+              "Codex"
+            ],
+            "description": "Preferred AI chat agent to use when creating or editing macros with an agent."
+          },
           "macros.quickActions": {
             "type": "object",
             "default": {},

@@ -6,7 +6,7 @@ Build custom tools, automate workflows, and tailor VS Code to your needs, all wi
 
   * [**Advanced scripting**](#writing-macro-code): Write custom logic, build UIs, and integrate external tools using **JavaScript** or **TypeScript** in a sandboxed environment with access to VS Code extensibility and Node.js APIs—complete with full debugging support (breakpoints, variable inspection, and step-by-step execution).
 
-  * [**AI-assisted authoring**](#ai-assistance): Generate and refine macros using chat agents in VS Code and Cursor, powered by a bundled agent skill and language model tool.
+  * [**AI-assisted authoring**](#ai-assistance): Generate and refine macros using chat agents in VS Code, Cursor, Claude Code, and Codex.
 
 <p align=center>
   <img width="600" alt="VS Code with Macros and Startup Macros tree views, a Macro REPL Terminal and a macro editor open" src="./docs/images/macros.gif" />
@@ -368,7 +368,7 @@ The **Macros: Focus on Startup Macros** command opens the view and brings it int
 
 ## AI Assistance
 
-The extension integrates with AI chat agents in **VS Code** and **Cursor** to help you generate, update, and scaffold macros directly in your editor.
+The extension integrates with AI chat agents in **VS Code**, **Cursor**, **Claude Code**, and **Codex** to help you generate and refine macros directly in your editor.
 
 ### Creating a Macro with an Agent
 
@@ -376,8 +376,12 @@ When creating a macro (via **Macros: New Macro** or the **New Macro** button in 
 
 * **VS Code**: Opens Chat in Agent mode with the new macro file attached and pre-populates the prompt with `/create-macro Populate the attached macro file to: `, ready for you to describe what you want the macro to do.
 * **Cursor**: Opens a new Agent Composer session with the macro editor focused.
+* **Claude Code**: Opens the Claude Code sidebar chat with `/create-macro` and the target macro file path pre-filled (requires the **Claude Code** VS Code extension; CLI-only installations are not detected).
+* **Codex**: Opens the Codex sidebar panel with the active macro editor ready for context (requires the **Codex** VS Code extension; CLI-only installations are not detected).
 
-> **Important**: The **Create with Agent...** option appears automatically when your editor supports an agent chat command.
+If multiple supported chat agents are available, you will be prompted to select one on first use and your choice is saved to the `macros.preferredAgent` setting.
+
+> **Important**: The **Create with Agent...** option appears automatically when your editor has at least one supported agent chat command available. For **Claude Code** and **Codex**, the corresponding IDE extension must be installed—standalone CLI tools alone are not sufficient.
 
 ### Agent Skill & Tool
 

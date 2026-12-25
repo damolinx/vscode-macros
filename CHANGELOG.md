@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.8.5
+- Add **Claude Code** and **Codex** support to **Create with Agent...**, with automatic multi-agent detection and a `macros.preferredAgent` setting.
+
 ## 0.8.4
 - Add support to author and update script macros using chat agents:
   - Add **Create with Agent...** option to macro template selection dialogs.

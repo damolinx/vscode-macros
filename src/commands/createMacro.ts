@@ -1,4 +1,6 @@
 import * as vscode from 'vscode';
+import { AgentProvider } from '../common/ai/agentProvider';
+import { launchAgent, hasAvailableAgents, resolveAgent } from '../common/ai/agents';
 import { exists } from '../common/fsEx';
 import { createGroupedQuickPickItems } from '../common/ui/groupedQuickPickItems';
 import { areUriEqual, isUntitled, resolveUri, UriLocator } from '../common/uri';
@@ -14,8 +16,8 @@ import { loadTemplates } from '../templates/templates';
 import { activeMacroEditor } from './utils';
 
 interface ContentOptions {
+  agent?: AgentProvider;
   content?: string;
-  useAgent?: boolean;
 }
 
 interface CreateMacroOptions extends ContentOptions {
@@ -26,7 +28,7 @@ interface CreateMacroOptions extends ContentOptions {
 export async function createMacro(
   context: Context,
   locator?: UriLocator,
-  { content, documentOptions, languageId, useAgent }: CreateMacroOptions = {},
+  { agent, content, documentOptions, languageId }: CreateMacroOptions = {},
 ): Promise<vscode.TextDocument | undefined> {
   languageId ??= context.configuration.value('templateDefaultLanguage', PreferredMacroLanguage.id);
 
@@ -36,7 +38,7 @@ export async function createMacro(
       return;
     }
     content = result.content;
-    useAgent = result.useAgent;
+    agent = result.agent;
   }
 
   let uri: vscode.Uri | undefined;
@@ -57,8 +59,8 @@ export async function createMacro(
     await vscode.window.showTextDocument(document, documentOptions);
   }
 
-  if (useAgent) {
-    void launchAgent(context, document);
+  if (agent) {
+    void launchAgent(context, agent, document);
   }
   return document;
 }
@@ -66,7 +68,7 @@ export async function createMacro(
 export async function updateEditor(
   context: Context,
   locator?: UriLocator,
-  { content, useAgent }: ContentOptions = {},
+  { agent, content }: ContentOptions = {},
 ): Promise<void> {
   const editor = await (locator ? showTextDocument(resolveUri(locator)) : activeMacroEditor(false));
   if (!editor || !isMacroLanguage(editor.document.languageId)) {
@@ -79,7 +81,7 @@ export async function updateEditor(
       return;
     }
     content = result.content;
-    useAgent = result.useAgent;
+    agent = result.agent;
   }
 
   await editor.edit((editBuilder) =>
@@ -92,8 +94,8 @@ export async function updateEditor(
     ),
   );
 
-  if (useAgent) {
-    void launchAgent(context, editor.document);
+  if (agent) {
+    void launchAgent(context, agent, editor.document);
   }
 }
 
@@ -119,7 +121,7 @@ async function createUntitledUri(
 async function getTemplateContent(
   context: Context,
   languageId: MacroLanguageId,
-): Promise<{ content: string; useAgent?: boolean } | undefined> {
+): Promise<{ content: string; agent?: AgentProvider } | undefined> {
   const templates = await loadTemplates(context, languageId);
   const items: (vscode.QuickPickItem & { load?: () => Promise<string>; useAgent?: boolean })[] =
     createGroupedQuickPickItems(templates, {
@@ -131,7 +133,7 @@ async function getTemplateContent(
       }),
     });
 
-  if (await getAgentChatCmd()) {
+  if (await hasAvailableAgents()) {
     items.unshift(
       {
         label: '$(sparkle) Create with Agent...',
@@ -154,49 +156,13 @@ async function getTemplateContent(
     return;
   }
 
+  const agent = selectedItem.useAgent ? await resolveAgent(context) : undefined;
+  if (selectedItem.useAgent && !agent) {
+    return;
+  }
+
   return {
     content: await selectedItem.load(),
-    useAgent: selectedItem.useAgent,
+    agent,
   };
-}
-
-const AGENT_CHAT_COMMANDS = [
-  // VS Code 1.125+ native Agent mode + bundled chatSkill
-  'workbench.action.chat.openagent',
-  // Cursor: open Agent Composer with the active macro editor already focused
-  'composer.newAgentChat',
-] as const;
-type AgentChatCmdId = (typeof AGENT_CHAT_COMMANDS)[number];
-
-let cachedAgentCmdId: AgentChatCmdId | undefined;
-async function getAgentChatCmd(): Promise<AgentChatCmdId | undefined> {
-  if (cachedAgentCmdId === undefined) {
-    const commands = new Set(await vscode.commands.getCommands(true));
-    cachedAgentCmdId = AGENT_CHAT_COMMANDS.find((cmdId) => commands.has(cmdId));
-  }
-  return cachedAgentCmdId;
-}
-
-async function launchAgent(context: Context, document: vscode.TextDocument): Promise<void> {
-  const cmdId = await getAgentChatCmd();
-  try {
-    switch (cmdId) {
-      case 'workbench.action.chat.openagent':
-        await vscode.commands.executeCommand(cmdId, {
-          query: '/create-macro Populate the attached macro file to: ',
-          attachFiles: [document.uri],
-          isPartialQuery: true,
-        });
-        break;
-      case 'composer.newAgentChat':
-        await vscode.commands.executeCommand(cmdId);
-        break;
-      default:
-        context.log.error('LaunchAgent: Could not find a known cmdId to launch agent chat');
-        await vscode.window.showErrorMessage('Could not find how to launch agent chat');
-        break;
-    }
-  } catch (error: unknown) {
-    context.log.error('LaunchAgent: failed to start agent chat', error);
-  }
 }

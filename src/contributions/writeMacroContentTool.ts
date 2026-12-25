@@ -1,16 +1,14 @@
 import * as vscode from 'vscode';
 import { createMacro, updateEditor } from '../commands/createMacro';
-import { Context } from '../context';
 import { formatDisplayUri } from '../common/format';
+import { Context } from '../context';
 import { MacroLanguageId } from '../runtime/macros/macroLanguage';
 
 export const CREATE_MACRO_TOOL_ID = 'macros_writeMacro';
 
 export function registerMacroContentTool(context: Context): void {
   const tool = new CreateMacroContentTool(context);
-  context.extensionContext.subscriptions.push(
-    vscode.lm.registerTool(CREATE_MACRO_TOOL_ID, tool),
-  );
+  context.extensionContext.subscriptions.push(vscode.lm.registerTool(CREATE_MACRO_TOOL_ID, tool));
 }
 
 export interface CreateMacroContentArgs {
