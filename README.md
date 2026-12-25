@@ -35,16 +35,11 @@ Build custom tools, automate workflows, and tailor VS Code to your needs, all wi
   * [Macros View](#macros-view)
   * [Macro REPL](#macro-repl)
   * [Commands](#commands)
-    * [Debugging](#debugging)
-    * [Development](#development)
-    * [Manage Macros](#manage-macros)
-    * [Run Macros](#run-macros)
   * [IntelliSense](#intellisense)
 * [Development](#development-1)
   * [Execution Model](#execution-model)
   * [Available Code References](#available-code-references)
   * [`macros` API](#macros-api)
-    * [Special Variables](#special-variables)
   * [Predefined Views and View Container](#predefined-views-and-view-container)
   * [`@macro` Options](#macro-options)
   * [Download Definition Files](#download-definition-files)
@@ -387,8 +382,8 @@ If multiple supported chat agents are available, you will be prompted to select 
 
 To ensure AI agents produce valid, runnable macros, the extension bundles a built-in skill and a language model tool:
 
-* **`create-macro` agent skill**: Automatically provides agents with context to write [script macros](#script-macros). You can also invoke it directly in chat with `/create-macro`.
-* **Write Macro** content tool: Allows agents to write or replace JavaScript/TypeScript code directly in an open macro editor (including untitled buffers), or create a new untitled macro document if no target URI is specified. You can reference it explicitly in any prompt using `#writeMacro`.
+* **`create-macro` agent skill**: Automatically provides VS Code agents with context to write [script macros](#script-macros), and can also be invoked directly in chat with `/create-macro`. To use the skill with **Claude Code**, **Cursor**, or **Codex** (including standalone CLIs), run **Macros: Export Agent Skill …** to save `create-macro/SKILL.md` to your User, Workspace, or custom skills folder.
+* **Write Macro** content tool: Allows VS Code agents to write or replace JavaScript/TypeScript code directly in an open macro editor (including untitled buffers), or create a new untitled macro document if no target URI is specified. You can reference it explicitly in any prompt using `#writeMacro`.
 
 [↑ Back to top](#table-of-contents)
 
@@ -445,6 +440,12 @@ Some useful commands:
 [↑ Back to top](#table-of-contents)
 
 ### Commands
+
+#### AI
+
+| Command | Description |
+|--------|-------------|
+| **Export Agent Skill …** | Export the bundled `create-macro` agent skill (`SKILL.md`) to a folder. |
 
 #### Debugging
 

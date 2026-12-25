@@ -175,6 +175,11 @@
         "category": "Macros"
       },
       {
+        "command": "macros.exportSkill",
+        "title": "Export Agent Skill …",
+        "category": "Macros"
+      },
+      {
         "command": "macros.new.macro",
         "title": "New Macro",
         "category": "Macros",

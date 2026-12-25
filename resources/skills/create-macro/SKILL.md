@@ -1,6 +1,6 @@
 ---
 name: create-macro
-description: Create, edit, or refine VS Code Script Macros (.macro.js or .macro.ts) and Quick Actions for the damolinx-macros extension. Use whenever the user asks to automate VS Code, create a macro, or build a custom macro UI/panel/tree view.
+description: Create, edit, or refine VS Code Script Macros (.macro.js or .macro.ts) for the damolinx-macros extension. Use whenever the user asks to automate VS Code, create a macro, or build a custom macro UI/panel/tree view.
 ---
 
 # Authoring VS Code Macros (`damolinx.damolinx-macros`)
@@ -9,13 +9,13 @@ You are helping the user create or refine a macro for the **Macros for VS Code**
 
 ## 1. Macro Fundamentals
 
-A macro is:
+A script macro is:
 - A single JavaScript or TypeScript file (prefer filenames ending in `.macro.js` or `.macro.ts`).
 - Executed in an isolated Node.js VM context (unless the `persistent` directive is used).
 - Allowed to use VS Code's extension API through the injected global `vscode`.
 - Allowed to use Node.js built-in modules via `require`.
 
-Default to **JavaScript** unless the user explicitly requests TypeScript or attaches a `.ts` file.
+Default to **JavaScript** unless the user explicitly requests TypeScript or attaches/opens a `.ts` file.
 
 When generating JavaScript:
 - Use **CommonJS** (`require`).
@@ -57,7 +57,6 @@ main()
 - `__runId`: string ID of the current macro execution instance.
 - `__startup`: boolean indicating whether execution was triggered during startup.
 - `macros` namespace:
-  - `macros.commands.executeCommands(...cmds: (string | [id: string, ...args: any[]])[]): Promise<void>`: executes one or more commands in sequence by command ID or `[id, ...args]` tuple.
   - `macros.extensionContext`: `vscode.ExtensionContext` for the Macros extension.
   - `macros.log`: `vscode.LogOutputChannel` wired to the current run (`debug`, `info`, `warn`, `error`, `trace`, `show`).
   - `macros.macro.uri`: `vscode.Uri | undefined` of the current macro file.
@@ -134,11 +133,9 @@ Prefer `macros.window.ui` when it can reasonably represent the UI, calling `.toH
 
 ## 7. Design Principles & Agent Workflow
 
-- **Keep it simple:** Prefer existing VS Code commands and `macros.commands.executeCommands(...)` over complex custom implementations when a task is primarily a sequence of editor/workbench actions.
+- **Keep it simple:** Prefer existing VS Code commands (`await vscode.commands.executeCommand(...)`) over complex custom implementations when a task is primarily a sequence of editor/workbench actions.
 - **Complete, runnable code:** Always produce self-contained, runnable macro code with required directives, error handling, and cancellation checks.
 - **Strict grounding:** Never `require('vscode')`, never use top-level `await`, and never invent APIs, directives, globals, view IDs, or UI DSL controls not listed here or in `global.d.ts`.
 - **Target file priority (Important):**
-  1. Attached or active macro file: If a file is attached to the chat request or currently open in the active editor (including an empty or untitled: file such as Untitled-1.macro.js), match its language (.js → JavaScript, .ts → TypeScript) and call the macros_writeMacro tool with that document's uri and the complete content to populate it directly. Do not create a second file or invoke Computer Use.
-  2. **New file (only when no macro file is attached or active):** Create a new `.macro.js` (or `.macro.ts`) file inside one of the user's configured `macros.sourceDirectories` folders (or call `macros_writeMacro` with `content` and `languageId` if none are configured).
-
-
+  1. **Attached or active macro file:** If a file is attached to the chat request or currently open in the active editor (including an empty or `untitled:` file such as `Untitled-1.macro.js`), match its language (`.js` → JavaScript, `.ts` → TypeScript) and populate it directly:
+     - If the `macros_writeMacro` tool is available (VS Code Chat), call it with that document's `uri` and the complete `content` (do not create a second file or invoke Computer Use).

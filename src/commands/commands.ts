@@ -8,6 +8,7 @@ import { addSource } from './addSource';
 import { createMacro, updateEditor } from './createMacro';
 import { createRepl } from './createRepl';
 import { debugActiveEditor, debugMacro, DebugMacroOptions } from './debugMacro';
+import { exportAgentSkill } from './exportSkill';
 import { openMacro } from './openMacro';
 import { openQuickActionSettings } from './openQuickActionSettings';
 import { openSettings } from './openSettings';
@@ -27,6 +28,7 @@ export function registerCommands(context: Context): void {
   } = vscode;
   context.disposables.push(
     // General
+    cr('macros.exportSkill', () => exportAgentSkill(context)),
     cr('macros.new.macro', (locator?: UriLocator) => createMacro(context, locator)),
     cr('macros.new.macro.activeEditor', (locator?: UriLocator) => updateEditor(context, locator)),
     cr('macros.new.macro.javascript', (locator?: UriLocator) =>
