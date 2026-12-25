@@ -1,13 +1,21 @@
 import * as vscode from 'vscode';
 import { MACROS_DEBUG_ATTACH } from './commands/debugMacro';
+import { hasAvailableAgents } from './common/ai/agents';
 import { areUriEqual } from './common/uri';
 import { Context } from './context';
 import { resolveMacroFile } from './runtime/macros/macroLanguages';
 
 export function registerContextValueHandlers(context: Context): void {
-  registerInDebugMode(context);
-  registerMruSet(context);
-  registerSupported(context);
+  void registerAgent(context);
+  void registerInDebugMode(context);
+  void registerMruSet(context);
+  void registerSupported(context);
+}
+
+async function registerAgent(_context: Context): Promise<void> {
+  const contextKey = 'macros:hasAvailableAgents';
+  const hasAgents = await hasAvailableAgents();
+  await setContextValue(contextKey, hasAgents);
 }
 
 async function registerInDebugMode(context: Context): Promise<void> {
@@ -19,7 +27,7 @@ async function registerInDebugMode(context: Context): Promise<void> {
   }
 }
 
-async function registerMruSet(context: Context): Promise<void> {
+function registerMruSet(context: Context): void {
   const contextKey = 'macros:mruSet';
 
   context.disposables.push(

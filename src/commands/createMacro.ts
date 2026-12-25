@@ -60,7 +60,7 @@ export async function createMacro(
   }
 
   if (agent) {
-    void launchAgent(context, agent, document);
+    void launchAgent(context, agent, document, { mode: 'create' });
   }
   return document;
 }
@@ -95,7 +95,7 @@ export async function updateEditor(
   );
 
   if (agent) {
-    void launchAgent(context, agent, editor.document);
+    void launchAgent(context, agent, editor.document, { mode: 'create' });
   }
 }
 
@@ -136,7 +136,7 @@ async function getTemplateContent(
   if (await hasAvailableAgents()) {
     items.unshift(
       {
-        label: '$(sparkle) Create with Agent...',
+        label: '$(sparkle) Create with Agent …',
         detail: 'Work with a Chat Agent to author your macro',
         alwaysShow: true,
         useAgent: true,

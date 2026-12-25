@@ -91,6 +91,13 @@
         "icon": "$(debug-alt)"
       },
       {
+        "command": "macros.editWithAgent",
+        "title": "Edit with Agent …",
+        "category": "Macros",
+        "icon": "$(sparkle)",
+        "enablement": "macros:hasAvailableAgents"
+      },
+      {
         "command": "macros.explorer.addKeyboardShortcut",
         "title": "Add Keyboard Shortcut …",
         "category": "Macros",
@@ -465,6 +472,10 @@
     "menus": {
       "commandPalette": [
         {
+          "command": "macros.editWithAgent",
+          "when": "macros:hasAvailableAgents && macros:supportedEditorLangId && (resourceScheme == untitled || macros:supportedFeatureExt)"
+        },
+        {
           "command": "macros.explorer.addKeyboardShortcut",
           "when": "false"
         },
@@ -562,6 +573,11 @@
           "command": "macros.debug",
           "when": "view == macros.explorer && viewItem =~ /\\bmacro\\b/ && viewItem =~ /\\bfilesystem\\b/",
           "group": "1_execution@5"
+        },
+        {
+          "command": "macros.editWithAgent",
+          "when": "macros:hasAvailableAgents && view == macros.explorer && viewItem =~ /\\bmacro\\b/ && !(viewItem =~ /\\bquickaction\\b/)",
+          "group": "2_creation@5"
         },
         {
           "command": "macros.explorer.addKeyboardShortcut",

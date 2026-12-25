@@ -2,6 +2,7 @@
 
 ## 0.8.5
 - Add **Claude Code** and **Codex** support to **Create with Agent...**, with automatic multi-agent detection and a `macros.preferredAgent` setting.
+- Add **Macros: Edit with Agent …** command to refine existing script macros.
 - Add **Macros: Export Agent Skill …** command to install the `create-macro` skill for Claude Code, Cursor, Codex, or a custom directory.
 
 ## 0.8.4

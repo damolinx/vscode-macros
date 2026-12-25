@@ -21,13 +21,15 @@ import { stopMacro } from './stopMacro';
 import { registerExplorerCommands } from './views/explorer/commands';
 import { revealInExplorer } from './views/revealInExplorer';
 import { registerStartupCommands } from './views/startup/commands';
+import { editMacroWithAgent } from './editWithAgent';
 
 export function registerCommands(context: Context): void {
   const {
     commands: { registerCommand: cr },
   } = vscode;
   context.disposables.push(
-    // General
+    // General    
+    cr('macros.editWithAgent', (locator?: UriLocator) => editMacroWithAgent(context, locator)),
     cr('macros.exportSkill', () => exportAgentSkill(context)),
     cr('macros.new.macro', (locator?: UriLocator) => createMacro(context, locator)),
     cr('macros.new.macro.activeEditor', (locator?: UriLocator) => updateEditor(context, locator)),

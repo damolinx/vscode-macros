@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { Context } from '../../context';
+import { AgentLaunchOptions } from './agentLaunchOptions';
 import { AgentId, AgentProvider } from './agentProvider';
 import { AGENT_PROVIDERS } from './agentProviders';
 
@@ -66,9 +67,10 @@ export async function launchAgent(
   context: Context,
   agent: AgentProvider,
   document: vscode.TextDocument,
+  options: AgentLaunchOptions,
 ): Promise<void> {
   try {
-    await agent.launch(document);
+    await agent.launch(document, options);
   } catch (error: unknown) {
     context.log.error(`LaunchAgent (${agent.id}): failed to start agent chat`, error);
   }
