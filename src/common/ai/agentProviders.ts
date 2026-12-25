@@ -56,12 +56,12 @@ function buildPrompt(mode: AgentLaunchMode, targetLabel: string, promptContext?:
   switch (mode) {
     case 'fix':
       return promptContext
-        ? `/create-macro Fix the runtime error in ${targetLabel}:\n\n${promptContext}`
-        : `/create-macro Fix the runtime error in ${targetLabel}: `;
+        ? `Fix the runtime error in ${targetLabel}:\n\n${promptContext}`
+        : `Fix the runtime error in ${targetLabel}: `;
     case 'edit':
-      return `/create-macro Edit ${targetLabel}: `;
+      return `Edit ${targetLabel}: `;
     case 'create':
     default:
-      return `/create-macro Create a macro in ${targetLabel}: `;
+      return `Create a macro in ${targetLabel}: `;
   }
 }

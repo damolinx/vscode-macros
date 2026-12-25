@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { AgentLaunchOptions } from '../common/ai/agentLaunchOptions';
 import { UriLocator } from '../common/uri';
 import { Context } from '../context';
 import { Execution } from '../runtime/execution/execution';
@@ -8,6 +9,7 @@ import { addSource } from './addSource';
 import { createMacro, updateEditor } from './createMacro';
 import { createRepl } from './createRepl';
 import { debugActiveEditor, debugMacro, DebugMacroOptions } from './debugMacro';
+import { editMacroWithAgent } from './editWithAgent';
 import { exportAgentSkill } from './exportSkill';
 import { openMacro } from './openMacro';
 import { openQuickActionSettings } from './openQuickActionSettings';
@@ -21,15 +23,16 @@ import { stopMacro } from './stopMacro';
 import { registerExplorerCommands } from './views/explorer/commands';
 import { revealInExplorer } from './views/revealInExplorer';
 import { registerStartupCommands } from './views/startup/commands';
-import { editMacroWithAgent } from './editWithAgent';
 
 export function registerCommands(context: Context): void {
   const {
     commands: { registerCommand: cr },
   } = vscode;
   context.disposables.push(
-    // General    
-    cr('macros.editWithAgent', (locator?: UriLocator) => editMacroWithAgent(context, locator)),
+    // General
+    cr('macros.editWithAgent', (locator?: UriLocator, options?: AgentLaunchOptions) =>
+      editMacroWithAgent(context, locator, options),
+    ),
     cr('macros.exportSkill', () => exportAgentSkill(context)),
     cr('macros.new.macro', (locator?: UriLocator) => createMacro(context, locator)),
     cr('macros.new.macro.activeEditor', (locator?: UriLocator) => updateEditor(context, locator)),

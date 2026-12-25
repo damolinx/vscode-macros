@@ -4,6 +4,7 @@
 - Add **Claude Code** and **Codex** support to **Create with Agent...**, with automatic multi-agent detection and a `macros.preferredAgent` setting.
 - Add **Macros: Edit with Agent …** command to refine existing script macros.
 - Add **Macros: Export Agent Skill …** command to install the `create-macro` skill for Claude Code, Cursor, Codex, or a custom directory.
+- Add **Fix with Agent** action to macro error notifications and remove **Retry** action.
 
 ## 0.8.4
 - Add support to author and update script macros using chat agents:

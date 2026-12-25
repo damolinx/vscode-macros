@@ -3,6 +3,7 @@ import * as inspector from 'node:inspector';
 import { JavaScriptExecutor } from '../../runtime/execution/code/javascriptExecutor';
 import { CodeSnapshot } from '../../runtime/macros/code/codeSnapshot';
 import { TranspilationError } from '../../runtime/macros/code/typescript/transpilationError';
+import { hasAvailableAgents } from '../ai/agents';
 import { cleanError } from '../errors';
 import { areUriEqual } from '../uri';
 import { showTextDocument } from '../vscodeEx';
@@ -121,20 +122,27 @@ async function showErrorMessage(
   ];
 
   if (!snapshot.options.singleton || executor.executionCount === 0) {
-    actions.push({
-      title: 'Retry',
-      run: () =>
-        vscode.commands.executeCommand('macros.run', snapshot.macroUri, {
-          ignoreDiagnosticErrors: true,
-        }),
-    });
-
     if (!inspector.url()) {
       actions.push({
         title: 'Debug',
         run: () =>
           vscode.commands.executeCommand('macros.debug', snapshot.macroUri, {
             ignoreDiagnosticErrors: true,
+          }),
+      });
+    }
+
+    if (!modal && (await hasAvailableAgents())) {
+      const locationSuffix = errorLocation?.range
+        ? ` (line ${errorLocation.range.start.line + 1}, col ${errorLocation.range.start.character + 1})`
+        : '';
+      const promptContext = `${stack ?? message}${locationSuffix}`;
+      actions.push({
+        title: 'Fix with Agent',
+        run: () =>
+          vscode.commands.executeCommand('macros.editWithAgent', snapshot.macroUri, {
+            mode: 'fix',
+            promptContext,
           }),
       });
     }
