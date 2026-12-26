@@ -12,8 +12,8 @@ import { debugActiveEditor, debugMacro, DebugMacroOptions } from './debugMacro';
 import { editMacroWithAgent } from './editWithAgent';
 import { exportAgentSkill } from './exportSkill';
 import { openMacro } from './openMacro';
-import { openQuickActionSettings } from './openQuickActionSettings';
 import { openSettings } from './openSettings';
+import { createQuickAction } from './quickActions/createQuickAction';
 import { restartMacro } from './restartMacro';
 import { runActiveEditor, runMacro, RunMacroOptions } from './runMacro';
 import { setupSourceDirectory } from './setupSourceDirectory';
@@ -30,8 +30,8 @@ export function registerCommands(context: Context): void {
   } = vscode;
   context.disposables.push(
     // General
-    cr('macros.editWithAgent', (locator?: UriLocator, options?: AgentLaunchOptions) =>
-      editMacroWithAgent(context, locator, options),
+    cr('macros.editWithAgent', (node?: ExplorerTreeNode, options?: AgentLaunchOptions) =>
+      editMacroWithAgent(context, node, options),
     ),
     cr('macros.exportSkill', () => exportAgentSkill(context)),
     cr('macros.new.macro', (locator?: UriLocator) => createMacro(context, locator)),
@@ -85,6 +85,6 @@ function registerQuickActionCommands(context: Context): void {
     commands: { registerCommand: cr },
   } = vscode;
   context.disposables.push(
-    cr('macros.new.quickAction', (_node?: ExplorerTreeNode) => openQuickActionSettings(context)),
+    cr('macros.new.quickAction', (node?: ExplorerTreeNode) => createQuickAction(context, node)),
   );
 }

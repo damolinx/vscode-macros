@@ -29,8 +29,8 @@ Build custom tools, automate workflows, and tailor VS Code to your needs, all wi
   * [Running a Macro on Startup](#running-a-macro-on-startup)
   * [Startup Macros View](#startup-macros-view)
 * [AI Assistance](#ai-assistance)
-  * [Creating a Macro with an Agent](#creating-a-macro-with-an-agent)
-  * [Agent Skill & Tool](#agent-skill--tool)
+  * [Creating and Editing with an Agent](#creating--editing-with-an-agent)
+  * [Agent Skills & Tool](#agent-skills--tool)
 * [User Interface](#user-interface)
   * [Macros View](#macros-view)
   * [Macro REPL](#macro-repl)
@@ -68,7 +68,7 @@ Choose the approach that best fits your scenario, then follow the corresponding 
 * **Option 3**: Create a new *untitled* document, for example, using the **Create: New File...** or by double-clicking an empty area in the editor bar and set the editor language to JavaScript or TypeScript.
   * Use the **Macros: Fill File with Template** command, or the **Fill with Snippet** CodeLens to insert template content.
 
-Select a target template for initial content, or choose **Create with Agent...** to author the macro with an AI chat agent (see [AI Assistance](#ai-assistance)).
+Select a target template for initial content, or choose **Create with Agent...** to author the macro with [AI Assistance](#ai-assistance).
 
 #### Writing Macro Code
 Script macros are standalone scripts whose global context is pre‑initialized with the [VS Code API](https://code.visualstudio.com/api/references/vscode-api), basic Node.js globals, and a few macro‑specific APIs (see [Development](#development)):
@@ -118,6 +118,8 @@ To troubleshoot script macros, use **Macros: Debug Macro** to run them with debu
 * **Option 1**: From the [**Macros**](#macros-view) view, use the **New Quick Action** action available on every **Quick Actions** node.
   * Quick actions are saved under the `macros.quickActions` setting: **Quick Actions (User)** targets user settings, **Quick Actions (Workspace)** targets workspace settings (this is only available when a workspace is open).
   * Workspace Folder settings are not currently supported for quick actions.
+
+Choose **Create with Agent …** to author the Quick Action with [AI Assistance](#ai-assistance), or **Edit** in settings.json to define it manually (see AI Assistance).
 
 To enable keyboard shortcuts for a Quick Action, add `"createCommand": true` to its definition in settings.json. See [Keybinding a Macro](#keybinding-a-macro) for details.
 
@@ -363,27 +365,27 @@ The **Macros: Focus on Startup Macros** command opens the view and brings it int
 
 ## AI Assistance
 
-The extension integrates with AI chat agents in **VS Code**, **Cursor**, **Claude Code**, and **Codex** to help you generate and refine macros directly in your editor. At this time, this is limited to [script macros](#script-macros).
+The extension works with AI chat tools across **VS Code**, **Cursor**, **Claude Code**, and **Codex** so you can build and update both [script macros](#script-macros) and [Quick Actions](#quick-actions) right inside your editor.
 
-### Creating & Editing a Macro with an Agent
+### Creating & Editing with an Agent
 
-You can launch an agent to assist with macro creation from the **New Macro** or **Fill File with Template** commands by selecting the **Create with Agent …** option. For an existing macro, use the **Edit with Agent …** command from the **Macros** view context menu or the Command Palette. In all cases, the agent is launched with macro authoring context so you can complete the prompt with your instructions:
+Start an AI-assisted flow by picking **Create with Agent …** from **New Macro**, **Fill File with Template**, or **New Quick Action**. For existing items, run **Edit with Agent …** via the Command Palette or the **Macros** view context menu. Each environment opens with the target file ready for your prompt:
 
-* **VS Code**: Opens Chat in Agent mode with the macro file attached and pre-populates `/create-macro` with the target context, ready for you to describe what you want the macro to do.
-* **Cursor**: Opens a new Agent Composer session with the macro editor focused.
-* **Claude Code**: Opens the Claude Code sidebar chat with `/create-macro` and the target macro file path pre-filled (requires the **Claude Code** VS Code extension; CLI-only installations are not detected).
-* **Codex**: Opens the Codex sidebar panel with the active macro editor ready for context (requires the **Codex** VS Code extension; CLI-only installations are not detected).
+* **VS Code**: Launches Chat in Agent mode with the macro or `settings.json` attached and a starter prompt ready for your instructions.
+* **Cursor**: Starts a fresh Agent Composer session focused on the active macro or `settings.json` editor.
+* **Claude Code**: Opens the sidebar chat pre-filled with the target file path (requires the **Claude Code** IDE extension; standalone CLIs are not auto-detected).
+* **Codex**: Opens the sidebar panel with the active editor in context (requires the **Codex** IDE extension; standalone CLIs are not auto-detected).
 
-If multiple supported chat agents are available, you will be prompted to select one on first use and your choice is saved to the `macros.preferredAgent` setting.
+When more than one supported agent is detected, you will pick a default on first launch, which is saved to `macros.preferredAgent`.
 
-> **Important**: Agent actions (**Create with Agent …** and **Edit with Agent …**) appear automatically when your editor has at least one supported agent chat command available. For **Claude Code** and **Codex**, the corresponding IDE extension must be installed—standalone CLI tools alone are not sufficient.
+> **Important**: **Create with Agent …** and **Edit with Agent …** appear automatically whenever at least one supported chat extension is installed. For **Claude Code** and **Codex**, the VS Code extension must be installed rather than just the CLI.
 
-### Agent Skill & Tool
+### Agent Skills & Tool
 
-To ensure AI agents produce valid, runnable macros, the extension bundles a built-in skill and a language model tool:
+To help agents generate valid code and settings, the extension ships bundled skills and a language model tool:
 
-* **`create-macro` agent skill**: Automatically provides VS Code agents with context to write [script macros](#script-macros), and can also be invoked directly in chat with `/create-macro`. To use the skill with **Claude Code**, **Cursor**, or **Codex** (including standalone CLIs), run **Macros: Export Agent Skill …** to save `create-macro/SKILL.md` to your User, Workspace, or custom skills folder.
-* **Write Macro** content tool: Allows VS Code agents to write or replace JavaScript/TypeScript code directly in an open macro editor (including untitled buffers), or create a new untitled macro document if no target URI is specified. You can reference it explicitly in any prompt using `#writeMacro`.
+* **`create-macro` & `create-quick-action` skills**: Automatically give VS Code agents the rules for authoring [script macros](#script-macros) and [Quick Actions](#quick-actions) (or invoke them directly via `/create-macro` and `/create-quick-action`). To install both `SKILL.md` files for **Claude Code**, **Cursor**, or **Codex** (including CLIs), run **Macros: Export Agent Skills …**.
+* **Write Macro tool (`#writeMacro`)**: Lets VS Code agents create an untitled macro or update an open macro buffer directly.
 
 [↑ Back to top](#table-of-contents)
 
@@ -444,28 +446,28 @@ Some useful commands:
 #### AI
 
 | Command | Description |
-|--------|-------------|
-| **Edit with Agent …** | Open a chat agent with the selected or active macro file attached to refine its code. |
-| **Export Agent Skill …** | Export the bundled `create-macro` agent skill (`SKILL.md`) to a folder. |
+|---------|-------------|
+| **Edit with Agent …** | Open a chat agent with the selected or active macro or Quick Action ready to refine. |
+| **Export Agent Skills …** | Export the bundled `create-macro` and `create-quick-action` skills (`SKILL.md`) to a folder. |
 
 #### Debugging
 
 | Command | Description |
-|--------|-------------|
+|---------|-------------|
 | **Debug Active File as Macro** | Debug the current editor as a macro in its existing VS Code environment (the document is saved before running). |
 | **Debug Macro** | Select a macro to debug in its existing VS Code environment. |
 
 #### Development
 
 | Command | Description |
-|--------|-------------|
+|---------|-------------|
 | **Create REPL** | Create a REPL terminal to evaluate JavaScript or TypeScript code in the same context used by running macros. |
 | **Setup Folder for Development** | Add or update optional files that improve IntelliSense for macro files. This runs automatically when saving a `.macro.js` or `.macro.ts` file if `macros.sourceDirectoriesVerification` is enabled. |
 
 #### Manage Macros
 
 | Command | Description |
-|--------|-------------|
+|---------|-------------|
 | **Fill File with Template** | Initialize an existing file with example macro content. |
 | **Open Macro …** | Open a macro file by selecting from a dropdown. |
 | **New Macro** | Create a new file pre-filled with example macro content. |
@@ -474,7 +476,7 @@ Some useful commands:
 #### Run Macros
 
 | Command | Description |
-|--------|-------------|
+|---------|-------------|
 | **Run Active File as Macro** | Run the current editor as a macro (the document will be saved before running). |
 | **Rerun Last Macro** | Execute the most recently run macro. |
 | **Run Macro** | Select a macro to run. Provides access to macros in configured `macros.sourceDirectories`. |
@@ -487,7 +489,7 @@ JavaScript and TypeScript macro files get [IntelliSense](https://code.visualstud
 
 > ⚠️ Untitled documents will not show proper IntelliSense until saved to disk, because a `global.d.ts` file is needed to describe the global context. This is visible in TypeScript editors, which will incorrectly report several missing references.
 
-The extension provides custom autocompletion for VS Code command IDs in `vscode.commands.executeCommand`, `macros.commands.executeCommands`, and Quick Action definitions in `settings.json`, as well as for `@macros` [options](#macro-options).
+The extension provides custom autocompletion for VS Code command IDs in `vscode.commands.executeCommand`, `macros.commands.executeCommands`, and Quick Action definitions in `settings.json`, as well as for  [`@macro` options](#macro-options).
 
 [↑ Back to top](#table-of-contents)
 

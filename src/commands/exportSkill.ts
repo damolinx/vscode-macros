@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { copySkillToDirectory, getSkillLocationPresets, SKILL_NAME } from '../common/ai/skill';
+import { copySkillsToDirectory, getSkillLocationPresets } from '../common/ai/skill';
 import { Context } from '../context';
 
 interface SkillTargetItem extends vscode.QuickPickItem {
@@ -27,7 +27,7 @@ export async function exportAgentSkill(context: Context): Promise<void> {
   }
 
   const picked = await vscode.window.showQuickPick(items, {
-    placeHolder: `Select where to export the ${SKILL_NAME} Agent Skill`,
+    placeHolder: 'Select where to export the Agent Skills',
   });
   if (!picked) {
     return;
@@ -52,16 +52,18 @@ export async function exportAgentSkill(context: Context): Promise<void> {
   }
 
   try {
-    const targetFileUri = await copySkillToDirectory(context, baseDirUri);
+    const exportedFiles = await copySkillsToDirectory(context, baseDirUri);
     const action = await vscode.window.showInformationMessage(
-      `Exported ${SKILL_NAME} skill to ${targetFileUri.fsPath}`,
-      'Open File',
+      `Exported ${exportedFiles.length} agent skills to ${baseDirUri.fsPath}`,
+      'Open Files',
     );
-    if (action === 'Open File') {
-      await vscode.window.showTextDocument(targetFileUri);
+    if (action === 'Open Files') {
+      for (const fileUri of exportedFiles) {
+        await vscode.window.showTextDocument(fileUri, { preview: false });
+      }
     }
   } catch (error: unknown) {
-    context.log.error(`ExportSkill: failed to export ${SKILL_NAME} skill`, error);
-    await vscode.window.showErrorMessage(`Failed to export ${SKILL_NAME} skill.`);
+    context.log.error('ExportSkill: failed to export agent skills', error);
+    await vscode.window.showErrorMessage('Failed to export agent skills.');
   }
 }

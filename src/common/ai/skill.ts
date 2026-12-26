@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 import * as os from 'os';
 import { Context } from '../../context';
 
-export const SKILL_NAME = 'create-macro';
+export const SKILL_NAMES = ['create-macro', 'create-quick-action'] as const;
 export const SKILL_FILE = 'SKILL.md';
 
 export interface SkillLocationPreset {
@@ -19,13 +19,13 @@ export function getSkillLocationPresets(workspaceUri?: vscode.Uri): SkillLocatio
   const presets: SkillLocationPreset[] = [
     {
       label: 'Claude Code',
-      description: `~/.claude/skills/${SKILL_NAME}/${SKILL_FILE}`,
+      description: '~/.claude/skills/',
       scope: 'user',
       baseDirUri: vscode.Uri.joinPath(homeUri, '.claude', 'skills'),
     },
     {
       label: 'Codex',
-      description: `~/.codex/skills/${SKILL_NAME}/${SKILL_FILE}`,
+      description: '~/.codex/skills/',
       scope: 'user',
       baseDirUri: vscode.Uri.joinPath(homeUri, '.codex', 'skills'),
     },
@@ -34,7 +34,7 @@ export function getSkillLocationPresets(workspaceUri?: vscode.Uri): SkillLocatio
   if (isCursor) {
     presets.push({
       label: 'Cursor',
-      description: `~/.cursor/skills/${SKILL_NAME}/${SKILL_FILE}`,
+      description: '~/.cursor/skills/',
       scope: 'user',
       baseDirUri: vscode.Uri.joinPath(homeUri, '.cursor', 'skills'),
     });
@@ -44,13 +44,13 @@ export function getSkillLocationPresets(workspaceUri?: vscode.Uri): SkillLocatio
     presets.push(
       {
         label: 'Claude Code',
-        description: `.claude/skills/${SKILL_NAME}/${SKILL_FILE}`,
+        description: '.claude/skills/',
         scope: 'workspace',
         baseDirUri: vscode.Uri.joinPath(workspaceUri, '.claude', 'skills'),
       },
       {
         label: 'Codex',
-        description: `.codex/skills/${SKILL_NAME}/${SKILL_FILE}`,
+        description: '.codex/skills/',
         scope: 'workspace',
         baseDirUri: vscode.Uri.joinPath(workspaceUri, '.codex', 'skills'),
       },
@@ -59,7 +59,7 @@ export function getSkillLocationPresets(workspaceUri?: vscode.Uri): SkillLocatio
     if (isCursor) {
       presets.push({
         label: 'Cursor',
-        description: `.cursor/skills/${SKILL_NAME}/${SKILL_FILE}`,
+        description: '.cursor/skills/',
         scope: 'workspace',
         baseDirUri: vscode.Uri.joinPath(workspaceUri, '.cursor', 'skills'),
       });
@@ -69,22 +69,27 @@ export function getSkillLocationPresets(workspaceUri?: vscode.Uri): SkillLocatio
   return presets;
 }
 
-export async function copySkillToDirectory(
+export async function copySkillsToDirectory(
   { extensionContext }: Context,
   baseDirUri: vscode.Uri,
-): Promise<vscode.Uri> {
-  const sourceUri = vscode.Uri.joinPath(
-    extensionContext.extensionUri,
-    'resources',
-    'skills',
-    SKILL_NAME,
-    SKILL_FILE,
-  );
-  const targetDirUri = vscode.Uri.joinPath(baseDirUri, SKILL_NAME);
-  const targetFileUri = vscode.Uri.joinPath(targetDirUri, SKILL_FILE);
+): Promise<vscode.Uri[]> {
+  const exported: vscode.Uri[] = [];
 
-  await vscode.workspace.fs.createDirectory(targetDirUri);
-  await vscode.workspace.fs.copy(sourceUri, targetFileUri, { overwrite: true });
+  for (const skillName of SKILL_NAMES) {
+    const sourceUri = vscode.Uri.joinPath(
+      extensionContext.extensionUri,
+      'resources',
+      'skills',
+      skillName,
+      SKILL_FILE,
+    );
+    const targetDirUri = vscode.Uri.joinPath(baseDirUri, skillName);
+    const targetFileUri = vscode.Uri.joinPath(targetDirUri, SKILL_FILE);
 
-  return targetFileUri;
+    await vscode.workspace.fs.createDirectory(targetDirUri);
+    await vscode.workspace.fs.copy(sourceUri, targetFileUri, { overwrite: true });
+    exported.push(targetFileUri);
+  }
+
+  return exported;
 }

@@ -5,7 +5,7 @@ import { showTextDocument } from '../common/vscodeEx';
 import { Context } from '../context';
 import { Macro } from '../runtime/macros/macro';
 import { QuickActionMacro } from '../runtime/macros/quickAction/quickActionMacro';
-import { openQuickAction } from './openQuickAction';
+import { openQuickAction } from './quickActions/openQuickAction';
 
 export async function openMacro(
   context: Context,

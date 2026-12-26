@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { AgentLaunchMode } from './agentLaunchOptions';
+import { AgentLaunchMode, AgentLaunchTarget } from './agentLaunchOptions';
 import { AgentProvider } from './agentProvider';
 
 export const AGENT_PROVIDERS: readonly AgentProvider[] = [
@@ -10,8 +10,11 @@ export const AGENT_PROVIDERS: readonly AgentProvider[] = [
     cmdId: 'workbench.action.chat.openagent',
     async launch(document, options) {
       const mode = options?.mode ?? 'create';
+      const target = options?.target ?? 'macro';
+      const targetLabel =
+        target === 'quickAction' ? 'the attached settings file' : 'the attached macro file';
       await vscode.commands.executeCommand(this.cmdId, {
-        query: buildPrompt(mode, 'the attached macro file', options?.promptContext),
+        query: buildPrompt(mode, targetLabel, target, options?.promptContext),
         attachFiles: [document.uri],
         isPartialQuery: mode !== 'fix' || !options?.promptContext,
       });
@@ -34,9 +37,10 @@ export const AGENT_PROVIDERS: readonly AgentProvider[] = [
     cmdId: 'claude-vscode.sidebar.open',
     async launch(document, options) {
       const mode = options?.mode ?? 'create';
-      const target = vscode.workspace.asRelativePath(document.uri);
+      const target = options?.target ?? 'macro';
+      const targetLabel = vscode.workspace.asRelativePath(document.uri);
       await vscode.commands.executeCommand(this.cmdId, {
-        prompt: buildPrompt(mode, target, options?.promptContext),
+        prompt: buildPrompt(mode, targetLabel, target, options?.promptContext),
       });
     },
   },
@@ -52,16 +56,25 @@ export const AGENT_PROVIDERS: readonly AgentProvider[] = [
   },
 ];
 
-function buildPrompt(mode: AgentLaunchMode, targetLabel: string, promptContext?: string): string {
+function buildPrompt(
+  mode: AgentLaunchMode,
+  targetLabel: string,
+  target: AgentLaunchTarget,
+  promptContext?: string,
+): string {
+  const subject = target === 'quickAction' ? 'VS Code Quick Action' : 'VS Code Macro';
+
   switch (mode) {
     case 'fix':
       return promptContext
         ? `Fix the runtime error in ${targetLabel}:\n\n${promptContext}`
         : `Fix the runtime error in ${targetLabel}: `;
     case 'edit':
-      return `Edit ${targetLabel}: `;
+      return target === 'quickAction' && promptContext
+        ? `Edit the "${promptContext}" Quick Action in ${targetLabel}: `
+        : `Edit ${targetLabel}: `;
     case 'create':
     default:
-      return `Create a macro in ${targetLabel}: `;
+      return `Create a ${subject} in ${targetLabel}: `;
   }
 }

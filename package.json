@@ -183,7 +183,7 @@
       },
       {
         "command": "macros.exportSkill",
-        "title": "Export Agent Skill …",
+        "title": "Export Agent Skills …",
         "category": "Macros"
       },
       {
@@ -576,7 +576,7 @@
         },
         {
           "command": "macros.editWithAgent",
-          "when": "macros:hasAvailableAgents && view == macros.explorer && viewItem =~ /\\bmacro\\b/ && !(viewItem =~ /\\bquickaction\\b/)",
+          "when": "macros:hasAvailableAgents && view == macros.explorer && viewItem =~ /\\bmacro\\b/",
           "group": "2_creation@5"
         },
         {
@@ -917,6 +917,9 @@
     "chatSkills": [
       {
         "path": "./resources/skills/create-macro/SKILL.md"
+      },
+      {
+        "path": "./resources/skills/create-quick-action/SKILL.md"
       }
     ],
     "languageModelTools": [
