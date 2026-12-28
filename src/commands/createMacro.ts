@@ -133,7 +133,7 @@ async function getTemplateContent(
       }),
     });
 
-  if (await hasAvailableAgents()) {
+  if (hasAvailableAgents(context)) {
     items.unshift(
       {
         label: '$(sparkle) Create with Agent …',

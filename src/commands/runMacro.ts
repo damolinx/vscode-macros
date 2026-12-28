@@ -68,7 +68,7 @@ export async function executeMacro(
       options,
       executor instanceof JavaScriptExecutor
         ? (error, { snapshot }) =>
-            showMacroErrorNotification(executor, snapshot as CodeSnapshot, error)
+            showMacroErrorNotification(context, executor, snapshot as CodeSnapshot, error)
         : undefined,
     );
   } catch (error) {

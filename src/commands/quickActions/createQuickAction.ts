@@ -17,7 +17,7 @@ export async function createQuickAction(context: Context, node?: ExplorerTreeNod
         : vscode.ConfigurationTarget.Global;
 
   let useAgent = false;
-  if (await hasAvailableAgents()) {
+  if (hasAvailableAgents(context)) {
     const picked = await vscode.window.showQuickPick(
       [
         {

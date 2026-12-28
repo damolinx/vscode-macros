@@ -2,24 +2,21 @@ import * as vscode from 'vscode';
 import { Context } from '../../context';
 import { AgentLaunchOptions } from './agentLaunchOptions';
 import { AgentId, AgentProvider } from './agentProvider';
-import { AGENT_PROVIDERS } from './agentProviders';
+import { createAgentProviders } from './agentProviders';
 
 let cachedAgents: readonly AgentProvider[] | undefined;
 
-export async function getAvailableAgents(): Promise<readonly AgentProvider[]> {
-  if (cachedAgents === undefined) {
-    const commands = new Set(await vscode.commands.getCommands(true));
-    cachedAgents = AGENT_PROVIDERS.filter((provider) => commands.has(provider.cmdId));
-  }
+export function getAvailableAgents(context: Context): readonly AgentProvider[] {
+  cachedAgents ??= createAgentProviders(context).filter((provider) => provider.verify());
   return cachedAgents;
 }
 
-export async function hasAvailableAgents(): Promise<boolean> {
-  return (await getAvailableAgents()).length > 0;
+export function hasAvailableAgents(context: Context): boolean {
+  return getAvailableAgents(context).length > 0;
 }
 
 export async function resolveAgent(context: Context): Promise<AgentProvider | undefined> {
-  const available = await getAvailableAgents();
+  const available = getAvailableAgents(context);
   if (available.length === 0) {
     return;
   }

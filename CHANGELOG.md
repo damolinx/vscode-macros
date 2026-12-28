@@ -1,12 +1,12 @@
 # Changelog
 
 ## 0.8.5
-- Expand the **Create with Agent …** option:
-	- Add support for Claude Code and Codex, including automatic multi-agent detection and a `macros.preferredAgent` setting.
-	- Enable usage from **New Quick Action** and bundle the `create-quick-action` agent skill.
-- Add **Macros: Edit with Agent …** command to refine existing script macros and Quick Actions.
-- Add **Macros: Export Agent Skills …** command to install the `create-macro` and `create-quick-action` skills for Claude Code, Cursor, Codex, or a custom directory.
-- Add **Fix with Agent** action to macro error notifications and remove **Retry** action.
+- Expand **Create with Agent …**:
+  - Add Claude Code and Codex support, automatic agent detection, and the `macros.preferredAgent` setting.
+  - Support **New Quick Action** and bundle the `create-quick-action` agent skill.
+- Add **Macros: Edit with Agent …** to modify existing script macros and Quick Actions.
+- Add **Macros: Export Agent Skills …** to install the `create-macro` and `create-quick-action` skills for VS Code, Cursor, Claude Code, Codex, or a custom directory.
+- Add **Fix with Agent** to macro error notifications, replacing **Retry**.
 
 ## 0.8.4
 - Add support to author and update script macros using chat agents:

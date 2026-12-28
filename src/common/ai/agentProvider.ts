@@ -7,6 +7,6 @@ export interface AgentProvider {
   readonly id: AgentId;
   readonly label: string;
   readonly description: string;
-  readonly cmdId: string;
   launch(document: vscode.TextDocument, options: AgentLaunchOptions): Promise<void>;
+  verify(): boolean;
 }

@@ -8,8 +8,10 @@ import { MacroSourceManager } from './runtime/sources/macroSourceManager';
 import { MacroReplTerminalManager } from './views/repl/macroReplTerminalFactory';
 
 export class Context {
+  public readonly appId: 'vscode' | 'cursor';
   public readonly configuration: Configuration;
   public readonly executions: ExecutionManager;
+  public readonly isRemote: boolean;
   public readonly log: vscode.LogOutputChannel;
   public mruMacro?: { id: MacroId; uri: vscode.Uri };
   public readonly replTerminals: MacroReplTerminalManager;
@@ -17,6 +19,8 @@ export class Context {
   public readonly startupMacros: StartupManager;
 
   constructor(public readonly extensionContext: vscode.ExtensionContext) {
+    this.appId = vscode.env.appName === 'Cursor' ? 'cursor' : 'vscode';
+    this.isRemote = Boolean(vscode.env.remoteName);
     this.configuration = new Configuration();
 
     this.log = vscode.window.createOutputChannel('Macros', { log: true });
@@ -30,10 +34,6 @@ export class Context {
 
   public get disposables(): vscode.Disposable[] {
     return this.extensionContext.subscriptions;
-  }
-
-  public get isRemote(): boolean {
-    return Boolean(vscode.env.remoteName);
   }
 
   /**

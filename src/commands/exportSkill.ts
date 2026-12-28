@@ -8,9 +8,8 @@ interface SkillTargetItem extends vscode.QuickPickItem {
 }
 
 export async function exportAgentSkill(context: Context): Promise<void> {
-  const workspaceUri = vscode.workspace.workspaceFolders?.[0]?.uri;
-  const presets = getSkillLocationPresets(workspaceUri);
-
+  const workspaceFolder = vscode.workspace.workspaceFolders?.[0];
+  const presets = getSkillLocationPresets(context, workspaceFolder);
   const items: SkillTargetItem[] = [
     {
       label: '$(folder-opened) Choose target folder…',

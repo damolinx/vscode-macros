@@ -365,27 +365,32 @@ The **Macros: Focus on Startup Macros** command opens the view and brings it int
 
 ## AI Assistance
 
-The extension works with AI chat tools across **VS Code**, **Cursor**, **Claude Code**, and **Codex** so you can build and update both [script macros](#script-macros) and [Quick Actions](#quick-actions) right inside your editor.
+The extension integrates with AI agents in **VS Code**, **Cursor**, **Claude Code**, and **Codex**, helping you create and edit [script macros](#script-macros) and [Quick Actions](#quick-actions) directly from your editor.
 
 ### Creating & Editing with an Agent
 
-Start an AI-assisted flow by picking **Create with Agent …** from **New Macro**, **Fill File with Template**, or **New Quick Action**. For existing items, run **Edit with Agent …** via the Command Palette or the **Macros** view context menu. Each environment opens with the target file ready for your prompt:
+Start by selecting **Create with Agent …** from **New Macro**, **Fill File with Template**, or **New Quick Action**.
 
-* **VS Code**: Launches Chat in Agent mode with the macro or `settings.json` attached and a starter prompt ready for your instructions.
-* **Cursor**: Starts a fresh Agent Composer session focused on the active macro or `settings.json` editor.
-* **Claude Code**: Opens the sidebar chat pre-filled with the target file path (requires the **Claude Code** IDE extension; standalone CLIs are not auto-detected).
-* **Codex**: Opens the sidebar panel with the active editor in context (requires the **Codex** IDE extension; standalone CLIs are not auto-detected).
+To modify an existing macro or Quick Action, select **Edit with Agent …** from the Command Palette or the **Macros** view context menu.
 
-When more than one supported agent is detected, you will pick a default on first launch, which is saved to `macros.preferredAgent`.
+The extension opens your selected agent with the relevant file:
 
-> **Important**: **Create with Agent …** and **Edit with Agent …** appear automatically whenever at least one supported chat extension is installed. For **Claude Code** and **Codex**, the VS Code extension must be installed rather than just the CLI.
+- **VS Code Chat**: Opens Chat in Agent mode with the macro or `settings.json` attached and a starter prompt ready for your instructions.
+- **Cursor**: Starts a new Agent Composer conversation with the target document open in the editor.
+- **Claude Code**: Opens the sidebar with a prepared prompt referencing the target file. Requires the Claude Code IDE extension.
+- **Codex**: Opens the sidebar and attaches the target document to the conversation. Requires the Codex IDE extension.
+
+When multiple supported agents are available, you'll be prompted to choose a preferred agent on first launch. Your selection is saved in `macros.preferredAgent`.
+
+> **Note:** Claude Code and Codex require their respective IDE extensions. Installing only their command-line tools does not enable these integrations.
 
 ### Agent Skills & Tool
 
-To help agents generate valid code and settings, the extension ships bundled skills and a language model tool:
+The extension includes two Agent Skills and a language model tool to help agents generate valid macros and Quick Actions.
 
-* **`create-macro` & `create-quick-action` skills**: Automatically give VS Code agents the rules for authoring [script macros](#script-macros) and [Quick Actions](#quick-actions) (or invoke them directly via `/create-macro` and `/create-quick-action`). To install both `SKILL.md` files for **Claude Code**, **Cursor**, or **Codex** (including CLIs), run **Macros: Export Agent Skills …**.
-* **Write Macro tool (`#writeMacro`)**: Lets VS Code agents create an untitled macro or update an open macro buffer directly.
+- **`create-macro` and `create-quick-action` skills**: Provide instructions for authoring [script macros](#script-macros) and [Quick Actions](#quick-actions). VSked using `/create-macro` and `/create-quick-action`. Claude Code and Codex receive references to the appropriate bundled skill when it isn't installed in the workspace.
+- **Export Agent Skills**: Run **Macros: Export Agent Skills …** to install both skills in a user or workspace directory for **VS Code Chat**, **Cursor**, **Claude Code**, or **Codex**. This also makes the skills available to compatible standalone agents that discover those locations.
+- **Write Macro tool (`#writeMacro`)**: Allows VS Code Chat to create an untitled macro or update an open macro buffer directly.
 
 [↑ Back to top](#table-of-contents)
 

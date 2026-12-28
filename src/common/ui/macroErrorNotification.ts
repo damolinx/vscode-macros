@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import * as inspector from 'node:inspector';
+import { Context } from '../../context';
 import { JavaScriptExecutor } from '../../runtime/execution/code/javascriptExecutor';
 import { CodeSnapshot } from '../../runtime/macros/code/codeSnapshot';
 import { TranspilationError } from '../../runtime/macros/code/typescript/transpilationError';
@@ -14,6 +15,7 @@ interface ErrorLocation {
 }
 
 export function showMacroErrorNotification(
+  context: Context,
   executor: JavaScriptExecutor,
   snapshot: CodeSnapshot,
   error: Error | string,
@@ -40,6 +42,7 @@ export function showMacroErrorNotification(
 
   message = message.trim();
   return showErrorMessage(
+    context,
     executor,
     snapshot,
     `Macro failed: ${message || '(no message)'}`,
@@ -102,6 +105,7 @@ function findTranspilationErrorLocation(
 }
 
 async function showErrorMessage(
+  context: Context,
   executor: JavaScriptExecutor,
   snapshot: CodeSnapshot,
   message: string,
@@ -132,7 +136,7 @@ async function showErrorMessage(
       });
     }
 
-    if (!modal && (await hasAvailableAgents())) {
+    if (!modal && hasAvailableAgents(context)) {
       const locationSuffix = errorLocation?.range
         ? ` (line ${errorLocation.range.start.line + 1}, col ${errorLocation.range.start.character + 1})`
         : '';
@@ -163,7 +167,8 @@ async function showErrorMessage(
     } else {
       actions.push({
         title: 'Details',
-        run: () => showErrorMessage(executor, snapshot, 'Macro Error', stack, errorLocation, true),
+        run: () =>
+          showErrorMessage(context, executor, snapshot, 'Macro Error', stack, errorLocation, true),
       });
     }
   }

@@ -12,10 +12,12 @@ export function registerContextValueHandlers(context: Context): void {
   void registerSupported(context);
 }
 
-async function registerAgent(_context: Context): Promise<void> {
+async function registerAgent(context: Context): Promise<void> {
   const contextKey = 'macros:hasAvailableAgents';
-  const hasAgents = await hasAvailableAgents();
-  await setContextValue(contextKey, hasAgents);
+  const hasAgents = hasAvailableAgents(context);
+  if (hasAgents) {
+    await setContextValue(contextKey, hasAgents);
+  }
 }
 
 async function registerInDebugMode(context: Context): Promise<void> {
